@@ -28,7 +28,7 @@ export function renderTutorialMode(root: HTMLElement): Cleanup {
       return ide;
     },
     get heading() {
-      return lesson ? `Leçon ${lesson.order} · ${lesson.title}` : undefined;
+      return lesson ? `Leçon ${lesson.order} : ${lesson.title}` : undefined;
     },
     pool: () => shortcuts,
     modeFor,
@@ -78,7 +78,7 @@ export function renderTutorialMode(root: HTMLElement): Cleanup {
   }
 
   function statusBadge(st: LessonStatus): HTMLElement {
-    if (st.passed) return h('span', { class: 'badge ok' }, `Réussie · ${formatPercent(st.bestRate!)}`);
+    if (st.passed) return h('span', { class: 'badge ok' }, `Réussie (${formatPercent(st.bestRate!)})`);
     if (st.bestRate !== null) return h('span', { class: 'badge warn' }, `Meilleur : ${formatPercent(st.bestRate)}`);
     return h('span', { class: 'badge' }, 'À faire');
   }
@@ -100,7 +100,7 @@ export function renderTutorialMode(root: HTMLElement): Cleanup {
         'Les raccourcis que le navigateur bloque se pratiquent en choisissant la bonne combinaison parmi 4.',
       ),
       upcoming
-        ? h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'primary', onclick: () => openLesson(upcoming) }, `${passedCount ? 'Continuer' : 'Commencer'} : leçon ${upcoming.order} · ${upcoming.title}`))
+        ? h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'primary', onclick: () => openLesson(upcoming) }, `${passedCount ? 'Continuer' : 'Commencer'} : leçon ${upcoming.order}, ${upcoming.title}`))
         : tutorials.length
           ? h('p', {}, 'Parcours terminé. Entraîne-toi maintenant dans l\'onglet ', h('a', { href: '#/shortcuts' }, 'Raccourcis'), '.')
           : null,
@@ -130,8 +130,13 @@ export function renderTutorialMode(root: HTMLElement): Cleanup {
     clear(view);
     append(
       view,
-      h('div', { class: 'toolbar' }, h('button', { type: 'button', onclick: showList }, '← Toutes les leçons')),
-      h('h2', {}, `Leçon ${t.order} · ${t.title}`),
+      h(
+        'div',
+        { class: 'toolbar' },
+        h('button', { type: 'button', onclick: showList }, 'Toutes les leçons'),
+        h('button', { type: 'button', class: 'primary', disabled: items.length === 0, onclick: () => practise(t) }, `S'entraîner (${items.length} raccourcis)`),
+      ),
+      h('h2', {}, `Leçon ${t.order} : ${t.title}`),
       h('p', { class: 'intro' }, t.goal),
       h(
         'table',

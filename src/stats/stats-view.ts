@@ -28,7 +28,7 @@ import { lineChart } from './chart.ts';
 const HISTORY_LIMIT = 30;
 
 function card(label: string, value: string): HTMLElement {
-  return h('div', { class: 'card' }, h('span', {}, label), h('strong', {}, value));
+  return h('div', { class: 'card' }, h('strong', {}, value), h('span', {}, label));
 }
 
 function section(title: string, ...content: (Node | null)[]): HTMLElement {
@@ -92,24 +92,38 @@ export function renderStats(root: HTMLElement): Cleanup {
       h('header', { class: 'mode-header' }, h('h1', {}, 'Statistiques'), h('p', { class: 'intro' }, `${sessions.length} sessions enregistrées dans ce navigateur.`)),
       h(
         'div',
-        { class: 'cards' },
-        card('Extraits tapés', String(to.sessions)),
-        card('WPM moyen (10 derniers)', to.sessions ? String(Math.round(to.averageWpmRecent)) : '–'),
-        card('Meilleur WPM', to.sessions ? String(Math.round(to.bestWpm)) : '–'),
-        card('Précision moyenne', to.sessions ? formatPercent(to.averageAccuracy) : '–'),
-        card('Raccourcis tentés', String(so.attempts)),
-        card('Taux de réussite', so.attempts ? formatPercent(so.successRate) : '–'),
-        card('Temps moyen / raccourci', so.averageCorrectMs ? formatSeconds(so.averageCorrectMs) : '–'),
+        { class: 'two-cols' },
+        section(
+          'Frappe',
+          h(
+            'div',
+            { class: 'cards' },
+            card('extraits tapés', String(to.sessions)),
+            card('mots/min, moyenne des 10 derniers', to.sessions ? String(Math.round(to.averageWpmRecent)) : '–'),
+            card('meilleure vitesse (mots/min)', to.sessions ? String(Math.round(to.bestWpm)) : '–'),
+            card('précision moyenne', to.sessions ? formatPercent(to.averageAccuracy) : '–'),
+          ),
+        ),
+        section(
+          'Raccourcis',
+          h(
+            'div',
+            { class: 'cards' },
+            card('raccourcis tentés', String(so.attempts)),
+            card('taux de réussite', so.attempts ? formatPercent(so.successRate) : '–'),
+            card('temps moyen par raccourci', so.averageCorrectMs ? formatSeconds(so.averageCorrectMs) : '–'),
+          ),
+        ),
       ),
       h(
         'div',
         { class: 'two-cols' },
         section(
-          'Progression WPM',
+          'Vitesse au fil des extraits',
           wpms.length
             ? h('div', { class: 'chart' }, lineChart([
-                { values: wpms, color: '#3794ff', label: 'WPM', dots: true },
-                { values: movingAverage(wpms, 5), color: '#ffcc00', label: 'moyenne sur 5' },
+                { values: wpms, color: 'var(--graphite)', label: 'chaque extrait', dots: true },
+                { values: movingAverage(wpms, 5), color: 'var(--ink)', label: 'moyenne sur 5', width: 3 },
               ], (v) => String(Math.round(v))))
             : empty('Tape un extrait pour voir ta courbe.'),
         ),
@@ -117,7 +131,7 @@ export function renderStats(root: HTMLElement): Cleanup {
           'Temps de réponse aux raccourcis',
           times.length
             ? h('div', { class: 'chart' }, lineChart([
-                { values: times.map((t) => t / 1000), color: '#4ec9b0', label: 'secondes / raccourci', dots: true },
+                { values: times.map((t) => t / 1000), color: 'var(--ink)', label: 'secondes par raccourci', dots: true },
               ], (v) => `${v.toFixed(1)} s`))
             : empty('Fais une session de raccourcis pour voir ta courbe.'),
         ),
@@ -138,7 +152,7 @@ export function renderStats(root: HTMLElement): Cleanup {
           'Par langage',
           languages.length
             ? h('table', {},
-                h('tr', {}, h('th', {}, 'Langage'), h('th', { class: 'num' }, 'Extraits'), h('th', { class: 'num' }, 'WPM moyen'), h('th', { class: 'num' }, 'Meilleur'), h('th', { class: 'num' }, 'Précision')),
+                h('tr', {}, h('th', {}, 'Langage'), h('th', { class: 'num' }, 'Extraits'), h('th', { class: 'num' }, 'Mots/min moyen'), h('th', { class: 'num' }, 'Meilleur'), h('th', { class: 'num' }, 'Précision')),
                 ...languages.map((l) => h('tr', {},
                   h('td', {}, sourceLabel(l.language)),
                   h('td', { class: 'num' }, String(l.sessions)),
@@ -177,7 +191,7 @@ export function renderStats(root: HTMLElement): Cleanup {
                     h('td', {}, formatDate(s.date)),
                     h('td', {}, sourceLabel(s.language)),
                     h('td', {}, items.get(s.itemId)?.title ?? s.itemId),
-                    h('td', { class: 'num' }, `${Math.round(s.wpm)} WPM · ${formatPercent(s.accuracy)}`),
+                    h('td', { class: 'num' }, `${Math.round(s.wpm)} mots/min, ${formatPercent(s.accuracy)}`),
                   );
                 }
                 const ok = s.attempts.filter((a) => a.correct);
@@ -185,7 +199,7 @@ export function renderStats(root: HTMLElement): Cleanup {
                   h('td', {}, formatDate(s.date)),
                   h('td', {}, `Raccourcis ${IDE_LABELS[s.ide]}`),
                   h('td', {}, s.mode === 'real' ? 'frappe réelle' : s.mode === 'recognition' ? 'reconnaissance' : 'tutoriel'),
-                  h('td', { class: 'num' }, `${ok.length} / ${s.attempts.length} · ${ok.length ? formatSeconds(average(ok.map((a) => a.timeMs))) : '–'}`),
+                  h('td', { class: 'num' }, `${ok.length} / ${s.attempts.length}, ${ok.length ? formatSeconds(average(ok.map((a) => a.timeMs))) : '–'}`),
                 );
               }),
             )

@@ -180,6 +180,13 @@ Demande : s'entraîner à écrire le code comme à l'école (projets du Drive, p
 | Tutoriels | Nouvel onglet : 10 leçons par IDE, chacune = quelques raccourcis existants + conseils, puis exercice (frappe réelle si possible, sinon reconnaissance). Réussite à 80 %. |
 | Dépôt | Git + dépôt GitHub privé. |
 
+## Phase 6 : refonte UX/UI (2026-11-23)
+
+- Direction « chronométrage suisse » : papier gris froid, encre noire, un seul rouge (curseur, aiguille, fautes), code sur plaque sombre aux couleurs Dark+. Police Archivo (variable, largeur élargie pour les chiffres), installée en local par `@fontsource-variable/archivo` ; code en Cascadia Code.
+- Mode Code : tableau de chrono (gros chiffres) + piste de progression. Course contre son fantôme (meilleur passage sur le même extrait, rythme supposé constant : le journal ne garde pas le temps de chaque touche), repris des « Modes plus tard ». Logique pure dans `src/engine/ghost.ts`.
+- Mode sombre par défaut (préférence de l'utilisateur), mode clair au choix : mêmes rôles de couleur redéfinis sous `:root[data-theme='dark']`, choix enregistré par `repository.getTheme()` / `setTheme()`. Les graphiques prennent leurs couleurs dans les variables CSS.
+- Raccourcis : touches dessinées comme des touches de clavier ; libellés sans points médians ni flèches ; bouton « S'entraîner » aussi en haut d'une leçon ; statistiques séparées entre frappe et raccourcis.
+
 ## Questions ouvertes
 
 Points mineurs restants, avec la proposition par défaut si tu ne précises rien :

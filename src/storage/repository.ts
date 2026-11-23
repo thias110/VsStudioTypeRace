@@ -37,6 +37,8 @@ export interface ShortcutSessionResult {
 
 export type SessionResult = TypingSessionResult | ShortcutSessionResult;
 
+export type Theme = 'dark' | 'light';
+
 export interface Repository {
   listTypingItems(source: TypingSource): Promise<TypingItem[]>;
   listShortcuts(ide: Ide): Promise<Shortcut[]>;
@@ -46,9 +48,13 @@ export interface Repository {
   /** Oldest first. */
   listSessions(): Promise<SessionResult[]>;
   clearSessions(): Promise<void>;
+  /** Display theme, dark by default. Synchronous: needed before the first paint. */
+  getTheme(): Theme;
+  setTheme(theme: Theme): void;
 }
 
 const STORAGE_KEY = 'vstr:sessions:v1';
+const THEME_KEY = 'vstr:theme:v1';
 
 /** Bundled content + localStorage. `storage` is injectable for tests. */
 export function createLocalRepository(storage: Storage = window.localStorage): Repository {
@@ -80,6 +86,20 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
     },
     async clearSessions() {
       storage.removeItem(STORAGE_KEY);
+    },
+    getTheme() {
+      try {
+        return storage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+      } catch {
+        return 'dark';
+      }
+    },
+    setTheme(theme) {
+      try {
+        storage.setItem(THEME_KEY, theme);
+      } catch {
+        // Storage blocked (private mode…): the choice simply lasts for this page.
+      }
     },
   };
 }

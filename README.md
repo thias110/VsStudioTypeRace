@@ -17,11 +17,13 @@ Le site s'ouvre sur http://localhost:5173 (Chrome ou Edge recommandés).
 
 | Page | Contenu |
 |---|---|
-| **Code** | Taper un extrait (PHP, SQL, Dockerfile, YAML, HTML/CSS, C#, Python, JavaScript). Coloration syntaxique, fautes en rouge, retour arrière obligatoire, WPM et précision en direct. L'option « Style école seulement » (cochée par défaut) ne propose que les extraits écrits comme au CFPT (tag `ecole` : Slim + PhpRenderer, Active Record maison, API 3M321, M295, MSTest…). |
+| **Code** | Taper un extrait (PHP, SQL, Dockerfile, YAML, HTML/CSS, C#, Python, JavaScript). Coloration syntaxique, fautes en rouge, retour arrière obligatoire, WPM et précision en direct. Un « fantôme » (l'anneau sur la piste) avance au rythme de ton meilleur passage sur le même extrait, et le résultat dit si tu as battu ton record. L'option « Style école seulement » (cochée par défaut) ne propose que les extraits écrits comme au CFPT (tag `ecole` : Slim + PhpRenderer, Active Record maison, API 3M321, M295, MSTest…). |
 | **Tutoriels** | Un parcours de 10 leçons par éditeur (VS Code, Visual Studio) : chaque leçon explique quelques raccourcis qui vont ensemble, puis les fait pratiquer. Une leçon est réussie à 80 % de bonnes réponses ; la suivante est proposée automatiquement. |
 | **Commandes** | Même moteur pour Git, bash (WSL Ubuntu) et PowerShell. Chaque commande renvoie à sa documentation officielle. |
 | **Raccourcis** | Frappe réelle : l'action s'affiche, on exécute le raccourci, le temps est mesuré. Reconnaissance : choisir la bonne combinaison parmi 4, pour les raccourcis que le navigateur intercepte (`Ctrl+W`, `Ctrl+Tab`…) ou dont la touche suisse n'est pas confirmée. |
 | **Statistiques** | WPM, précision, temps par raccourci, courbes de progression, symboles et raccourcis les plus ratés, historique. |
+
+Le site s'ouvre en mode sombre ; le bouton en haut à droite passe en mode clair, et le choix est retenu.
 
 Les résultats sont enregistrés dans le navigateur (localStorage). Ils restent après un rechargement, mais sont propres à ce navigateur.
 

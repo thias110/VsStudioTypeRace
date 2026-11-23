@@ -1,3 +1,4 @@
+import '@fontsource-variable/archivo/wdth.css';
 import './ui/styles.css';
 import { SNIPPET_LANGUAGES, COMMAND_MODULES } from './data/schema.ts';
 import { renderTypingMode } from './modes/code-mode.ts';
@@ -6,6 +7,8 @@ import { renderTutorialMode } from './modes/tutorial-mode.ts';
 import { renderStats } from './stats/stats-view.ts';
 import { COMMAND_LABELS, SNIPPET_LABELS } from './ui/labels.ts';
 import type { Cleanup } from './ui/dom.ts';
+import { repository } from './storage/repository.ts';
+import type { Theme } from './storage/repository.ts';
 
 const app = document.getElementById('app') as HTMLElement;
 
@@ -38,6 +41,23 @@ function navigate(): void {
     link.classList.toggle('active', link.dataset.route === route);
   }
 }
+
+// ----- theme: dark by default, the choice is kept by the repository -----
+const themeToggle = document.getElementById('theme-toggle') as HTMLButtonElement;
+
+function applyTheme(theme: Theme): void {
+  document.documentElement.dataset.theme = theme;
+  // The button names the mode it switches to.
+  themeToggle.textContent = theme === 'dark' ? 'Mode clair' : 'Mode sombre';
+  themeToggle.title = theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre';
+}
+
+applyTheme(repository().getTheme());
+themeToggle.addEventListener('click', () => {
+  const next: Theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  repository().setTheme(next);
+  applyTheme(next);
+});
 
 window.addEventListener('hashchange', navigate);
 navigate();

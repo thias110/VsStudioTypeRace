@@ -82,7 +82,7 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
     append(
       element,
       opts.heading ? h('div', { class: 'note' }, opts.heading) : null,
-      h('div', { class: 'counter' }, h('span', {}, `${index + 1} / ${queue.length} · ${IDE_LABELS[opts.ide]}`), timerEl),
+      h('div', { class: 'counter' }, h('span', {}, `Question ${index + 1} sur ${queue.length}, ${IDE_LABELS[opts.ide]}`), timerEl),
       h('div', { class: 'action' }, s.action),
       h('div', { class: 'category' }, s.category),
     );
@@ -114,7 +114,7 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
     clear(status);
     if (attempt.correct) {
       status.className = 'status ok';
-      append(status, h('span', {}, `Correct · ${formatSeconds(attempt.timeMs)}`));
+      append(status, h('span', {}, `Juste, en ${formatSeconds(attempt.timeMs)}`));
       autoNext = window.setTimeout(next, AUTO_NEXT_MS);
     } else {
       status.className = 'status bad';

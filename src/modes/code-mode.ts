@@ -1,6 +1,7 @@
 // Code mode (and the Git / bash / PowerShell modules, which reuse it as is):
 // type a snippet character by character, TypeRacer style.
 import type { TypingItem } from '../data/schema.ts';
+import { compareToBest, ghostProgress, personalBest } from '../engine/ghost.ts';
 import { round } from '../engine/metrics.ts';
 import { TypingSession } from '../engine/typing.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
@@ -16,6 +17,8 @@ export interface TypingModeOptions {
 }
 
 type DifficultyFilter = 'all' | '1' | '2' | '3';
+
+const DIFFICULTY_LABELS: Record<1 | 2 | 3, string> = { 1: 'court', 2: 'moyen', 3: 'long' };
 
 export function isSchoolStyle(item: TypingItem): boolean {
   return item.tags.includes('ecole');
@@ -47,24 +50,29 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   const difficultySelect = h(
     'select',
     { 'aria-label': 'Difficulté' },
-    h('option', { value: 'all' }, 'Toutes difficultés'),
-    h('option', { value: '1' }, 'Facile (court)'),
-    h('option', { value: '2' }, 'Moyen'),
-    h('option', { value: '3' }, 'Difficile (long)'),
+    h('option', { value: 'all' }, 'Toutes les longueurs'),
+    h('option', { value: '1' }, 'Court (1 à 4 lignes)'),
+    h('option', { value: '2' }, 'Moyen (5 à 12 lignes)'),
+    h('option', { value: '3' }, 'Long (13 à 30 lignes)'),
   );
   // Snippets written like the user's school projects carry the "ecole" tag.
   let schoolOnly = true;
   const schoolCheckbox = h('input', { type: 'checkbox', checked: true });
-  const schoolToggle = h('label', { class: 'note', hidden: true }, schoolCheckbox, ' Style école seulement');
+  const schoolToggle = h('label', { class: 'check', hidden: true }, schoolCheckbox, ' Style école seulement');
   const nextButton = h('button', { type: 'button' }, 'Autre extrait');
   const itemTitle = h('div', { class: 'item-title' });
   const stats = {
-    wpm: h('strong', {}, '0'),
+    wpm: h('strong', {}, '–'),
     accuracy: h('strong', {}, '100 %'),
-    progress: h('strong', {}, '0 %'),
     time: h('strong', {}, '0.00 s'),
   };
-  const progressBar = h('div', { class: 'progress-fill' });
+  // The timing track: the red needle is the user, the ring is their best run on this snippet.
+  const trackFill = h('div', { class: 'track-fill' });
+  const needle = h('div', { class: 'needle' });
+  const ghost = h('div', { class: 'ghost', hidden: true, title: 'Ton record sur cet extrait' });
+  const ghostLabel = h('p', { class: 'track-legend' });
+  /** Best earlier run on the current item, loaded when the item starts. */
+  let best: TypingSessionResult | null = null;
   const code = h('pre', { class: 'code' });
   const input = h('textarea', {
     class: 'hidden-input',
@@ -74,7 +82,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     spellcheck: 'false',
     'aria-label': 'Zone de frappe',
   });
-  const editor = h('div', { class: 'editor', tabindex: '-1' }, code, input, h('div', { class: 'focus-hint' }, 'Cliquez ici pour taper'));
+  const editor = h('div', { class: 'editor', tabindex: '-1' }, code, input, h('div', { class: 'focus-hint' }, 'Clique ici ou tape une touche pour commencer'));
   const result = h('div', { class: 'result', hidden: true });
 
   clear(root);
@@ -85,13 +93,17 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     itemTitle,
     h(
       'div',
-      { class: 'live-stats' },
-      h('span', {}, 'WPM ', stats.wpm),
-      h('span', {}, 'Précision ', stats.accuracy),
-      h('span', {}, 'Progression ', stats.progress),
-      h('span', {}, 'Temps ', stats.time),
+      { class: 'board' },
+      h(
+        'div',
+        { class: 'readout' },
+        h('div', { class: 'figure main' }, stats.wpm, h('span', {}, 'mots par minute')),
+        h('div', { class: 'figure' }, stats.accuracy, h('span', {}, 'précision')),
+        h('div', { class: 'figure' }, stats.time, h('span', {}, 'temps')),
+      ),
+      h('div', { class: 'track', 'aria-hidden': 'true' }, trackFill, ghost, needle),
+      ghostLabel,
     ),
-    h('div', { class: 'progress' }, progressBar),
     editor,
     h('p', { class: 'hint' }, 'Tab insère l\'indentation attendue (4 espaces max). Retour arrière corrige, Ctrl+Retour arrière efface un mot. Échap recommence.'),
     result,
@@ -132,12 +144,21 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     }
     spans[Math.min(s.typed.length, spans.length - 1)]?.scrollIntoView({ block: 'nearest' });
     // Live speed is meaningless on the first keystrokes: wait one second before showing it.
-    stats.wpm.textContent = s.finished || session.elapsedMs(now) >= 1000 ? String(Math.round(session.wpm(now))) : '–';
+    const speedKnown = s.finished || session.elapsedMs(now) >= 1000;
+    stats.wpm.textContent = speedKnown ? String(Math.round(session.wpm(now))) : '0';
+    stats.wpm.classList.toggle('idle', !speedKnown);
     stats.accuracy.textContent = formatPercent(session.accuracy());
     const progress = s.correctLength / s.target.length;
-    stats.progress.textContent = formatPercent(progress);
-    progressBar.style.width = `${progress * 100}%`;
-    stats.time.textContent = formatSeconds(session.elapsedMs(now));
+    trackFill.style.width = `${progress * 100}%`;
+    needle.style.left = `${progress * 100}%`;
+    const elapsed = session.elapsedMs(now);
+    const g = ghostProgress(best, elapsed);
+    ghost.hidden = g === null;
+    if (g !== null) {
+      ghost.style.left = `${g * 100}%`;
+      ghost.classList.toggle('ahead', s.startedAt !== null && g > progress && !s.finished);
+    }
+    stats.time.textContent = formatSeconds(elapsed);
     editor.classList.toggle('has-error', s.errorIndex !== -1);
   }
 
@@ -155,15 +176,32 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     clear(itemTitle);
     append(
       itemTitle,
-      h('span', {}, item.title),
-      h('span', { class: 'badge' }, `difficulté ${item.difficulty}`),
-      ...item.tags.map((t) => h('span', { class: 'tag' }, t)),
-      'source' in item ? h('a', { href: item.source, target: '_blank', rel: 'noreferrer' }, 'documentation officielle') : null,
+      h('h2', {}, item.title),
+      h(
+        'p',
+        { class: 'meta' },
+        h('span', { class: 'badge' }, DIFFICULTY_LABELS[item.difficulty]),
+        ...item.tags.map((t) => h('span', { class: t === 'ecole' ? 'tag school' : 'tag' }, t === 'ecole' ? 'style école' : t)),
+        'source' in item ? h('a', { href: item.source, target: '_blank', rel: 'noreferrer' }, 'Documentation officielle') : null,
+      ),
     );
     buildCode();
+    best = null;
+    ghostLabel.textContent = '';
     refresh();
     input.value = '';
     input.focus();
+    void loadBest(item.id);
+  }
+
+  async function loadBest(itemId: string): Promise<void> {
+    const runs = (await repository().listSessions()).filter((r): r is TypingSessionResult => r.kind === 'typing');
+    if (item?.id !== itemId) return;
+    best = personalBest(runs, itemId);
+    ghostLabel.textContent = best
+      ? `Ton record ici : ${Math.round(best.wpm)} mots/min en ${formatSeconds(best.durationMs)}. L'anneau avance à ce rythme.`
+      : 'Premier passage sur cet extrait : ton temps deviendra le record à battre.';
+    refresh();
   }
 
   function pickRandom(): TypingItem | null {
@@ -202,25 +240,35 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     refresh();
     showResult(res);
     await repository().saveSession(res);
+    if (!best || res.durationMs < best.durationMs) best = res;
+  }
+
+  function verdict(res: TypingSessionResult): { text: string; tone: string } {
+    const cmp = compareToBest(res.durationMs, best);
+    if (cmp.kind === 'first') return { text: `${Math.round(res.wpm)} mots par minute. C'est ton premier record sur cet extrait.`, tone: 'first' };
+    if (cmp.kind === 'record') return { text: `Nouveau record : ${formatSeconds(cmp.gainedMs)} plus rapide que ton meilleur passage.`, tone: 'record' };
+    return { text: `${formatSeconds(cmp.lostMs)} derrière ton record (${Math.round(best!.wpm)} mots/min).`, tone: 'slower' };
   }
 
   function showResult(res: TypingSessionResult): void {
     const errors = Object.entries(res.errorsByChar).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const v = verdict(res);
     clear(result);
+    result.className = `result ${v.tone}`;
     append(
       result,
-      h('h2', {}, 'Extrait terminé'),
+      h('h2', {}, v.text),
       h(
         'div',
         { class: 'result-grid' },
-        h('div', {}, h('span', {}, 'WPM'), h('strong', {}, String(Math.round(res.wpm)))),
-        h('div', {}, h('span', {}, 'Précision'), h('strong', {}, formatPercent(res.accuracy))),
-        h('div', {}, h('span', {}, 'Temps'), h('strong', {}, formatSeconds(res.durationMs))),
-        h('div', {}, h('span', {}, 'Frappes'), h('strong', {}, `${res.correctKeystrokes} / ${res.totalKeystrokes}`)),
+        h('div', {}, h('strong', {}, String(Math.round(res.wpm))), h('span', {}, 'mots par minute')),
+        h('div', {}, h('strong', {}, formatPercent(res.accuracy)), h('span', {}, 'précision')),
+        h('div', {}, h('strong', {}, formatSeconds(res.durationMs)), h('span', {}, 'temps')),
+        h('div', {}, h('strong', {}, `${res.correctKeystrokes}/${res.totalKeystrokes}`), h('span', {}, 'frappes justes')),
       ),
       errors.length
-        ? h('p', {}, 'Fautes sur : ', ...errors.map(([ch, n]) => h('span', { class: 'miss' }, h('code', {}, displayChar(ch)), ` ×${n}`)))
-        : h('p', {}, 'Aucune faute.'),
+        ? h('p', { class: 'misses' }, 'À travailler : ', ...errors.map(([ch, n]) => h('span', { class: 'miss' }, h('code', {}, displayChar(ch)), ` ${n} fois`)))
+        : h('p', { class: 'misses' }, 'Aucune faute.'),
       h('div', { class: 'toolbar' },
         h('button', { type: 'button', class: 'primary', onclick: () => start(pickRandom()) }, 'Extrait suivant (Entrée)'),
         h('button', { type: 'button', onclick: () => start(item) }, 'Recommencer (Échap)'),

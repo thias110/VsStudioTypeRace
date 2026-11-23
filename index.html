@@ -1,19 +1,20 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VsStudioTypeRace</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231e1e1e'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%23ffcc00' font-family='monospace'>{}</text></svg>" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='17' r='12' fill='white' stroke='black' stroke-width='3'/><rect x='13' y='1' width='6' height='4' fill='black'/><line x1='16' y1='17' x2='22' y2='10' stroke='%23d8001f' stroke-width='3' stroke-linecap='round'/></svg>" />
   </head>
   <body>
     <nav class="topnav">
-      <a class="brand" href="#/code">VsStudio<span>TypeRace</span></a>
+      <a class="brand" href="#/code" aria-label="VsStudioTypeRace, accueil"><span class="mark" aria-hidden="true"></span>VsStudioTypeRace</a>
       <a href="#/code" data-route="code">Code</a>
       <a href="#/commands" data-route="commands">Commandes</a>
       <a href="#/tutorials" data-route="tutorials">Tutoriels</a>
       <a href="#/shortcuts" data-route="shortcuts">Raccourcis</a>
       <a href="#/stats" data-route="stats">Statistiques</a>
+      <button type="button" class="theme-toggle" id="theme-toggle"></button>
     </nav>
     <main id="app"></main>
     <script type="module" src="/src/main.ts"></script>

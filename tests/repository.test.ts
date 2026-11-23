@@ -59,4 +59,13 @@ describe('local repository', () => {
     expect((await repo.listTypingItems('git')).length).toBeGreaterThanOrEqual(15);
     expect((await repo.listShortcuts('visualstudio')).length).toBeGreaterThanOrEqual(40);
   });
+
+  it('keeps the theme across reloads, dark by default', () => {
+    const storage = new MemoryStorage();
+    expect(createLocalRepository(storage).getTheme()).toBe('dark');
+    createLocalRepository(storage).setTheme('light');
+    expect(createLocalRepository(storage).getTheme()).toBe('light');
+    storage.setItem('vstr:theme:v1', 'neon');
+    expect(createLocalRepository(storage).getTheme()).toBe('dark');
+  });
 });
