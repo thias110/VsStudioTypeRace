@@ -1,0 +1,314 @@
+[
+  {
+    "id": "git-status-short",
+    "language": "git",
+    "title": "Etat court avec la branche",
+    "difficulty": 1,
+    "tags": [
+      "status",
+      "branche"
+    ],
+    "code": "git status -sb",
+    "source": "https://git-scm.com/docs/git-status"
+  },
+  {
+    "id": "git-log-graph",
+    "language": "git",
+    "title": "Historique en graphe compact",
+    "difficulty": 2,
+    "tags": [
+      "log",
+      "graphe"
+    ],
+    "code": "git log --oneline --graph --decorate --all",
+    "source": "https://git-scm.com/docs/git-log"
+  },
+  {
+    "id": "git-switch-create",
+    "language": "git",
+    "title": "Creer et basculer sur une branche",
+    "difficulty": 2,
+    "tags": [
+      "switch",
+      "branche"
+    ],
+    "code": "git switch -c feature/login-form",
+    "source": "https://git-scm.com/docs/git-switch"
+  },
+  {
+    "id": "git-restore-staged",
+    "language": "git",
+    "title": "Retirer un fichier de l index",
+    "difficulty": 2,
+    "tags": [
+      "restore",
+      "index"
+    ],
+    "code": "git restore --staged src/app.ts",
+    "source": "https://git-scm.com/docs/git-restore"
+  },
+  {
+    "id": "git-commit-amend",
+    "language": "git",
+    "title": "Corriger le dernier commit sans changer le message",
+    "difficulty": 2,
+    "tags": [
+      "commit",
+      "amend"
+    ],
+    "code": "git commit --amend --no-edit",
+    "source": "https://git-scm.com/docs/git-commit"
+  },
+  {
+    "id": "git-rebase-interactive",
+    "language": "git",
+    "title": "Rebase interactif des 3 derniers commits",
+    "difficulty": 1,
+    "tags": [
+      "rebase",
+      "historique"
+    ],
+    "code": "git rebase -i HEAD~3",
+    "source": "https://git-scm.com/docs/git-rebase"
+  },
+  {
+    "id": "git-stash-push-message",
+    "language": "git",
+    "title": "Mettre de cote avec un message",
+    "difficulty": 2,
+    "tags": [
+      "stash",
+      "message"
+    ],
+    "code": "git stash push -m \"wip: login form\"",
+    "source": "https://git-scm.com/docs/git-stash"
+  },
+  {
+    "id": "git-stash-pop",
+    "language": "git",
+    "title": "Reappliquer la derniere remise",
+    "difficulty": 1,
+    "tags": [
+      "stash",
+      "pop"
+    ],
+    "code": "git stash pop stash@{0}",
+    "source": "https://git-scm.com/docs/git-stash"
+  },
+  {
+    "id": "git-cherry-pick",
+    "language": "git",
+    "title": "Appliquer un commit en gardant sa trace",
+    "difficulty": 2,
+    "tags": [
+      "cherry-pick",
+      "commit"
+    ],
+    "code": "git cherry-pick -x a1b2c3d",
+    "source": "https://git-scm.com/docs/git-cherry-pick"
+  },
+  {
+    "id": "git-reset-soft",
+    "language": "git",
+    "title": "Annuler le dernier commit en gardant les changements",
+    "difficulty": 1,
+    "tags": [
+      "reset",
+      "soft"
+    ],
+    "code": "git reset --soft HEAD~1",
+    "source": "https://git-scm.com/docs/git-reset"
+  },
+  {
+    "id": "git-push-force-lease",
+    "language": "git",
+    "title": "Push force securise",
+    "difficulty": 2,
+    "tags": [
+      "push",
+      "force"
+    ],
+    "code": "git push --force-with-lease origin feature/login-form",
+    "source": "https://git-scm.com/docs/git-push"
+  },
+  {
+    "id": "git-push-upstream",
+    "language": "git",
+    "title": "Pousser et definir la branche amont",
+    "difficulty": 2,
+    "tags": [
+      "push",
+      "upstream"
+    ],
+    "code": "git push -u origin feature/login-form",
+    "source": "https://git-scm.com/docs/git-push"
+  },
+  {
+    "id": "git-diff-stat",
+    "language": "git",
+    "title": "Statistiques de diff depuis main",
+    "difficulty": 2,
+    "tags": [
+      "diff",
+      "stat"
+    ],
+    "code": "git diff --stat main...HEAD",
+    "source": "https://git-scm.com/docs/git-diff"
+  },
+  {
+    "id": "git-diff-cached-names",
+    "language": "git",
+    "title": "Fichiers indexes modifies",
+    "difficulty": 2,
+    "tags": [
+      "diff",
+      "index"
+    ],
+    "code": "git diff --cached --name-only",
+    "source": "https://git-scm.com/docs/git-diff"
+  },
+  {
+    "id": "git-tag-annotated",
+    "language": "git",
+    "title": "Creer un tag annote",
+    "difficulty": 2,
+    "tags": [
+      "tag",
+      "release"
+    ],
+    "code": "git tag -a v1.2.0 -m \"Release 1.2.0\"",
+    "source": "https://git-scm.com/docs/git-tag"
+  },
+  {
+    "id": "git-remote-add",
+    "language": "git",
+    "title": "Ajouter un remote upstream",
+    "difficulty": 2,
+    "tags": [
+      "remote",
+      "upstream"
+    ],
+    "code": "git remote add upstream https://github.com/example/repo.git",
+    "source": "https://git-scm.com/docs/git-remote"
+  },
+  {
+    "id": "git-clean-dry-run",
+    "language": "git",
+    "title": "Simuler le nettoyage des fichiers non suivis",
+    "difficulty": 1,
+    "tags": [
+      "clean",
+      "dry-run"
+    ],
+    "code": "git clean -fdn",
+    "source": "https://git-scm.com/docs/git-clean"
+  },
+  {
+    "id": "git-worktree-add",
+    "language": "git",
+    "title": "Nouveau worktree sur une nouvelle branche",
+    "difficulty": 2,
+    "tags": [
+      "worktree",
+      "branche"
+    ],
+    "code": "git worktree add ../hotfix -b hotfix/urgent main",
+    "source": "https://git-scm.com/docs/git-worktree"
+  },
+  {
+    "id": "git-bisect-start",
+    "language": "git",
+    "title": "Demarrer une bisection",
+    "difficulty": 2,
+    "tags": [
+      "bisect",
+      "bug"
+    ],
+    "code": "git bisect start HEAD v1.0.0",
+    "source": "https://git-scm.com/docs/git-bisect"
+  },
+  {
+    "id": "git-blame-lines",
+    "language": "git",
+    "title": "Blame sur une plage de lignes",
+    "difficulty": 2,
+    "tags": [
+      "blame",
+      "lignes"
+    ],
+    "code": "git blame -L 10,25 src/index.ts",
+    "source": "https://git-scm.com/docs/git-blame"
+  },
+  {
+    "id": "git-log-pickaxe",
+    "language": "git",
+    "title": "Trouver les commits qui touchent une chaine",
+    "difficulty": 2,
+    "tags": [
+      "log",
+      "pickaxe"
+    ],
+    "code": "git log -S\"parseConfig\" --oneline -- src/",
+    "source": "https://git-scm.com/docs/git-log"
+  },
+  {
+    "id": "git-log-author-since",
+    "language": "git",
+    "title": "Commits recents d un auteur au format personnalise",
+    "difficulty": 3,
+    "tags": [
+      "log",
+      "format"
+    ],
+    "code": "git log --since=\"2 weeks ago\" --author=\"alice\" --pretty=format:\"%h %s\"",
+    "source": "https://git-scm.com/docs/git-log"
+  },
+  {
+    "id": "git-branch-delete-merged",
+    "language": "git",
+    "title": "Supprimer les branches deja fusionnees",
+    "difficulty": 3,
+    "tags": [
+      "branch",
+      "nettoyage"
+    ],
+    "code": "git branch --merged main | grep -v main | xargs git branch -d",
+    "source": "https://git-scm.com/docs/git-branch"
+  },
+  {
+    "id": "git-fetch-prune",
+    "language": "git",
+    "title": "Recuperer tous les remotes et elaguer",
+    "difficulty": 1,
+    "tags": [
+      "fetch",
+      "prune"
+    ],
+    "code": "git fetch --all --prune",
+    "source": "https://git-scm.com/docs/git-fetch"
+  },
+  {
+    "id": "git-add-patch",
+    "language": "git",
+    "title": "Indexer par morceaux",
+    "difficulty": 1,
+    "tags": [
+      "add",
+      "patch"
+    ],
+    "code": "git add -p",
+    "source": "https://git-scm.com/docs/git-add"
+  },
+  {
+    "id": "git-merge-no-ff",
+    "language": "git",
+    "title": "Fusion avec commit de merge force",
+    "difficulty": 2,
+    "tags": [
+      "merge",
+      "no-ff"
+    ],
+    "code": "git merge --no-ff -m \"Merge login form\" feature/login-form",
+    "source": "https://git-scm.com/docs/git-merge"
+  }
+]

@@ -1,0 +1,416 @@
+[
+  {
+    "id": "bash-apt-update-upgrade",
+    "language": "bash",
+    "title": "Mettre a jour les paquets",
+    "difficulty": 2,
+    "tags": [
+      "apt",
+      "update"
+    ],
+    "code": "sudo apt update && sudo apt upgrade",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man8/apt.8.html"
+  },
+  {
+    "id": "bash-apt-list-installed",
+    "language": "bash",
+    "title": "Chercher un paquet installe",
+    "difficulty": 2,
+    "tags": [
+      "apt",
+      "liste"
+    ],
+    "code": "apt list --installed | grep -i python",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man8/apt.8.html"
+  },
+  {
+    "id": "bash-grep-recursive",
+    "language": "bash",
+    "title": "Chercher TODO dans les fichiers TypeScript",
+    "difficulty": 2,
+    "tags": [
+      "grep",
+      "recherche"
+    ],
+    "code": "grep -rn \"TODO\" src/ --include=\"*.ts\"",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/grep.1.html"
+  },
+  {
+    "id": "bash-grep-exclude-dir",
+    "language": "bash",
+    "title": "Recherche insensible a la casse sans node_modules",
+    "difficulty": 2,
+    "tags": [
+      "grep",
+      "exclude"
+    ],
+    "code": "grep -rniE \"error|fatal\" . --exclude-dir=node_modules",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/grep.1.html"
+  },
+  {
+    "id": "bash-find-mtime-delete",
+    "language": "bash",
+    "title": "Supprimer les vieux logs",
+    "difficulty": 2,
+    "tags": [
+      "find",
+      "mtime"
+    ],
+    "code": "find . -name \"*.log\" -mtime +7 -delete",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/find.1.html"
+  },
+  {
+    "id": "bash-find-gz-size",
+    "language": "bash",
+    "title": "Trouver les gros fichiers compresses anciens",
+    "difficulty": 2,
+    "tags": [
+      "find",
+      "size"
+    ],
+    "code": "find /var/log -type f -name \"*.gz\" -mtime +30 -size +1M",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/find.1.html"
+  },
+  {
+    "id": "bash-sed-inplace",
+    "language": "bash",
+    "title": "Remplacer un texte dans un fichier avec sauvegarde",
+    "difficulty": 2,
+    "tags": [
+      "sed",
+      "remplacement"
+    ],
+    "code": "sed -i.bak 's/localhost/example.com/' .env",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/sed.1.html"
+  },
+  {
+    "id": "bash-awk-field",
+    "language": "bash",
+    "title": "Extraire la premiere colonne",
+    "difficulty": 2,
+    "tags": [
+      "awk",
+      "colonne"
+    ],
+    "code": "awk -F: '{ print $1 }' /etc/passwd",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/gawk.1.html"
+  },
+  {
+    "id": "bash-find-xargs-rm",
+    "language": "bash",
+    "title": "Supprimer des fichiers temporaires en securite",
+    "difficulty": 2,
+    "tags": [
+      "find",
+      "xargs"
+    ],
+    "code": "find . -name \"*.tmp\" -print0 | xargs -0 rm -f",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/xargs.1.html"
+  },
+  {
+    "id": "bash-tar-create",
+    "language": "bash",
+    "title": "Archiver un dossier en tar.gz",
+    "difficulty": 2,
+    "tags": [
+      "tar",
+      "archive"
+    ],
+    "code": "tar -czvf backup.tar.gz ~/projects",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/tar.1.html"
+  },
+  {
+    "id": "bash-tar-extract",
+    "language": "bash",
+    "title": "Extraire une archive vers un dossier",
+    "difficulty": 2,
+    "tags": [
+      "tar",
+      "extraire"
+    ],
+    "code": "tar -xzvf backup.tar.gz -C /tmp",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/tar.1.html"
+  },
+  {
+    "id": "bash-chmod-exec",
+    "language": "bash",
+    "title": "Rendre un script executable",
+    "difficulty": 1,
+    "tags": [
+      "chmod",
+      "droits"
+    ],
+    "code": "chmod +x deploy.sh",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/chmod.1.html"
+  },
+  {
+    "id": "bash-chown-recursive",
+    "language": "bash",
+    "title": "Changer le proprietaire recursivement",
+    "difficulty": 2,
+    "tags": [
+      "chown",
+      "droits"
+    ],
+    "code": "sudo chown -R www-data:www-data /var/www/html",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/chown.1.html"
+  },
+  {
+    "id": "bash-ssh-identity",
+    "language": "bash",
+    "title": "Connexion SSH avec cle et port",
+    "difficulty": 2,
+    "tags": [
+      "ssh",
+      "cle"
+    ],
+    "code": "ssh -i ~/.ssh/id_ed25519 -p 2222 deploy@example.com",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/ssh.1.html"
+  },
+  {
+    "id": "bash-scp-recursive",
+    "language": "bash",
+    "title": "Copier un dossier vers un serveur",
+    "difficulty": 2,
+    "tags": [
+      "scp",
+      "copie"
+    ],
+    "code": "scp -r ./dist user@example.com:/var/www/app",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/scp.1.html"
+  },
+  {
+    "id": "bash-rsync-delete",
+    "language": "bash",
+    "title": "Synchroniser un site avec suppression",
+    "difficulty": 2,
+    "tags": [
+      "rsync",
+      "sync"
+    ],
+    "code": "rsync -avz --delete ./site/ user@example.com:/srv/site/",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/rsync.1.html"
+  },
+  {
+    "id": "bash-curl-install",
+    "language": "bash",
+    "title": "Telecharger et executer un script d installation",
+    "difficulty": 2,
+    "tags": [
+      "curl",
+      "pipe"
+    ],
+    "code": "curl -fsSL https://example.com/install.sh | bash",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/curl.1.html"
+  },
+  {
+    "id": "bash-ps-grep",
+    "language": "bash",
+    "title": "Trouver un processus nginx",
+    "difficulty": 2,
+    "tags": [
+      "ps",
+      "grep"
+    ],
+    "code": "ps aux | grep nginx | grep -v grep",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/ps.1.html"
+  },
+  {
+    "id": "bash-du-sort",
+    "language": "bash",
+    "title": "Les 5 plus gros elements du dossier",
+    "difficulty": 2,
+    "tags": [
+      "du",
+      "tri"
+    ],
+    "code": "du -sh * | sort -rh | head -n 5",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/du.1.html"
+  },
+  {
+    "id": "bash-df-human",
+    "language": "bash",
+    "title": "Espace disque lisible",
+    "difficulty": 1,
+    "tags": [
+      "df",
+      "disque"
+    ],
+    "code": "df -h /",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/df.1.html"
+  },
+  {
+    "id": "bash-ln-symbolic",
+    "language": "bash",
+    "title": "Creer un lien symbolique",
+    "difficulty": 2,
+    "tags": [
+      "ln",
+      "lien"
+    ],
+    "code": "ln -s /opt/app/current ~/app",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/ln.1.html"
+  },
+  {
+    "id": "bash-redirect-stderr",
+    "language": "bash",
+    "title": "Rediriger sortie et erreurs vers un fichier",
+    "difficulty": 2,
+    "tags": [
+      "redirection",
+      "stderr"
+    ],
+    "code": "ls /nonexistent > out.txt 2>&1",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html"
+  },
+  {
+    "id": "bash-subst-date",
+    "language": "bash",
+    "title": "Utiliser une substitution de commande",
+    "difficulty": 2,
+    "tags": [
+      "substitution",
+      "date"
+    ],
+    "code": "echo \"Backup du $(date +%F) a $(date +%T)\"",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html"
+  },
+  {
+    "id": "bash-mkdir-cd",
+    "language": "bash",
+    "title": "Creer un dossier puis y entrer",
+    "difficulty": 2,
+    "tags": [
+      "mkdir",
+      "et"
+    ],
+    "code": "mkdir -p build/release && cd build/release",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/mkdir.1.html"
+  },
+  {
+    "id": "bash-tail-follow",
+    "language": "bash",
+    "title": "Suivre un log en direct",
+    "difficulty": 2,
+    "tags": [
+      "tail",
+      "log"
+    ],
+    "code": "tail -n 50 -f /var/log/syslog",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/tail.1.html"
+  },
+  {
+    "id": "bash-uniq-count",
+    "language": "bash",
+    "title": "Compter les lignes identiques",
+    "difficulty": 2,
+    "tags": [
+      "sort",
+      "uniq"
+    ],
+    "code": "sort access.log | uniq -c | sort -rn | head -n 10",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/uniq.1.html"
+  },
+  {
+    "id": "bash-wc-lines",
+    "language": "bash",
+    "title": "Compter les lignes de fichiers",
+    "difficulty": 1,
+    "tags": [
+      "wc",
+      "lignes"
+    ],
+    "code": "wc -l *.txt",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/wc.1.html"
+  },
+  {
+    "id": "bash-export-path",
+    "language": "bash",
+    "title": "Ajouter un dossier au PATH",
+    "difficulty": 2,
+    "tags": [
+      "export",
+      "path"
+    ],
+    "code": "export PATH=\"$HOME/bin:$PATH\"",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html"
+  },
+  {
+    "id": "bash-grep-exclude-include",
+    "language": "bash",
+    "title": "Chercher error ou fatal dans les logs hors node_modules",
+    "difficulty": 3,
+    "tags": [
+      "grep",
+      "exclude",
+      "include"
+    ],
+    "code": "grep -rniE \"error|fatal\" . --exclude-dir=node_modules --include=\"*.log\"",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/grep.1.html"
+  },
+  {
+    "id": "bash-find-gz-ls",
+    "language": "bash",
+    "title": "Lister les vieilles archives volumineuses",
+    "difficulty": 3,
+    "tags": [
+      "find",
+      "xargs",
+      "size"
+    ],
+    "code": "find /var/log -type f -name \"*.gz\" -mtime +30 -size +1M -print0 | xargs -0 ls -lh",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/find.1.html"
+  },
+  {
+    "id": "bash-rsync-exclude-delete",
+    "language": "bash",
+    "title": "Synchroniser un site sans .git avec suppression",
+    "difficulty": 3,
+    "tags": [
+      "rsync",
+      "exclude",
+      "sync"
+    ],
+    "code": "rsync -avz --delete --exclude=\".git\" ./site/ user@example.com:/srv/site/",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/rsync.1.html"
+  },
+  {
+    "id": "bash-ssh-tunnel",
+    "language": "bash",
+    "title": "Connexion SSH avec tunnel local",
+    "difficulty": 3,
+    "tags": [
+      "ssh",
+      "tunnel",
+      "cle"
+    ],
+    "code": "ssh -i ~/.ssh/id_ed25519 -p 2222 -L 8080:localhost:80 deploy@example.com",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/ssh.1.html"
+  },
+  {
+    "id": "bash-curl-json-head",
+    "language": "bash",
+    "title": "Appeler une API et garder le debut de la reponse",
+    "difficulty": 3,
+    "tags": [
+      "curl",
+      "pipe",
+      "header"
+    ],
+    "code": "curl -fsSL -H \"Accept: application/json\" https://example.com/api/v1/status | head -n 20",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/curl.1.html"
+  },
+  {
+    "id": "bash-tar-date-exclude",
+    "language": "bash",
+    "title": "Archive datee avec exclusion",
+    "difficulty": 3,
+    "tags": [
+      "tar",
+      "substitution",
+      "exclude"
+    ],
+    "code": "tar -czvf \"backup-$(date +%F).tar.gz\" ~/projects --exclude=node_modules",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/tar.1.html"
+  }
+]

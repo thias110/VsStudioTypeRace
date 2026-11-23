@@ -1,0 +1,751 @@
+[
+  {
+    "id": "php-match-grade",
+    "language": "php",
+    "title": "Expression match avec true",
+    "difficulty": 1,
+    "tags": [
+      "match",
+      "php8"
+    ],
+    "code": "$label = match (true) {\n    $score >= 90 => 'A',\n    default => 'F',\n};"
+  },
+  {
+    "id": "php-nullsafe-city",
+    "language": "php",
+    "title": "Operateur nullsafe en chaine",
+    "difficulty": 1,
+    "tags": [
+      "nullsafe",
+      "php8"
+    ],
+    "code": "$city = $request->getAttribute('user')?->address?->city ?? 'unknown';"
+  },
+  {
+    "id": "php-null-coalescing-assign",
+    "language": "php",
+    "title": "Affectation ??= pour un cache",
+    "difficulty": 1,
+    "tags": [
+      "cache",
+      "php7"
+    ],
+    "code": "$this->cache[$key] ??= $this->loader->load($key);"
+  },
+  {
+    "id": "php-array-map-filter-arrow",
+    "language": "php",
+    "title": "array_map et array_filter en fleches",
+    "difficulty": 1,
+    "tags": [
+      "array",
+      "arrow"
+    ],
+    "code": "$names = array_map(fn($u) => $u->name, array_filter($users, fn($u) => $u->active));"
+  },
+  {
+    "id": "php-controller-constructor-promotion",
+    "language": "php",
+    "title": "Controleur avec promotion de constructeur",
+    "difficulty": 2,
+    "tags": [
+      "controller",
+      "php8",
+      "di"
+    ],
+    "code": "final class UserController\n{\n    public function __construct(\n        private readonly UserRepository $users,\n        private readonly LoggerInterface $logger,\n    ) {\n    }\n}"
+  },
+  {
+    "id": "php-readonly-dto",
+    "language": "php",
+    "title": "DTO readonly avec arguments nommes",
+    "difficulty": 2,
+    "tags": [
+      "readonly",
+      "dto",
+      "php8"
+    ],
+    "code": "final class CreateUserDto\n{\n    public function __construct(\n        public readonly string $name,\n        public readonly string $email,\n        public readonly ?string $phone = null,\n    ) {\n    }\n}\n$dto = new CreateUserDto(name: 'Ada', email: 'ada@example.com');"
+  },
+  {
+    "id": "php-backed-enum-role",
+    "language": "php",
+    "title": "Enum backed avec methode",
+    "difficulty": 2,
+    "tags": [
+      "enum",
+      "php8"
+    ],
+    "code": "enum Role: string\n{\n    case Admin = 'admin';\n    case Editor = 'editor';\n    case Reader = 'reader';\n\n    public function label(): string\n    {\n        return ucfirst($this->value);\n    }\n}"
+  },
+  {
+    "id": "php-enum-from-tryfrom",
+    "language": "php",
+    "title": "Enum from et tryFrom",
+    "difficulty": 2,
+    "tags": [
+      "enum",
+      "validation"
+    ],
+    "code": "$role = Role::tryFrom($body['role'] ?? '') ?? Role::Reader;\n$can = match ($role) {\n    Role::Admin, Role::Editor => true,\n    Role::Reader => false,\n};\n$all = array_map(fn(Role $r) => $r->value, Role::cases());"
+  },
+  {
+    "id": "php-exception-custom",
+    "language": "php",
+    "title": "Exception metier personnalisee",
+    "difficulty": 2,
+    "tags": [
+      "exception",
+      "erreurs"
+    ],
+    "code": "final class ValidationException extends RuntimeException\n{\n    public function __construct(private array $errors, string $message = 'Invalid data')\n    {\n        parent::__construct($message, 422);\n    }\n\n    public function errors(): array\n    {\n        return $this->errors;\n    }\n}"
+  },
+  {
+    "id": "php-strict-types-header",
+    "language": "php",
+    "title": "En-tete de fichier strict_types",
+    "difficulty": 2,
+    "tags": [
+      "strict",
+      "namespace"
+    ],
+    "code": "declare(strict_types=1);\n\nnamespace App\\Models;\n\nuse PDO;\nuse RuntimeException;"
+  },
+  {
+    "id": "php-docblock-function",
+    "language": "php",
+    "title": "Fonction avec docblock",
+    "difficulty": 2,
+    "tags": [
+      "docblock",
+      "array"
+    ],
+    "code": "/**\n * Build a paginated list of items.\n *\n * @param array<int, array<string, mixed>> $items\n * @return array{data: array, page: int, total: int}\n */\nfunction paginate(array $items, int $page, int $limit): array\n{\n    $data = array_slice($items, ($page - 1) * $limit, $limit);\n    return ['data' => $data, 'page' => $page, 'total' => count($items)];\n}"
+  },
+  {
+    "id": "php-ecole-index-bootstrap",
+    "language": "php",
+    "title": "public/index.php Slim (M223)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "slim",
+      "bootstrap"
+    ],
+    "code": "<?php\n\ndeclare(strict_types=1);\n\nuse Slim\\Factory\\AppFactory;\n\nrequire __DIR__ . '/../vendor/autoload.php';\n\n$app = AppFactory::create();\n$app->addErrorMiddleware(true, true, true);\n\nrequire __DIR__ . '/../routes/web.php';\n\n$app->run();"
+  },
+  {
+    "id": "php-ecole-routes-web",
+    "language": "php",
+    "title": "routes/web.php avec controleurs",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "slim",
+      "route"
+    ],
+    "code": "<?php\n\nuse App\\Controllers\\LoginController;\nuse App\\Controllers\\ProductController;\nuse App\\Controllers\\WalletController;\n\n$app->get('/', [WalletController::class, 'show']);\n$app->get('/login', [LoginController::class, 'show']);\n$app->post('/login', [LoginController::class, 'validate']);\n$app->get('/product', [ProductController::class, 'showForm']);\n$app->post('/product', [ProductController::class, 'validate']);"
+  },
+  {
+    "id": "php-ecole-base-controller",
+    "language": "php",
+    "title": "BaseController avec PhpRenderer et redirect",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "controller",
+      "phprenderer"
+    ],
+    "code": "namespace App\\Controllers;\n\nuse Psr\\Http\\Message\\ResponseInterface as Response;\nuse Slim\\Views\\PhpRenderer;\n\nabstract class BaseController\n{\n    protected PhpRenderer $view;\n\n    public function __construct()\n    {\n        $this->view = new PhpRenderer(__DIR__ . '/../../views', ['title' => 'Wallet']);\n        $this->view->setLayout('layout.php');\n    }\n\n    protected function redirect(Response $response, string $url): Response\n    {\n        return $response->withHeader('Location', $url)->withStatus(302);\n    }\n}"
+  },
+  {
+    "id": "php-ecole-controller-show",
+    "language": "php",
+    "title": "Methode show() d un controleur",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "controller",
+      "vue"
+    ],
+    "code": "public function show(Request $request, Response $response, array $args): Response\n{\n    $data = ['name' => '', 'price' => ''];\n\n    return $this->view->render($response, 'product/form.php', [\n        'data' => $data,\n        'errors' => [],\n    ]);\n}"
+  },
+  {
+    "id": "php-ecole-controller-validate",
+    "language": "php",
+    "title": "Methode validate() avec erreurs",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "controller",
+      "validation"
+    ],
+    "code": "public function validate(Request $request, Response $response, array $args): Response\n{\n    $data = (array) $request->getParsedBody();\n    $errors = [];\n\n    $price = filter_var($data['price'] ?? null, FILTER_VALIDATE_FLOAT);\n    if ($price === false || $price <= 0) {\n        $errors['price'] = \"Le prix doit etre positif\";\n    }\n\n    if ($errors !== []) {\n        return $this->view->render($response, 'product/form.php', [\n            'data' => $data,\n            'errors' => $errors,\n        ]);\n    }\n\n    return $this->redirect($response, '/');\n}"
+  },
+  {
+    "id": "php-ecole-connection-guard",
+    "language": "php",
+    "title": "Controleur protege par UserService",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "controller",
+      "session"
+    ],
+    "code": "public function show(Request $request, Response $response, array $args): Response\n{\n    if (!UserService::isConnected()) {\n        return $this->redirect($response, '/login');\n    }\n\n    $user = UserService::current();\n    $wallet = Wallet::findByUser($user->userId);\n    if ($wallet === null) {\n        throw new HttpInternalServerErrorException($request);\n    }\n\n    return $this->view->render($response, 'wallet/show.php', ['wallet' => $wallet]);\n}"
+  },
+  {
+    "id": "php-ecole-redirect-login",
+    "language": "php",
+    "title": "Redirection 302 vers /login",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "redirect",
+      "psr7"
+    ],
+    "code": "return $response\n    ->withHeader('Location', '/login')\n    ->withStatus(302);"
+  },
+  {
+    "id": "php-ecole-http-500",
+    "language": "php",
+    "title": "Erreur 500 si le portefeuille manque",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "erreurs",
+      "slim"
+    ],
+    "code": "if ($wallet === null) {\n    throw new HttpInternalServerErrorException($request);\n}"
+  },
+  {
+    "id": "php-ecole-filter-float",
+    "language": "php",
+    "title": "Validation du montant avec filter_var",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "validation",
+      "filter-var"
+    ],
+    "code": "$amount = filter_var($data['amount'] ?? '', FILTER_VALIDATE_FLOAT);\nif ($amount === false) {\n    $errors['amount'] = \"Le montant est invalide\";\n} elseif ($amount <= 0) {\n    $errors['amount'] = \"Le montant doit etre positif\";\n}"
+  },
+  {
+    "id": "php-ecole-view-layout",
+    "language": "php",
+    "title": "views/layout.php avec Bootstrap",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "vue",
+      "layout",
+      "html"
+    ],
+    "code": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></title>\n    <link rel=\"stylesheet\"\n        href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css\">\n</head>\n<body>\n    <main class=\"container py-4\">\n        <?= $content ?>\n    </main>\n</body>\n</html>"
+  },
+  {
+    "id": "php-ecole-view-form",
+    "language": "php",
+    "title": "Champ de formulaire avec erreur",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "vue",
+      "formulaire",
+      "bootstrap"
+    ],
+    "code": "<form method=\"post\" action=\"/product\">\n    <div class=\"mb-3\">\n        <label for=\"name\" class=\"form-label\">Nom</label>\n        <input type=\"text\" id=\"name\" name=\"name\"\n            class=\"form-control <?= isset($errors['name']) ? 'is-invalid' : '' ?>\"\n            value=\"<?= escape($data['name'] ?? '') ?>\">\n        <?php if (isset($errors['name'])): ?>\n            <div class=\"invalid-feedback\"><?= escape($errors['name']) ?></div>\n        <?php endif; ?>\n    </div>\n    <button type=\"submit\" class=\"btn btn-primary\">Enregistrer</button>\n</form>"
+  },
+  {
+    "id": "php-ecole-view-foreach",
+    "language": "php",
+    "title": "Liste avec foreach / endforeach",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "vue",
+      "foreach"
+    ],
+    "code": "<ul class=\"list-group\">\n    <?php foreach ($operations as $operation): ?>\n        <li class=\"list-group-item d-flex justify-content-between\">\n            <span><?= escape($operation->label) ?></span>\n            <strong><?= number_format($operation->amount, 2) ?> CHF</strong>\n        </li>\n    <?php endforeach; ?>\n</ul>"
+  },
+  {
+    "id": "php-ecole-escape-helper",
+    "language": "php",
+    "title": "Fonction escape() pour les vues",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "vue",
+      "securite"
+    ],
+    "code": "function escape(?string $value): string\n{\n    return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');\n}"
+  },
+  {
+    "id": "php-ecole-view-if-alt",
+    "language": "php",
+    "title": "Syntaxe alternative if / endif",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "vue",
+      "if"
+    ],
+    "code": "<?php if ($wallet->balance < 0): ?>\n    <p class=\"text-danger\">Solde negatif</p>\n<?php endif; ?>"
+  },
+  {
+    "id": "php-ecole-renderer-setup",
+    "language": "php",
+    "title": "PhpRenderer avec layout",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "phprenderer",
+      "layout"
+    ],
+    "code": "$renderer = new PhpRenderer(__DIR__ . '/../../views', ['title' => 'Livres']);\n$renderer->setLayout('layout.php');\nreturn $renderer->render($response, 'detail.php', $data);"
+  },
+  {
+    "id": "php-ecole-abstract-model",
+    "language": "php",
+    "title": "AbstractModel : save() insert ou update",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "abstract"
+    ],
+    "code": "abstract class AbstractModel\n{\n    protected static ?string $primaryKey = null;\n    protected array $casts = [];\n\n    abstract public function insert(): bool;\n\n    abstract public function update(): bool;\n\n    public function save(): bool\n    {\n        $key = static::$primaryKey;\n\n        return $this->$key === null ? $this->insert() : $this->update();\n    }\n}"
+  },
+  {
+    "id": "php-ecole-model-fill",
+    "language": "php",
+    "title": "AbstractModel::fill() avec casts",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "casts"
+    ],
+    "code": "public function fill(array $data): self\n{\n    foreach ($data as $key => $value) {\n        if (!property_exists($this, $key)) {\n            continue;\n        }\n        $this->$key = match ($this->casts[$key] ?? null) {\n            'float' => (float) $value,\n            'datetime' => new DateTimeImmutable($value),\n            default => $value,\n        };\n    }\n\n    return $this;\n}"
+  },
+  {
+    "id": "php-ecole-model-create",
+    "language": "php",
+    "title": "AbstractModel::create() remplit puis enregistre",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "static"
+    ],
+    "code": "public static function create(array $attributes): static\n{\n    $primaryKey = static::$primaryKey;\n    if (array_key_exists($primaryKey, $attributes)) {\n        throw new LogicException('Ne pas fournir la cle primaire');\n    }\n    $model = new static();\n    $model->fill($attributes);\n    $model->save();\n\n    return $model;\n}"
+  },
+  {
+    "id": "php-ecole-model-livre",
+    "language": "php",
+    "title": "Modele Livre avec insert()",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "pdo"
+    ],
+    "code": "class Livre extends AbstractModel\n{\n    protected static ?string $primaryKey = 'livreId';\n    protected array $casts = ['prix' => 'float'];\n\n    public ?int $livreId = null;\n    public string $titre = '';\n    public float $prix = 0.0;\n\n    public function insert(): bool\n    {\n        $stmt = Database::connection()->prepare(\n            'INSERT INTO Livre (titre, prix) VALUES (:titre, :prix)'\n        );\n        $ok = $stmt->execute([':titre' => $this->titre, ':prix' => $this->prix]);\n        $this->livreId = (int) Database::connection()->lastInsertId();\n\n        return $ok;\n    }\n}"
+  },
+  {
+    "id": "php-ecole-model-update",
+    "language": "php",
+    "title": "Methode update() d un modele",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "sql"
+    ],
+    "code": "public function update(): bool\n{\n    $sql = 'UPDATE Livre SET titre = :titre, prix = :prix WHERE livreId = :livreId';\n    $stmt = Database::connection()->prepare($sql);\n\n    return $stmt->execute([\n        ':titre' => $this->titre,\n        ':prix' => $this->prix,\n        ':livreId' => $this->livreId,\n    ]);\n}"
+  },
+  {
+    "id": "php-ecole-model-find-by-id",
+    "language": "php",
+    "title": "findById() renvoie null si absent",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "pdo"
+    ],
+    "code": "public static function findById(int $id): ?self\n{\n    $stmt = Database::connection()->prepare('SELECT * FROM Livre WHERE livreId = :id');\n    $stmt->execute([':id' => $id]);\n    $row = $stmt->fetch();\n\n    return $row === false ? null : (new self())->fill($row);\n}"
+  },
+  {
+    "id": "php-ecole-model-all",
+    "language": "php",
+    "title": "all() renvoie tous les modeles",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "pdo"
+    ],
+    "code": "public static function all(): array\n{\n    $stmt = Database::connection()->query('SELECT * FROM Livre ORDER BY titre');\n    $livres = [];\n    foreach ($stmt->fetchAll() as $row) {\n        $livres[] = (new self())->fill($row);\n    }\n\n    return $livres;\n}"
+  },
+  {
+    "id": "php-ecole-model-casts",
+    "language": "php",
+    "title": "Tableau $casts d un modele",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "casts"
+    ],
+    "code": "protected array $casts = [\n    'balance' => 'float',\n    'createdAt' => 'datetime',\n];"
+  },
+  {
+    "id": "php-ecole-model-categorie",
+    "language": "php",
+    "title": "Exercice : modele Categorie",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "exercice"
+    ],
+    "code": "class Categorie extends AbstractModel\n{\n    protected static ?string $primaryKey = 'categorieId';\n\n    public ?int $categorieId = null;\n    public string $nom = '';\n\n    public function insert(): bool\n    {\n        $stmt = Database::connection()->prepare('INSERT INTO Categorie (nom) VALUES (:nom)');\n        $ok = $stmt->execute([':nom' => $this->nom]);\n        $this->categorieId = (int) Database::connection()->lastInsertId();\n\n        return $ok;\n    }\n\n    public function update(): bool\n    {\n        $sql = 'UPDATE Categorie SET nom = :nom WHERE categorieId = :id';\n\n        return Database::connection()->prepare($sql)->execute([\n            ':nom' => $this->nom,\n            ':id' => $this->categorieId,\n        ]);\n    }\n}"
+  },
+  {
+    "id": "php-ecole-model-usage",
+    "language": "php",
+    "title": "Creer puis modifier un modele",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "save"
+    ],
+    "code": "$livre = Livre::create(['titre' => 'Dune', 'prix' => 12.5]);\n$livre->save();\n\n$livre->prix = 15.0;\n$livre->save();"
+  },
+  {
+    "id": "php-ecole-database-connection",
+    "language": "php",
+    "title": "Database::connection() singleton PDO",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "pdo",
+      "singleton"
+    ],
+    "code": "class Database\n{\n    private static ?PDO $pdo = null;\n\n    public static function connection(): PDO\n    {\n        if (self::$pdo === null) {\n            $config = require __DIR__ . '/../../config/database.php';\n            self::$pdo = new PDO($config['dsn'], $config['user'], $config['password'], [\n                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,\n                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n                PDO::ATTR_EMULATE_PREPARES => false,\n            ]);\n        }\n\n        return self::$pdo;\n    }\n}"
+  },
+  {
+    "id": "php-ecole-pdo-options",
+    "language": "php",
+    "title": "Options PDO du cours",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "pdo",
+      "options"
+    ],
+    "code": "$options = [\n    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,\n    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n    PDO::ATTR_EMULATE_PREPARES => false,\n];"
+  },
+  {
+    "id": "php-ecole-wallet-update-balance",
+    "language": "php",
+    "title": "Mise a jour du solde en SQL",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "pdo",
+      "sql"
+    ],
+    "code": "$sql = 'UPDATE Wallet SET balance = balance + :amount WHERE walletId = :walletId';\n$stmt = Database::connection()->prepare($sql);\n$stmt->execute([':amount' => $amount, ':walletId' => $wallet->walletId]);"
+  },
+  {
+    "id": "php-ecole-repondre",
+    "language": "php",
+    "title": "repondre() : reponse JSON standard",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "api",
+      "json"
+    ],
+    "code": "function repondre(int $code, bool $success, string $message, mixed $data = null): never\n{\n    http_response_code($code);\n    header('Content-Type: application/json; charset=utf-8');\n    echo json_encode([\n        'success' => $success,\n        'message' => $message,\n        'data' => $data,\n    ], JSON_UNESCAPED_UNICODE);\n    exit;\n}"
+  },
+  {
+    "id": "php-ecole-connexion",
+    "language": "php",
+    "title": "connexion() PDO avec getenv",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "api",
+      "pdo"
+    ],
+    "code": "function connexion(): PDO\n{\n    $hote = getenv('DB_HOST');\n    $base = getenv('DB_NAME');\n    $dsn = \"mysql:host=$hote;dbname=$base;charset=utf8mb4\";\n\n    return new PDO($dsn, getenv('DB_USER'), getenv('DB_PASSWORD'), [\n        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,\n        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n    ]);\n}"
+  },
+  {
+    "id": "php-ecole-api-dispatch",
+    "language": "php",
+    "title": "Dispatch par verbe HTTP et Throwable",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "api",
+      "try-catch"
+    ],
+    "code": "$verbe = $_SERVER['REQUEST_METHOD'];\n$pdo = connexion();\n\ntry {\n    if ($verbe === 'GET') {\n        repondre(200, true, 'Liste des posts', lirePosts($pdo));\n    }\n    if ($verbe === 'POST') {\n        $utilisateur = requireJWT();\n        creerPost($pdo, $utilisateur['id']);\n    }\n    repondre(405, false, 'Methode non autorisee.');\n} catch (Throwable $e) {\n    error_log($e->getMessage());\n    repondre(500, false, 'Erreur serveur.');\n}"
+  },
+  {
+    "id": "php-ecole-generate-jwt",
+    "language": "php",
+    "title": "generateJWT avec firebase/php-jwt",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "jwt",
+      "firebase"
+    ],
+    "code": "use Firebase\\JWT\\JWT;\n\nfunction generateJWT(array $payload, int $duree = 3600): string\n{\n    $maintenant = time();\n    $claims = $payload + [\n        'iat' => $maintenant,\n        'exp' => $maintenant + $duree,\n    ];\n\n    return JWT::encode($claims, getenv('JWT_SECRET'), 'HS256');\n}"
+  },
+  {
+    "id": "php-ecole-validate-jwt",
+    "language": "php",
+    "title": "validateJWT renvoie array ou false",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "jwt",
+      "firebase"
+    ],
+    "code": "use Firebase\\JWT\\JWT;\nuse Firebase\\JWT\\Key;\n\nfunction validateJWT(string $jeton): array|false\n{\n    try {\n        $decode = JWT::decode($jeton, new Key(getenv('JWT_SECRET'), 'HS256'));\n\n        return (array) $decode;\n    } catch (Throwable $e) {\n        return false;\n    }\n}"
+  },
+  {
+    "id": "php-ecole-require-jwt",
+    "language": "php",
+    "title": "requireJWT lit l en-tete Bearer",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "jwt",
+      "bearer"
+    ],
+    "code": "function requireJWT(): array\n{\n    $entete = $_SERVER['HTTP_AUTHORIZATION'] ?? '';\n    if (!preg_match('/Bearer\\s(\\S+)/', $entete, $morceaux)) {\n        repondre(401, false, 'Jeton absent.');\n    }\n\n    $payload = validateJWT($morceaux[1]);\n    if ($payload === false) {\n        repondre(401, false, 'Jeton invalide ou expire.');\n    }\n\n    return $payload;\n}"
+  },
+  {
+    "id": "php-ecole-statut-http",
+    "language": "php",
+    "title": "Constantes STATUT_HTTP_*",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "constantes",
+      "http"
+    ],
+    "code": "define('STATUT_HTTP_OK', 200);\ndefine('STATUT_HTTP_CREATED', 201);\ndefine('STATUT_HTTP_MAUVAISE_REQUETE', 400);\ndefine('STATUT_HTTP_NON_AUTORISE', 401);\ndefine('STATUT_HTTP_NON_TROUVE', 404);\ndefine('STATUT_HTTP_ERREUR_DU_SERVEUR', 500);"
+  },
+  {
+    "id": "php-ecole-envoyer-donnees",
+    "language": "php",
+    "title": "envoyerDonnees : code HTTP et JSON",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "api",
+      "json"
+    ],
+    "code": "function envoyerDonnees(array $donnees, int $statut): void\n{\n    http_response_code($statut);\n    header('Content-Type: application/json; charset=utf-8');\n    echo json_encode($donnees, JSON_UNESCAPED_UNICODE);\n}"
+  },
+  {
+    "id": "php-ecole-selectionner-livre",
+    "language": "php",
+    "title": "selectionnerUnLivreParIdentifiant",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "pdo",
+      "select"
+    ],
+    "code": "function selectionnerUnLivreParIdentifiant(int $id): array|false\n{\n    $pdo = connexionBdd();\n    $requete = $pdo->prepare('SELECT * FROM t_livre WHERE id = :id');\n    $requete->execute([':id' => $id]);\n\n    return $requete->fetch(PDO::FETCH_ASSOC);\n}"
+  },
+  {
+    "id": "php-ecole-switch-requete",
+    "language": "php",
+    "title": "switch sur le type de requete",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "api",
+      "switch",
+      "filter-input"
+    ],
+    "code": "switch ($_SERVER['REQUEST_METHOD']) {\n    case 'GET':\n        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);\n        if ($id === null || $id === false) {\n            envoyerDonnees(selectionnerTousLesLivres(), STATUT_HTTP_OK);\n            break;\n        }\n        $livre = selectionnerUnLivreParIdentifiant($id);\n        if ($livre === false) {\n            envoyerDonnees(['erreur' => 'Livre non trouve.'], STATUT_HTTP_NON_TROUVE);\n            break;\n        }\n        envoyerDonnees($livre, STATUT_HTTP_OK);\n        break;\n    default:\n        envoyerDonnees(['erreur' => 'Requete inconnue.'], STATUT_HTTP_MAUVAISE_REQUETE);\n}"
+  },
+  {
+    "id": "php-ecole-verifier-livre",
+    "language": "php",
+    "title": "verifierLivre : tableau d erreurs",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "validation",
+      "filter-var"
+    ],
+    "code": "function verifierLivre(array $livre): array\n{\n    $erreurs = [];\n    $titre = filter_var($livre['titre'] ?? '', FILTER_SANITIZE_FULL_SPECIAL_CHARS);\n    if ($titre === '') {\n        $erreurs['titre'] = 'Le titre est obligatoire.';\n    }\n    $pages = filter_var($livre['pages'] ?? null, FILTER_VALIDATE_INT);\n    if ($pages === false || $pages <= 0) {\n        $erreurs['pages'] = 'Le nombre de pages doit etre positif.';\n    }\n\n    return $erreurs;\n}"
+  },
+  {
+    "id": "php-ecole-recuperer-json",
+    "language": "php",
+    "title": "recupererDonneesJson depuis php://input",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "api",
+      "json"
+    ],
+    "code": "function recupererDonneesJson(): array\n{\n    $donnees = json_decode(file_get_contents('php://input'), true);\n\n    return is_array($donnees) ? $donnees : [];\n}"
+  },
+  {
+    "id": "php-ecole-inserer-livre",
+    "language": "php",
+    "title": "insererLivre avec requete preparee",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "pdo",
+      "insert"
+    ],
+    "code": "function insererLivre(array $livre): int\n{\n    $pdo = connexionBdd();\n    $requete = $pdo->prepare('INSERT INTO t_livre (titre, pages) VALUES (:titre, :pages)');\n    $requete->execute([':titre' => $livre['titre'], ':pages' => $livre['pages']]);\n\n    return (int) $pdo->lastInsertId();\n}"
+  },
+  {
+    "id": "php-ecole-password-hash",
+    "language": "php",
+    "title": "password_hash et password_verify",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "auth",
+      "password"
+    ],
+    "code": "$hash = password_hash($motDePasse, PASSWORD_DEFAULT);\n$valide = password_verify($motDePasse, $utilisateur['motDePasse']);"
+  },
+  {
+    "id": "php-ecole-token-create",
+    "language": "php",
+    "title": "Jeton aleatoire stocke en sha256",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "auth",
+      "token",
+      "sha256"
+    ],
+    "code": "function creerJeton(PDO $pdo, int $userId): string\n{\n    $jeton = bin2hex(random_bytes(32));\n    $requete = $pdo->prepare('INSERT INTO Token (userId, tokenHash) VALUES (:userId, :hash)');\n    $requete->execute([':userId' => $userId, ':hash' => hash('sha256', $jeton)]);\n\n    return $jeton;\n}"
+  },
+  {
+    "id": "php-ecole-bearer-header",
+    "language": "php",
+    "title": "recupererJeton depuis Authorization",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "auth",
+      "bearer",
+      "regex"
+    ],
+    "code": "function recupererJeton(): ?string\n{\n    $entete = $_SERVER['HTTP_AUTHORIZATION'] ?? '';\n    if (preg_match('/^Bearer\\s+(\\S+)$/', $entete, $morceaux) === 1) {\n        return $morceaux[1];\n    }\n\n    return null;\n}"
+  },
+  {
+    "id": "php-ecole-token-verify",
+    "language": "php",
+    "title": "Utilisateur par jeton non revoque",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "auth",
+      "token",
+      "sql"
+    ],
+    "code": "function verifierUtilisateurParJeton(PDO $pdo, string $jeton): array|false\n{\n    $sql = 'SELECT u.* FROM User u'\n        . ' JOIN Token t ON t.userId = u.userId'\n        . ' WHERE t.tokenHash = :hash AND t.revokedAt IS NULL';\n    $requete = $pdo->prepare($sql);\n    $requete->execute([':hash' => hash('sha256', $jeton)]);\n\n    return $requete->fetch();\n}"
+  },
+  {
+    "id": "php-ecole-login-token",
+    "language": "php",
+    "title": "Connexion : verifier le mot de passe",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "auth",
+      "login",
+      "password"
+    ],
+    "code": "$utilisateur = trouverUtilisateurParEmail($pdo, $donnees['email'] ?? '');\nif ($utilisateur === false\n    || !password_verify($donnees['motDePasse'] ?? '', $utilisateur['motDePasse'])) {\n    repondre(401, false, 'Identifiants invalides.');\n}\n\n$jeton = creerJeton($pdo, (int) $utilisateur['userId']);\nrepondre(200, true, 'Connexion reussie.', ['jeton' => $jeton]);"
+  },
+  {
+    "id": "php-ecole-logout-revoke",
+    "language": "php",
+    "title": "Deconnexion : revoquer le jeton",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "auth",
+      "token",
+      "logout"
+    ],
+    "code": "$requete = $pdo->prepare('UPDATE Token SET revokedAt = NOW() WHERE tokenHash = :hash');\n$requete->execute([':hash' => hash('sha256', $jeton)]);\nrepondre(200, true, 'Deconnexion reussie.');"
+  },
+  {
+    "id": "php-ecole-jwt-native",
+    "language": "php",
+    "title": "JWT HS256 sans bibliotheque",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m335",
+      "jwt",
+      "hmac"
+    ],
+    "code": "function base64UrlEncode(string $donnees): string\n{\n    return rtrim(strtr(base64_encode($donnees), '+/', '-_'), '=');\n}\n\nfunction signerJeton(array $payload, string $secret): string\n{\n    $entete = base64UrlEncode(json_encode(['alg' => 'HS256', 'typ' => 'JWT']));\n    $corps = base64UrlEncode(json_encode($payload));\n    $signature = hash_hmac('sha256', \"$entete.$corps\", $secret, true);\n\n    return \"$entete.$corps.\" . base64UrlEncode($signature);\n}"
+  }
+]

@@ -1,0 +1,61 @@
+# VsStudioTypeRace
+
+Entraînement à la vitesse pour développeurs, inspiré de TypeRacer : taper du code et des commandes, et exécuter les raccourcis de VS Code et de Visual Studio. Outil local, mono-utilisateur, sans backend.
+
+## Lancer
+
+Prérequis : Node.js 24 ou plus récent.
+
+```powershell
+npm install
+npm run dev
+```
+
+Le site s'ouvre sur http://localhost:5173 (Chrome ou Edge recommandés).
+
+## Ce qu'on peut faire
+
+| Page | Contenu |
+|---|---|
+| **Code** | Taper un extrait (PHP, SQL, Dockerfile, YAML, HTML/CSS, C#, Python, JavaScript). Coloration syntaxique, fautes en rouge, retour arrière obligatoire, WPM et précision en direct. L'option « Style école seulement » (cochée par défaut) ne propose que les extraits écrits comme au CFPT (tag `ecole` : Slim + PhpRenderer, Active Record maison, API 3M321, M295, MSTest…). |
+| **Tutoriels** | Un parcours de 10 leçons par éditeur (VS Code, Visual Studio) : chaque leçon explique quelques raccourcis qui vont ensemble, puis les fait pratiquer. Une leçon est réussie à 80 % de bonnes réponses ; la suivante est proposée automatiquement. |
+| **Commandes** | Même moteur pour Git, bash (WSL Ubuntu) et PowerShell. Chaque commande renvoie à sa documentation officielle. |
+| **Raccourcis** | Frappe réelle : l'action s'affiche, on exécute le raccourci, le temps est mesuré. Reconnaissance : choisir la bonne combinaison parmi 4, pour les raccourcis que le navigateur intercepte (`Ctrl+W`, `Ctrl+Tab`…) ou dont la touche suisse n'est pas confirmée. |
+| **Statistiques** | WPM, précision, temps par raccourci, courbes de progression, symboles et raccourcis les plus ratés, historique. |
+
+Les résultats sont enregistrés dans le navigateur (localStorage). Ils restent après un rechargement, mais sont propres à ce navigateur.
+
+Clavier : Tab insère l'indentation attendue, Retour arrière corrige, Ctrl+Retour arrière efface un mot, Échap recommence, Entrée passe à la suite.
+
+## Commandes utiles
+
+| Commande | Rôle |
+|---|---|
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Vérifie les types et construit `dist/` |
+| `npm run validate-data` | Vérifie le schéma de toutes les données (`data/`) |
+| `npm run typecheck` | Vérification TypeScript |
+| `npm run lint` | ESLint |
+| `npm test` | Tests unitaires (Vitest) |
+| `npm run check` | Tout ce qui précède, sauf le build |
+
+## Organisation
+
+```
+data/        extraits, commandes, raccourcis et tutoriels (JSON) ; format dans data/README.md
+scripts/     validate-data.ts
+src/
+  data/      schéma et validateurs (partagés avec le script), chargement des JSON
+  storage/   repository.ts : SEULE couche d'accès aux données et à la sauvegarde
+  engine/    logique pure, testée : frappe, combinaisons de touches, métriques, sessions
+  modes/     écrans Code / Commandes, Tutoriels, Raccourcis (exercice partagé : shortcut-drill.ts)
+  stats/     agrégations, graphique SVG, page Statistiques
+  ui/        helpers DOM, coloration Prism, libellés, styles
+docs/        plan (00-plan.md) et rétro-ingénierie de TypeRacer
+```
+
+Pour brancher un backend plus tard : fournir une autre implémentation de l'interface `Repository` (`src/storage/repository.ts`). Les écrans n'ont pas à changer.
+
+## Clavier suisse romand
+
+Les raccourcis à base de symboles (`Ctrl+/`, ``Ctrl+` ``, `Ctrl+.`…) sont documentés pour un clavier US. Ils restent en mode reconnaissance tant que leur touche réelle n'est pas confirmée : voir `data/layout-to-verify.md`.

@@ -1,0 +1,302 @@
+[
+  {
+    "id": "dockerfile-from-workdir",
+    "language": "dockerfile",
+    "title": "Image de base et dossier de travail",
+    "difficulty": 1,
+    "tags": [
+      "from",
+      "workdir"
+    ],
+    "code": "FROM php:8.3-fpm-alpine\nWORKDIR /var/www/html\nCOPY --chown=www-data:www-data . ."
+  },
+  {
+    "id": "dockerfile-arg-env-node",
+    "language": "dockerfile",
+    "title": "ARG et ENV pour Node",
+    "difficulty": 1,
+    "tags": [
+      "arg",
+      "env"
+    ],
+    "code": "ARG NODE_VERSION=20\nFROM node:${NODE_VERSION}-alpine AS build\nENV NODE_ENV=production"
+  },
+  {
+    "id": "dockerfile-healthcheck-wget",
+    "language": "dockerfile",
+    "title": "HEALTHCHECK avec wget",
+    "difficulty": 1,
+    "tags": [
+      "healthcheck"
+    ],
+    "code": "HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \\\n    CMD wget -qO- http://localhost/health || exit 1"
+  },
+  {
+    "id": "dockerfile-user-expose-cmd",
+    "language": "dockerfile",
+    "title": "USER, EXPOSE et CMD",
+    "difficulty": 1,
+    "tags": [
+      "user",
+      "expose",
+      "cmd"
+    ],
+    "code": "USER www-data\nEXPOSE 9000\nENTRYPOINT [\"docker-php-entrypoint\"]\nCMD [\"php-fpm\", \"-F\"]"
+  },
+  {
+    "id": "dockerfile-copy-from-vendor",
+    "language": "dockerfile",
+    "title": "COPY --from depuis le stage vendor",
+    "difficulty": 1,
+    "tags": [
+      "copy",
+      "multi-stage"
+    ],
+    "code": "COPY --from=vendor /app/vendor ./vendor\nCOPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer\nRUN composer dump-autoload --optimize --no-dev"
+  },
+  {
+    "id": "dockerfile-composer-stage",
+    "language": "dockerfile",
+    "title": "Stage Composer",
+    "difficulty": 2,
+    "tags": [
+      "composer",
+      "multi-stage"
+    ],
+    "code": "FROM composer:2 AS vendor\nWORKDIR /app\nCOPY composer.json composer.lock ./\nRUN composer install \\\n    --no-dev \\\n    --no-scripts \\\n    --prefer-dist \\\n    --optimize-autoloader"
+  },
+  {
+    "id": "dockerfile-apk-php-extensions",
+    "language": "dockerfile",
+    "title": "Extensions PHP avec apk",
+    "difficulty": 2,
+    "tags": [
+      "apk",
+      "php",
+      "run"
+    ],
+    "code": "RUN apk add --no-cache \\\n        icu-dev \\\n        libzip-dev \\\n        oniguruma-dev \\\n    && docker-php-ext-install \\\n        intl \\\n        pdo_mysql \\\n        zip \\\n    && docker-php-ext-enable opcache"
+  },
+  {
+    "id": "dockerfile-nginx-static",
+    "language": "dockerfile",
+    "title": "Stage nginx pour fichiers statiques",
+    "difficulty": 2,
+    "tags": [
+      "nginx",
+      "copy",
+      "healthcheck"
+    ],
+    "code": "FROM nginx:1.27-alpine\nCOPY --from=build /app/dist /usr/share/nginx/html\nCOPY docker/nginx.conf /etc/nginx/conf.d/default.conf\nEXPOSE 80\nHEALTHCHECK CMD wget -qO- http://127.0.0.1/ || exit 1\nCMD [\"nginx\", \"-g\", \"daemon off;\"]"
+  },
+  {
+    "id": "dockerfile-node-build-stage",
+    "language": "dockerfile",
+    "title": "Stage de build Node",
+    "difficulty": 2,
+    "tags": [
+      "node",
+      "npm",
+      "multi-stage"
+    ],
+    "code": "FROM node:20-alpine AS build\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build \\\n    && npm prune --omit=dev"
+  },
+  {
+    "id": "dockerfile-entrypoint-script",
+    "language": "dockerfile",
+    "title": "Script d'entree personnalise",
+    "difficulty": 2,
+    "tags": [
+      "entrypoint",
+      "chmod"
+    ],
+    "code": "COPY docker/entrypoint.sh /usr/local/bin/entrypoint\nRUN chmod +x /usr/local/bin/entrypoint \\\n    && sed -i 's/\\r$//' /usr/local/bin/entrypoint\nENTRYPOINT [\"entrypoint\"]\nCMD [\"php-fpm\", \"-F\"]"
+  },
+  {
+    "id": "dockerfile-non-root-user",
+    "language": "dockerfile",
+    "title": "Utilisateur non root",
+    "difficulty": 2,
+    "tags": [
+      "user",
+      "adduser"
+    ],
+    "code": "ARG UID=1000\nARG GID=1000\nRUN addgroup -g ${GID} app \\\n    && adduser -D -u ${UID} -G app app \\\n    && chown -R app:app /var/www/html\nUSER app"
+  },
+  {
+    "id": "dockerfile-labels-env",
+    "language": "dockerfile",
+    "title": "LABEL, ARG et ENV d'application",
+    "difficulty": 2,
+    "tags": [
+      "label",
+      "arg",
+      "env"
+    ],
+    "code": "ARG APP_ENV=production\nARG APP_VERSION=dev\nLABEL org.opencontainers.image.title=\"api\" \\\n    org.opencontainers.image.version=\"${APP_VERSION}\"\nENV APP_ENV=${APP_ENV} \\\n    PHP_MEMORY_LIMIT=256M \\\n    TZ=Europe/Zurich"
+  },
+  {
+    "id": "dockerfile-php-multi-stage-full",
+    "language": "dockerfile",
+    "title": "PHP multi-stage complet",
+    "difficulty": 3,
+    "tags": [
+      "php",
+      "multi-stage",
+      "composer"
+    ],
+    "code": "FROM composer:2 AS vendor\nWORKDIR /app\nCOPY composer.json composer.lock ./\nRUN composer install --no-dev --no-scripts --prefer-dist --optimize-autoloader\n\nFROM php:8.3-fpm-alpine AS runtime\nARG APP_ENV=production\nENV APP_ENV=${APP_ENV}\nRUN apk add --no-cache icu-dev libzip-dev \\\n    && docker-php-ext-install intl pdo_mysql zip opcache\nWORKDIR /var/www/html\nCOPY --from=vendor /app/vendor ./vendor\nCOPY --chown=www-data:www-data . .\nUSER www-data\nEXPOSE 9000\nHEALTHCHECK --interval=30s --timeout=5s --retries=3 \\\n    CMD php-fpm -t || exit 1\nCMD [\"php-fpm\", \"-F\"]"
+  },
+  {
+    "id": "dockerfile-node-nginx-spa",
+    "language": "dockerfile",
+    "title": "Build Node puis nginx",
+    "difficulty": 3,
+    "tags": [
+      "node",
+      "nginx",
+      "multi-stage"
+    ],
+    "code": "FROM node:20-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nARG VITE_API_URL=/api\nENV VITE_API_URL=${VITE_API_URL}\nRUN npm run build\n\nFROM nginx:1.27-alpine AS runtime\nCOPY --from=build /app/dist /usr/share/nginx/html\nCOPY docker/nginx.conf /etc/nginx/conf.d/default.conf\nEXPOSE 80\nHEALTHCHECK --interval=30s --timeout=3s \\\n    CMD wget -qO- http://127.0.0.1/ || exit 1\nCMD [\"nginx\", \"-g\", \"daemon off;\"]"
+  },
+  {
+    "id": "dockerfile-php-opcache-ini",
+    "language": "dockerfile",
+    "title": "Configuration opcache via RUN",
+    "difficulty": 2,
+    "tags": [
+      "php",
+      "opcache",
+      "run"
+    ],
+    "code": "FROM php:8.3-fpm-alpine\nRUN docker-php-ext-install opcache \\\n    && { \\\n        echo 'opcache.enable=1'; \\\n        echo 'opcache.memory_consumption=128'; \\\n        echo 'opcache.max_accelerated_files=10000'; \\\n        echo 'opcache.validate_timestamps=0'; \\\n    } > /usr/local/etc/php/conf.d/opcache.ini\nRUN { \\\n        echo 'upload_max_filesize=20M'; \\\n        echo 'post_max_size=24M'; \\\n    } > /usr/local/etc/php/conf.d/uploads.ini"
+  },
+  {
+    "id": "dockerfile-node-three-stages",
+    "language": "dockerfile",
+    "title": "Node en trois stages",
+    "difficulty": 3,
+    "tags": [
+      "node",
+      "npm",
+      "user"
+    ],
+    "code": "FROM node:20-alpine AS deps\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci --omit=dev\n\nFROM node:20-alpine AS build\nWORKDIR /app\nCOPY --from=deps /app/node_modules ./node_modules\nCOPY . .\nRUN npm run build\n\nFROM node:20-alpine AS runtime\nENV NODE_ENV=production PORT=3000\nWORKDIR /app\nCOPY --from=deps /app/node_modules ./node_modules\nCOPY --from=build /app/dist ./dist\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"dist/server.js\"]"
+  },
+  {
+    "id": "dockerfile-slim-api-full",
+    "language": "dockerfile",
+    "title": "Image API Slim avec utilisateur et healthcheck",
+    "difficulty": 3,
+    "tags": [
+      "php",
+      "healthcheck",
+      "user",
+      "entrypoint"
+    ],
+    "code": "FROM composer:2 AS vendor\nWORKDIR /app\nCOPY composer.json composer.lock ./\nRUN composer install --no-dev --no-scripts --optimize-autoloader\n\nFROM php:8.3-fpm-alpine\nARG UID=1000\nENV APP_ENV=production \\\n    APP_DEBUG=0\nRUN apk add --no-cache fcgi \\\n    && docker-php-ext-install pdo_mysql \\\n    && adduser -D -u ${UID} app\nWORKDIR /var/www/html\nCOPY --from=vendor --chown=app:app /app/vendor ./vendor\nCOPY --chown=app:app public ./public\nCOPY --chown=app:app src ./src\nUSER app\nEXPOSE 9000\nHEALTHCHECK --interval=15s --timeout=3s --retries=3 \\\n    CMD cgi-fcgi -bind -connect 127.0.0.1:9000 || exit 1\nENTRYPOINT [\"php-fpm\"]\nCMD [\"-F\"]"
+  },
+  {
+    "id": "dockerfile-php-dev-prod-targets",
+    "language": "dockerfile",
+    "title": "Cibles dev et prod",
+    "difficulty": 3,
+    "tags": [
+      "php",
+      "multi-stage",
+      "arg"
+    ],
+    "code": "FROM php:8.3-fpm-alpine AS base\nRUN apk add --no-cache icu-dev libzip-dev \\\n    && docker-php-ext-install intl pdo_mysql zip\nWORKDIR /var/www/html\n\nFROM base AS dev\nCOPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer\nENV APP_ENV=development\nCMD [\"php-fpm\", \"-F\"]\n\nFROM composer:2 AS vendor\nWORKDIR /app\nCOPY composer.json composer.lock ./\nRUN composer install --no-dev --prefer-dist --optimize-autoloader\n\nFROM base AS prod\nENV APP_ENV=production\nCOPY --from=vendor /app/vendor ./vendor\nCOPY --chown=www-data:www-data . .\nUSER www-data\nCMD [\"php-fpm\", \"-F\"]"
+  },
+  {
+    "id": "dockerfile-ecole-php-apache-base",
+    "language": "dockerfile",
+    "title": "Base PHP Apache et mise a jour",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "apache",
+      "apt"
+    ],
+    "code": "FROM php:8.4-apache\n\nRUN apt-get update \\\n    && apt-get upgrade -y --no-install-recommends \\\n    && rm -rf /var/lib/apt/lists/*"
+  },
+  {
+    "id": "dockerfile-ecole-pdo-mysql",
+    "language": "dockerfile",
+    "title": "Extension pdo_mysql et mod_rewrite",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "php",
+      "apache"
+    ],
+    "code": "FROM php:8.4-apache\n\nRUN docker-php-ext-install pdo_mysql\nRUN a2enmod rewrite\n\nWORKDIR /var/www/html"
+  },
+  {
+    "id": "dockerfile-ecole-composer",
+    "language": "dockerfile",
+    "title": "Composer copie depuis l'image officielle",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "composer",
+      "copy"
+    ],
+    "code": "FROM php:8.4-apache\n\nRUN docker-php-ext-install pdo_mysql\nCOPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer\n\nWORKDIR /var/www/html\nCOPY composer.json ./\nRUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader"
+  },
+  {
+    "id": "dockerfile-ecole-backend-complet",
+    "language": "dockerfile",
+    "title": "Image backend complete du cours",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "php",
+      "composer"
+    ],
+    "code": "FROM php:8.4-apache\n\nRUN apt-get update \\\n    && apt-get install -y --no-install-recommends unzip git \\\n    && rm -rf /var/lib/apt/lists/*\n\nRUN docker-php-ext-install pdo_mysql \\\n    && a2enmod rewrite\n\nCOPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer\n\nWORKDIR /var/www/html\nCOPY composer.json composer.lock ./\nRUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader\nCOPY . .\nEXPOSE 80"
+  },
+  {
+    "id": "dockerfile-ecole-mariadb-init",
+    "language": "dockerfile",
+    "title": "MariaDB avec script SQL d'initialisation",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "mariadb",
+      "sql"
+    ],
+    "code": "FROM mariadb:11\n\nENV MARIADB_DATABASE=insta\nCOPY ./sql/init.sql /docker-entrypoint-initdb.d/init.sql\n\nEXPOSE 3306"
+  },
+  {
+    "id": "dockerfile-ecole-apache-vhost",
+    "language": "dockerfile",
+    "title": "Image Apache avec site et droits",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "apache",
+      "copy"
+    ],
+    "code": "FROM php:8.4-apache\n\nCOPY ./apache/000-default.conf /etc/apache2/sites-available/000-default.conf\nRUN a2enmod rewrite headers \\\n    && docker-php-ext-install pdo_mysql\n\nCOPY --chown=www-data:www-data ./public /var/www/html\nWORKDIR /var/www/html"
+  },
+  {
+    "id": "dockerfile-ecole-nginx-frontend",
+    "language": "dockerfile",
+    "title": "Frontend statique servi par nginx",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "nginx",
+      "copy"
+    ],
+    "code": "FROM nginx:1.27-alpine\n\nCOPY ./nginx/default.conf /etc/nginx/conf.d/default.conf\nCOPY ./public /usr/share/nginx/html\n\nEXPOSE 80"
+  }
+]

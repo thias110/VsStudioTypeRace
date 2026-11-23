@@ -1,0 +1,330 @@
+[
+  {
+    "id": "javascript-reduce-total",
+    "language": "javascript",
+    "title": "Total avec filter map reduce",
+    "difficulty": 1,
+    "tags": [
+      "array",
+      "reduce",
+      "arrow"
+    ],
+    "code": "const total = items.filter(i => i.ok).map(i => i.price * i.qty).reduce((a, b) => a + b, 0);"
+  },
+  {
+    "id": "javascript-destructuring-defaults",
+    "language": "javascript",
+    "title": "Destructuration avec defauts et rest",
+    "difficulty": 1,
+    "tags": [
+      "destructuring",
+      "spread"
+    ],
+    "code": "const { name, age = 18, ...rest } = user;\nconst merged = { ...defaults, ...rest, name };"
+  },
+  {
+    "id": "javascript-nullish-operators",
+    "language": "javascript",
+    "title": "Chainage optionnel et ??=",
+    "difficulty": 1,
+    "tags": [
+      "optional-chaining",
+      "nullish"
+    ],
+    "code": "const city = user?.address?.city ?? \"unknown\";\nconfig.retries ??= 3;"
+  },
+  {
+    "id": "javascript-dom-toggle",
+    "language": "javascript",
+    "title": "Evenements DOM sur des cartes",
+    "difficulty": 1,
+    "tags": [
+      "dom",
+      "events"
+    ],
+    "code": "document.querySelectorAll(\".card\").forEach(card => {\n    card.addEventListener(\"click\", () => card.classList.toggle(\"open\"));\n});"
+  },
+  {
+    "id": "javascript-unique-set",
+    "language": "javascript",
+    "title": "Valeurs uniques avec Set",
+    "difficulty": 1,
+    "tags": [
+      "set",
+      "spread",
+      "template"
+    ],
+    "code": "const unique = [...new Set(words.map(w => w.toLowerCase()))];\nconsole.log(`${unique.length} unique words`);"
+  },
+  {
+    "id": "javascript-fetch-json",
+    "language": "javascript",
+    "title": "Fetch JSON avec erreur HTTP",
+    "difficulty": 2,
+    "tags": [
+      "fetch",
+      "async",
+      "error"
+    ],
+    "code": "async function getJson(url) {\n    const response = await fetch(url);\n    if (!response.ok) {\n        throw new Error(`HTTP ${response.status}: ${response.statusText}`);\n    }\n    return response.json();\n}"
+  },
+  {
+    "id": "javascript-promise-all",
+    "language": "javascript",
+    "title": "Promise.all pour un tableau de bord",
+    "difficulty": 2,
+    "tags": [
+      "promise-all",
+      "async"
+    ],
+    "code": "async function loadDashboard(userId) {\n    const [profile, posts, friends] = await Promise.all([\n        fetch(`/api/users/${userId}`).then(r => r.json()),\n        fetch(`/api/users/${userId}/posts`).then(r => r.json()),\n        fetch(`/api/users/${userId}/friends`).then(r => r.json()),\n    ]);\n    return { profile, posts, friends };\n}"
+  },
+  {
+    "id": "javascript-flatmap-chain",
+    "language": "javascript",
+    "title": "Chaine flatMap et reduce",
+    "difficulty": 2,
+    "tags": [
+      "flatmap",
+      "reduce",
+      "spread"
+    ],
+    "code": "const orders = [\n    { id: 1, items: [{ sku: \"a\", qty: 2 }, { sku: \"b\", qty: 1 }] },\n    { id: 2, items: [{ sku: \"a\", qty: 5 }] },\n];\nconst qtyBySku = orders\n    .flatMap(o => o.items)\n    .reduce((acc, { sku, qty }) => ({ ...acc, [sku]: (acc[sku] ?? 0) + qty }), {});\nconsole.log(qtyBySku);"
+  },
+  {
+    "id": "javascript-express-logger",
+    "language": "javascript",
+    "title": "Middleware Express de journalisation",
+    "difficulty": 2,
+    "tags": [
+      "express",
+      "middleware"
+    ],
+    "code": "import express from \"express\";\n\nconst app = express();\napp.use(express.json());\n\napp.use((req, res, next) => {\n    console.log(`${req.method} ${req.url}`);\n    next();\n});"
+  },
+  {
+    "id": "javascript-map-word-count",
+    "language": "javascript",
+    "title": "Comptage de mots avec Map",
+    "difficulty": 2,
+    "tags": [
+      "map",
+      "sort",
+      "destructuring"
+    ],
+    "code": "const seen = new Map();\nfor (const word of text.split(/\\s+/)) {\n    seen.set(word, (seen.get(word) ?? 0) + 1);\n}\nconst top = [...seen.entries()].sort(([, a], [, b]) => b - a).slice(0, 3);\nconsole.log(top);"
+  },
+  {
+    "id": "javascript-es-modules",
+    "language": "javascript",
+    "title": "Export et import de modules",
+    "difficulty": 2,
+    "tags": [
+      "modules",
+      "import",
+      "export"
+    ],
+    "code": "// math.js\nexport const PI = 3.14159;\nexport function clamp(value, min = 0, max = 1) {\n    return Math.min(Math.max(value, min), max);\n}\nexport default class Vec2 {}\n\n// main.js\nimport Vec2, { PI, clamp as limit } from \"./math.js\";"
+  },
+  {
+    "id": "javascript-express-user-route",
+    "language": "javascript",
+    "title": "Route Express avec try catch",
+    "difficulty": 2,
+    "tags": [
+      "express",
+      "route",
+      "async"
+    ],
+    "code": "app.get(\"/users/:id\", async (req, res) => {\n    try {\n        const user = await db.users.findById(req.params.id);\n        if (user === null) return res.status(404).json({ error: \"Not found\" });\n        res.json(user);\n    } catch (err) {\n        res.status(500).json({ error: err.message });\n    }\n});"
+  },
+  {
+    "id": "javascript-counter-private-class",
+    "language": "javascript",
+    "title": "Classe avec champ prive et statique",
+    "difficulty": 3,
+    "tags": [
+      "class",
+      "private",
+      "static"
+    ],
+    "code": "class Counter {\n    #count = 0;\n    static instances = 0;\n\n    constructor() {\n        Counter.instances++;\n    }\n\n    get value() {\n        return this.#count;\n    }\n\n    increment() {\n        return ++this.#count;\n    }\n}"
+  },
+  {
+    "id": "javascript-form-validation",
+    "language": "javascript",
+    "title": "Validation de formulaire DOM",
+    "difficulty": 3,
+    "tags": [
+      "dom",
+      "form",
+      "events"
+    ],
+    "code": "const form = document.querySelector(\"#signup\");\nconst errors = document.querySelector(\"#errors\");\n\nform.addEventListener(\"submit\", async event => {\n    event.preventDefault();\n    const data = Object.fromEntries(new FormData(form));\n    const problems = [];\n    if (data.password?.length < 8) problems.push(\"Password too short\");\n    if (data.password !== data.confirm) problems.push(\"Passwords differ\");\n    errors.replaceChildren(...problems.map(text => {\n        const li = document.createElement(\"li\");\n        li.textContent = text;\n        return li;\n    }));\n    if (problems.length === 0) form.submit();\n});"
+  },
+  {
+    "id": "javascript-express-auth-server",
+    "language": "javascript",
+    "title": "Serveur Express avec auth et erreurs",
+    "difficulty": 3,
+    "tags": [
+      "express",
+      "middleware",
+      "auth"
+    ],
+    "code": "import express from \"express\";\n\nconst app = express();\nconst PORT = process.env.PORT ?? 3000;\n\nfunction auth(req, res, next) {\n    const token = req.headers.authorization?.split(\" \")[1];\n    if (!token) return res.status(401).json({ error: \"Missing token\" });\n    req.user = { token };\n    next();\n}\n\napp.get(\"/me\", auth, (req, res) => res.json(req.user));\n\napp.use((err, req, res, next) => {\n    console.error(err);\n    res.status(500).json({ error: \"Internal error\" });\n});\n\napp.listen(PORT, () => console.log(`Listening on ${PORT}`));"
+  },
+  {
+    "id": "javascript-fetch-retry",
+    "language": "javascript",
+    "title": "Fetch avec nouvelles tentatives",
+    "difficulty": 3,
+    "tags": [
+      "fetch",
+      "retry",
+      "async"
+    ],
+    "code": "async function fetchWithRetry(url, { retries = 3, delay = 500, ...options } = {}) {\n    for (let attempt = 1; attempt <= retries; attempt++) {\n        try {\n            const response = await fetch(url, options);\n            if (!response.ok) throw new Error(`Status ${response.status}`);\n            return await response.json();\n        } catch (error) {\n            if (attempt === retries) throw error;\n            await new Promise(resolve => setTimeout(resolve, delay * attempt));\n        }\n    }\n}\n\nfetchWithRetry(\"/api/data\", { retries: 5 })\n    .then(data => console.log(data))\n    .catch(console.error);"
+  },
+  {
+    "id": "javascript-event-emitter",
+    "language": "javascript",
+    "title": "Emetteur d'evenements avec Map",
+    "difficulty": 3,
+    "tags": [
+      "class",
+      "private",
+      "map"
+    ],
+    "code": "class Emitter {\n    #handlers = new Map();\n\n    on(event, handler) {\n        const list = this.#handlers.get(event) ?? [];\n        this.#handlers.set(event, [...list, handler]);\n        return () => this.off(event, handler);\n    }\n\n    off(event, handler) {\n        const list = this.#handlers.get(event) ?? [];\n        this.#handlers.set(event, list.filter(h => h !== handler));\n    }\n\n    emit(event, ...args) {\n        for (const handler of this.#handlers.get(event) ?? []) handler(...args);\n    }\n}"
+  },
+  {
+    "id": "javascript-group-by-team",
+    "language": "javascript",
+    "title": "Regroupement par equipe",
+    "difficulty": 3,
+    "tags": [
+      "reduce",
+      "tosorted",
+      "destructuring"
+    ],
+    "code": "const people = [\n    { name: \"Ana\", age: 31, team: \"web\" },\n    { name: \"Bo\", age: 25, team: \"api\" },\n    { name: \"Cy\", age: 42, team: \"web\" },\n];\n\nconst byTeam = people.reduce((groups, person) => {\n    (groups[person.team] ??= []).push(person);\n    return groups;\n}, {});\n\nconst summary = Object.entries(byTeam).map(([team, members]) => ({\n    team,\n    oldest: members.toSorted((a, b) => b.age - a.age)[0].name,\n}));\nconsole.log(summary);"
+  },
+  {
+    "id": "javascript-ecole-fetch-then",
+    "language": "javascript",
+    "title": "Chargement des posts avec fetch",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "fetch",
+      "promesses"
+    ],
+    "code": "function loadPosts() {\n    fetch(API_POSTS)\n        .then(response => response.json())\n        .then(data => {\n            const liste = document.getElementById('posts');\n            liste.innerHTML = '';\n            data.forEach(post => liste.append(AfficherPost(post)));\n        })\n        .catch(error => console.error('Erreur :', error));\n}"
+  },
+  {
+    "id": "javascript-ecole-jeton-session",
+    "language": "javascript",
+    "title": "Jeton en sessionStorage et en-tete Bearer",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "jwt",
+      "sessionstorage"
+    ],
+    "code": "const CLE_JETON = 'jeton';\n\nfunction enregistrerJeton(jeton) {\n    sessionStorage.setItem(CLE_JETON, jeton);\n}\n\nfunction lireJeton() {\n    return sessionStorage.getItem(CLE_JETON);\n}\n\nfunction entetesAuth() {\n    const jeton = lireJeton();\n    if (jeton) {\n        return { 'Authorization': 'Bearer ' + jeton };\n    }\n    return {};\n}"
+  },
+  {
+    "id": "javascript-ecole-submit-formdata",
+    "language": "javascript",
+    "title": "Envoi d'un formulaire avec FormData",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "formdata",
+      "submit"
+    ],
+    "code": "document.getElementById('postForm').addEventListener('submit', function (e) {\n    e.preventDefault();\n\n    fetch(API_POSTS, { method: 'POST', headers: entetesAuth(), body: new FormData(this) })\n        .then(response => response.json())\n        .then(data => {\n            alert(data.message);\n            if (data.success) {\n                this.reset();\n                loadPosts();\n            }\n        })\n        .catch(error => console.error('Erreur :', error));\n});"
+  },
+  {
+    "id": "javascript-ecole-delete-post",
+    "language": "javascript",
+    "title": "Suppression d'un post avec confirmation",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "fetch",
+      "delete"
+    ],
+    "code": "function deletePost(post) {\n    if (!confirm('Supprimer ce post ?')) {\n        return;\n    }\n    fetch(API_POSTS + '?id=' + post.id, { method: 'DELETE', headers: entetesAuth() })\n        .then(response => {\n            if (response.status !== 204) {\n                return response.json().then(data => alert(data.message));\n            }\n        })\n        .then(() => loadPosts())\n        .catch(error => console.error('Erreur :', error));\n}"
+  },
+  {
+    "id": "javascript-ecole-login-form",
+    "language": "javascript",
+    "title": "Connexion et enregistrement du jeton",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "login",
+      "fetch"
+    ],
+    "code": "document.getElementById('loginForm').addEventListener('submit', function (e) {\n    e.preventDefault();\n    const identifiants = {\n        email: document.getElementById('email').value,\n        password: document.getElementById('password').value\n    };\n\n    fetch(API_LOGIN, {\n        method: 'POST',\n        headers: { 'Content-Type': 'application/json' },\n        body: JSON.stringify(identifiants)\n    })\n        .then(response => response.json())\n        .then(data => {\n            if (data.token) {\n                enregistrerJeton(data.token);\n                window.location.href = 'index.html';\n            }\n        })\n        .catch(error => console.error('Erreur :', error));\n});"
+  },
+  {
+    "id": "javascript-ecole-afficher-post",
+    "language": "javascript",
+    "title": "Creation d'une carte de post dans le DOM",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "dom",
+      "createelement",
+      "3m321"
+    ],
+    "code": "function AfficherPost(post) {\n    const carte = document.createElement('article');\n    carte.className = 'post';\n\n    const image = document.createElement('img');\n    image.src = API_BASE + '/uploads/' + post.nom_fichier;\n    image.alt = post.legende;\n\n    const legende = document.createElement('p');\n    legende.textContent = post.legende;\n\n    carte.append(image, legende);\n    return carte;\n}"
+  },
+  {
+    "id": "javascript-ecole-async-await",
+    "language": "javascript",
+    "title": "async/await avec try/catch et response.ok",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "async",
+      "fetch",
+      "try-catch"
+    ],
+    "code": "async function chargerLivres() {\n    try {\n        const response = await fetch(API_BASE + '/books');\n        if (!response.ok) {\n            throw new Error('Erreur HTTP ' + response.status);\n        }\n        const livres = await response.json();\n        livres.forEach(livre => console.log(livre.title + ' - ' + livre.author));\n    } catch (error) {\n        console.error('Erreur lors du chargement :', error);\n    }\n}"
+  },
+  {
+    "id": "javascript-ecole-view-class",
+    "language": "javascript",
+    "title": "Classe View en module ES",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "modules",
+      "class",
+      "dom"
+    ],
+    "code": "export class View {\n    constructor(selecteur) {\n        this.element = document.querySelector(selecteur);\n    }\n\n    render(html) {\n        this.element.innerHTML = html;\n    }\n\n    on(evenement, gestionnaire) {\n        this.element.addEventListener(evenement, gestionnaire);\n    }\n}"
+  },
+  {
+    "id": "javascript-ecole-petit-routeur",
+    "language": "javascript",
+    "title": "Petit routeur a base de hash",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "modules",
+      "router",
+      "hashchange"
+    ],
+    "code": "import { View } from './View.js';\n\nconst routes = {\n    '#/livres': () => '<h1>Liste des livres</h1>',\n    '#/ajouter': () => '<h1>Ajouter un livre</h1>'\n};\nconst vue = new View('#app');\n\nfunction naviguer() {\n    const route = routes[window.location.hash] || routes['#/livres'];\n    vue.render(route());\n}\n\nwindow.addEventListener('hashchange', naviguer);\nnaviguer();"
+  }
+]

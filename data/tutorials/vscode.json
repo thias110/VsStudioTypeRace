@@ -1,0 +1,181 @@
+[
+  {
+    "id": "vscode-tuto-essentiels",
+    "ide": "vscode",
+    "order": 1,
+    "title": "Les indispensables",
+    "goal": "Ouvrir n'importe quel fichier ou commande sans toucher à la souris.",
+    "steps": [
+      { "shortcut": "vscode-command-palette", "tip": "La porte d'entrée de tout VS Code : tape le nom d'une action (ex. « format ») au lieu de la chercher dans les menus." },
+      { "shortcut": "vscode-quick-open", "tip": "Tape quelques lettres du nom du fichier (ex. « walcon » pour WalletController.php) puis Entrée." },
+      { "shortcut": "vscode-save", "tip": "Prends le réflexe d'enregistrer après chaque modification avant de recharger la page du navigateur." },
+      { "shortcut": "vscode-toggle-sidebar", "tip": "Masque la barre latérale pour gagner de la place quand tu codes, réaffiche-la pour naviguer." },
+      { "shortcut": "vscode-show-explorer", "tip": "Ouvre directement l'arborescence du projet (src/, routes/, views/…)." },
+      { "shortcut": "vscode-toggle-terminal", "tip": "Le terminal intégré pour composer, git ou php sans quitter l'éditeur." }
+    ],
+    "tips": [
+      "Dans la palette de commandes, le raccourci de chaque commande est affiché à droite : c'est le meilleur moyen d'en découvrir de nouveaux."
+    ],
+    "source": "https://code.visualstudio.com/docs/getstarted/tips-and-tricks"
+  },
+  {
+    "id": "vscode-tuto-lignes",
+    "ide": "vscode",
+    "order": 2,
+    "title": "Manipuler des lignes entières",
+    "goal": "Copier, déplacer, dupliquer ou supprimer une ligne sans la sélectionner.",
+    "steps": [
+      { "shortcut": "vscode-copy-line", "tip": "Sans sélection, Ctrl+C copie toute la ligne du curseur : pratique pour recopier une route Slim." },
+      { "shortcut": "vscode-cut-line", "tip": "Pareil pour couper : la ligne entière part dans le presse-papiers." },
+      { "shortcut": "vscode-delete-line", "tip": "Supprime la ligne sans toucher au presse-papiers." },
+      { "shortcut": "vscode-move-line-up", "tip": "Remonte la ligne (ou les lignes sélectionnées) : réordonne des instructions sans couper-coller." },
+      { "shortcut": "vscode-move-line-down", "tip": "Descend la ligne courante." },
+      { "shortcut": "vscode-duplicate-line-down", "tip": "Duplique la ligne : idéal pour écrire plusieurs $app->get(...) qui se ressemblent." },
+      { "shortcut": "vscode-insert-line-below", "tip": "Crée une ligne vide en dessous, même si le curseur est au milieu de la ligne." },
+      { "shortcut": "vscode-insert-line-above", "tip": "Crée une ligne vide au-dessus." }
+    ],
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-tuto-commentaires-format",
+    "ide": "vscode",
+    "order": 3,
+    "title": "Commenter et formater",
+    "goal": "Désactiver du code et garder une indentation propre en une touche.",
+    "steps": [
+      { "shortcut": "vscode-toggle-line-comment", "tip": "Commente ou décommente les lignes sélectionnées avec la syntaxe du langage (// en PHP, -- en SQL)." },
+      { "shortcut": "vscode-add-line-comment", "tip": "Raccourci en deux temps : Ctrl+K, puis Ctrl+C. Ajoute un commentaire sans jamais en retirer." },
+      { "shortcut": "vscode-remove-line-comment", "tip": "Ctrl+K puis Ctrl+U : retire le commentaire." },
+      { "shortcut": "vscode-toggle-block-comment", "tip": "Entoure la sélection d'un commentaire de bloc /* ... */." },
+      { "shortcut": "vscode-format-document", "tip": "Réindente tout le fichier selon le formateur du langage." },
+      { "shortcut": "vscode-format-selection", "tip": "Ctrl+K puis Ctrl+F : ne formate que la sélection." }
+    ],
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-tuto-multi-curseurs",
+    "ide": "vscode",
+    "order": 4,
+    "title": "Sélection multiple : écrire à plusieurs endroits à la fois",
+    "goal": "Renommer ou modifier plusieurs occurrences d'un coup, la technique qui fait gagner le plus de temps.",
+    "steps": [
+      { "shortcut": "vscode-add-next-occurrence", "tip": "Sélectionne le mot sous le curseur, puis chaque appui ajoute l'occurrence suivante : tu tapes une fois, tout change." },
+      { "shortcut": "vscode-select-all-occurrences", "tip": "Sélectionne d'un coup toutes les occurrences de la sélection dans le fichier." },
+      { "shortcut": "vscode-cursor-undo", "tip": "Tu as pris une occurrence de trop ? Annule la dernière opération de curseur." },
+      { "shortcut": "vscode-cursor-below", "tip": "Ajoute un curseur sur la ligne du dessous : parfait pour compléter une liste de colonnes SQL alignées." },
+      { "shortcut": "vscode-cursor-above", "tip": "Ajoute un curseur sur la ligne du dessus." },
+      { "shortcut": "vscode-cursor-end-of-lines", "tip": "Sélectionne plusieurs lignes, puis place un curseur à la fin de chacune (ex. ajouter une virgule partout)." },
+      { "shortcut": "vscode-select-line", "tip": "Sélectionne la ligne courante ; chaque appui ajoute la ligne suivante." },
+      { "shortcut": "vscode-expand-selection", "tip": "Étend la sélection au mot, puis à la chaîne, puis au bloc qui l'entoure." }
+    ],
+    "tips": [
+      "Échap ramène à un seul curseur.",
+      "Alt + clic ajoute un curseur à l'endroit cliqué."
+    ],
+    "source": "https://code.visualstudio.com/docs/editing/codebasics#_multiple-selections-multicursor"
+  },
+  {
+    "id": "vscode-tuto-navigation",
+    "ide": "vscode",
+    "order": 5,
+    "title": "Naviguer dans le code",
+    "goal": "Sauter vers une définition, une ligne ou un symbole, puis revenir où tu étais.",
+    "steps": [
+      { "shortcut": "vscode-go-to-line", "tip": "Le message d'erreur PHP indique une ligne : tape son numéro et tu y es." },
+      { "shortcut": "vscode-go-to-symbol", "tip": "Liste les méthodes et classes du fichier : tape « insert » pour sauter à insert()." },
+      { "shortcut": "vscode-go-to-definition", "tip": "Sur un appel comme Livre::findById(), ouvre la méthode là où elle est écrite." },
+      { "shortcut": "vscode-peek-definition", "tip": "Affiche la définition dans une fenêtre intégrée, sans quitter le fichier." },
+      { "shortcut": "vscode-go-to-references", "tip": "Montre tous les endroits qui utilisent ce symbole." },
+      { "shortcut": "vscode-navigate-back", "tip": "Revient à l'endroit précédent après un saut : l'équivalent du bouton Retour du navigateur." },
+      { "shortcut": "vscode-navigate-forward", "tip": "Avance de nouveau." },
+      { "shortcut": "vscode-jump-to-bracket", "tip": "Saute à l'accolade correspondante : utile pour trouver la fin d'une longue fonction." }
+    ],
+    "source": "https://code.visualstudio.com/docs/editing/editingevolved"
+  },
+  {
+    "id": "vscode-tuto-recherche",
+    "ide": "vscode",
+    "order": 6,
+    "title": "Rechercher et remplacer",
+    "goal": "Retrouver et corriger un nom partout dans le fichier ou le projet.",
+    "steps": [
+      { "shortcut": "vscode-find", "tip": "Recherche dans le fichier ; si du texte est sélectionné, il est repris comme recherche." },
+      { "shortcut": "vscode-find-next", "tip": "Passe au résultat suivant." },
+      { "shortcut": "vscode-replace", "tip": "Ouvre la recherche avec le champ de remplacement." },
+      { "shortcut": "vscode-select-all-matches", "tip": "Depuis la recherche, transforme tous les résultats en curseurs multiples." },
+      { "shortcut": "vscode-toggle-regex", "tip": "Active les expressions régulières dans la recherche." },
+      { "shortcut": "vscode-find-in-selection", "tip": "Limite la recherche à la sélection, par exemple une seule méthode." },
+      { "shortcut": "vscode-search-in-files", "tip": "Cherche dans tout le projet : où est utilisé UserService::current() ?" },
+      { "shortcut": "vscode-replace-in-files", "tip": "Remplace dans tout le projet, avec un aperçu avant d'appliquer." }
+    ],
+    "source": "https://code.visualstudio.com/docs/editing/codebasics#_find-and-replace"
+  },
+  {
+    "id": "vscode-tuto-intellisense-refactoring",
+    "ide": "vscode",
+    "order": 7,
+    "title": "Autocomplétion, corrections et renommage",
+    "goal": "Laisser l'éditeur écrire et corriger à ta place.",
+    "steps": [
+      { "shortcut": "vscode-trigger-suggest", "tip": "Affiche les suggestions à tout moment, par exemple après $this-> pour voir les propriétés." },
+      { "shortcut": "vscode-parameter-hints", "tip": "Rappelle les paramètres attendus quand le curseur est entre les parenthèses d'un appel." },
+      { "shortcut": "vscode-quick-fix", "tip": "Sur une erreur soulignée, propose des corrections (import manquant, etc.)." },
+      { "shortcut": "vscode-rename-symbol", "tip": "Renomme une variable ou une méthode partout où elle est utilisée, sans risque de rater une occurrence." },
+      { "shortcut": "vscode-refactor", "tip": "Propose les refactorisations disponibles pour la sélection (extraire une méthode…)." },
+      { "shortcut": "vscode-show-problems", "tip": "Ouvre la liste de toutes les erreurs et avertissements du projet." },
+      { "shortcut": "vscode-next-problem", "tip": "Saute directement à l'erreur suivante dans le fichier." }
+    ],
+    "source": "https://code.visualstudio.com/docs/editing/refactoring"
+  },
+  {
+    "id": "vscode-tuto-debogage",
+    "ide": "vscode",
+    "order": 8,
+    "title": "Déboguer pas à pas",
+    "goal": "Arrêter le programme sur une ligne et avancer instruction par instruction.",
+    "steps": [
+      { "shortcut": "vscode-toggle-breakpoint", "tip": "Pose un point d'arrêt sur la ligne du curseur." },
+      { "shortcut": "vscode-debug-start", "tip": "Lance le débogage, puis continue jusqu'au point d'arrêt suivant." },
+      { "shortcut": "vscode-step-over", "tip": "Exécute la ligne sans entrer dans les fonctions appelées." },
+      { "shortcut": "vscode-step-into", "tip": "Entre dans la fonction appelée sur la ligne." },
+      { "shortcut": "vscode-step-out", "tip": "Termine la fonction courante et revient à l'appelant." },
+      { "shortcut": "vscode-debug-restart", "tip": "Relance la session de débogage depuis le début." },
+      { "shortcut": "vscode-debug-stop", "tip": "Arrête le débogage." },
+      { "shortcut": "vscode-debug-console", "tip": "Ouvre la console de débogage pour évaluer une expression pendant la pause." }
+    ],
+    "source": "https://code.visualstudio.com/docs/debugtest/debugging"
+  },
+  {
+    "id": "vscode-tuto-fenetres",
+    "ide": "vscode",
+    "order": 9,
+    "title": "Organiser ses fichiers ouverts",
+    "goal": "Travailler sur deux fichiers côte à côte et passer de l'un à l'autre rapidement.",
+    "steps": [
+      { "shortcut": "vscode-split-editor", "tip": "Ouvre le fichier à côté : le contrôleur à gauche, la vue à droite." },
+      { "shortcut": "vscode-focus-first-group", "tip": "Revient au premier groupe d'éditeurs (Ctrl+2 pour le deuxième)." },
+      { "shortcut": "vscode-recent-editor", "tip": "Bascule entre les derniers fichiers ouverts du groupe." },
+      { "shortcut": "vscode-close-editor", "tip": "Ferme l'onglet actif." },
+      { "shortcut": "vscode-reopen-closed-editor", "tip": "Rouvre l'onglet que tu viens de fermer par erreur." },
+      { "shortcut": "vscode-save-all", "tip": "Ctrl+K puis S : enregistre tous les fichiers modifiés." },
+      { "shortcut": "vscode-new-terminal", "tip": "Ouvre un second terminal, par exemple un pour le serveur et un pour git." },
+      { "shortcut": "vscode-zen-mode", "tip": "Ctrl+K puis Z : cache tout sauf le code pour te concentrer." }
+    ],
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_editorwindow-management"
+  },
+  {
+    "id": "vscode-tuto-repli",
+    "ide": "vscode",
+    "order": 10,
+    "title": "Replier le code",
+    "goal": "Avoir une vue d'ensemble d'un long fichier en repliant les blocs.",
+    "steps": [
+      { "shortcut": "vscode-fold", "tip": "Replie le bloc où se trouve le curseur." },
+      { "shortcut": "vscode-unfold", "tip": "Le déplie." },
+      { "shortcut": "vscode-toggle-fold", "tip": "Ctrl+K puis Ctrl+L : bascule entre replié et déplié." },
+      { "shortcut": "vscode-fold-all", "tip": "Ctrl+K puis Ctrl+0 : replie tout pour ne voir que la liste des méthodes d'une classe." },
+      { "shortcut": "vscode-unfold-all", "tip": "Ctrl+K puis Ctrl+J : déplie tout." }
+    ],
+    "source": "https://code.visualstudio.com/docs/editing/codebasics#_folding"
+  }
+]

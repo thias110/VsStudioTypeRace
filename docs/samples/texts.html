@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html>
+
+
+<head>  
+
+<link rel="shortcut icon" href="/favicon.ico" type="image/vnd.microsoft.icon">
+
+
+<meta name="robots" content="noindex, nofollow" />
+
+
+<title>TypeRacer Text Database</title>
+
+<!-- userPrefs = {} -->
+
+
+  <meta name="theme" content="None">
+  <link rel="stylesheet" type="text/css" href="/public/theme/shared-styles.css" media="screen"/>
+  
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Lato:300,300i,400,400i,700,700i,900,900i" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="/public/theme/redesign.css" media="screen"/>
+  
+  <link rel="stylesheet" type="text/css" href="/public/theme/profile.css" media="screen"/>
+
+
+
+<script>
+  function getElementByTag(tagName) {
+    return document.getElementsByTagName(tagName)[0]
+  }
+
+  /** Creates a new DOM element of the given tag name with the given attribute map */
+  function createDomElement(name, attrs) {
+    var elem = document.createElement(name);
+    if (attrs) {
+      for (var a in attrs) {
+        if (attrs.hasOwnProperty(a)) {
+          elem.setAttribute(a, attrs[a]);
+        }
+      }
+    }
+    return elem;
+  }
+</script>
+
+
+  
+
+  
+  
+  
+  <style>
+    
+    iframe[name="__cmpLocator"] {
+      display: none;
+    }
+  </style>
+
+
+  
+
+<script type="text/javascript">window.google_analytics_uacct = "UA-1569770-1";</script>
+
+  
+    
+      <script data-cfasync="false">
+  window.ramp = window.ramp || {};
+  window.ramp.que = window.ramp.que || [];
+</script>
+    
+  
+
+  <style>
+    
+    
+    
+    
+
+    .northWidget {
+      min-height: 90px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .westWidget {
+      float: left;
+      width: 300px;
+      min-height: 600px;
+      overflow-x: hidden;
+    }
+
+    .westWidget .sidewall-ad-slot {
+      min-height: 600px;
+    }
+
+    /*   */
+    .eastWidget {
+      float: right;
+      width: 300px;
+      overflow-x: hidden;
+    }
+
+    .eastWidget .sidewall-ad-slot {
+      min-height: 600px;
+    }
+
+    @media screen and (max-width: 1440px) {
+      .westWidget {
+        display: none;
+      }
+      .themeContent {
+        margin-left: 0;
+      }
+    }
+
+    @media screen and (max-width: 1248px) {
+      .northWidget {
+        display: none;
+      }
+      .eastWidget {
+        display: none;
+      }
+    }
+
+    .adsBottom {
+      margin-top: 10px;
+      margin-left: 180px;
+      padding-bottom: 20px;
+    }
+
+    
+
+    a.noUnderline {
+      text-decoration: none;
+    }
+
+    .userProfilePicLink img {
+      border: none;
+    }
+
+    a img:hover {
+      opacity: .75;
+    }
+
+    table.scoresTable {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    table.scoresTable td, table.scoresTable th {
+      vertical-align: top;
+      text-align: center;
+      padding-right: 5px;
+      padding-left: 5px;
+      border-left: 1px dotted gray;
+    }
+
+    table.scoresTable th {
+      border-bottom: 1px dotted gray;
+      border-top: 1px dotted gray;
+    }
+
+    table.scoresTable td:first-child, table.scoresTable th:first-child {
+      border-left: none;
+    }
+
+    table.scoresTable tr:first-child {
+      background-color: aliceblue;
+    }
+
+    .fullTextStr {
+      font-size: 125%;
+      font-family: serif;
+      background-color: #F1FFFF;
+      padding: .5ch 1ch;
+      border-radius: 1ch 1ch 1ch 0;
+    }
+
+    .fullTextStr:before {
+      content: open-quote;
+      font-size: 125%;
+      font-weight: bold;
+    }
+
+    .fullTextStr:after {
+      content: close-quote;
+      font-size: 125%;
+      font-weight: bold;
+    }
+
+    .fieldDescription {
+      font-style: italic;
+      font-weight: normal;
+    }
+    
+    .mainUserHeader {
+    	background-color: inherit;
+    	vertical-align: middle;
+    }
+    
+    .mainUserInfo {
+      padding: 0 10px 0 0;
+    }
+    .mainUserInfo.signed-in {
+      font-size: 90%;
+    }
+    .mainUserInfoBox tr.headRow td + td {
+      /* NOTE: `td + td` is equivalent to `td:not(:first-child)`, but with wider browser support (see https://stackoverflow.com/a/15033187/) */
+      color: #466;
+    }
+    .mainUserInfoBox th {
+      color: #466;
+      /*font-size: 90%;*/
+      font-weight: normal;
+    }
+    .mainUserInfoBox a {
+      color: #F70;
+      font-weight: normal;
+    }
+    .mainUserInfoBox td {
+      text-align: initial;
+    }
+  </style>
+
+
+  <style type="text/css">
+    .form td {
+      padding: 4px 4px;
+    }
+
+    label {
+      white-space: nowrap;
+    }
+  </style>
+
+
+
+</head>
+
+<body
+  
+    class="redesign"
+  
+>
+
+
+  
+    
+
+<div id="offcanvas" class="mobileNav">
+  <div id="offcanvas-close" class="mobileNav__close"></div>
+  <div class="mobileMenu">
+    <a href="https://play.typeracer.com">Race</a>
+<a target="tr_blog" href="https://blog.typeracer.com">Updates</a>
+<a target="tr_forum" href="https://discord.gg/typeracer">Discord</a>
+<a target="_blank" href="/misc/about">About</a>
+<a target="_blank" class="merchLink" href="https://shop.shockwave.com/collections/typeracer">Merch</a>
+  </div>
+  <div class="mobileMenu">
+    
+      
+
+<a class="navHome " href="/pit/home">Home</a>
+<a class="navProfile " href="/pit/profile">Profile</a>
+<a class="navHistory " href="/pit/race_history">History</a>
+<a class="navCompetitions " href="/pit/competitions">Competitions</a>
+<a class="navTexts active" href="/pit/texts">Texts</a>
+<a
+  class="navUpgrade "
+  href="/pit/upgrade_account"
+  onclick="trackAnalyticsEvent('upsell', 'upsell_pit_navbar_upgrade');"
+>
+  Upgrade
+</a>
+    
+  </div>
+
+  <div class="mobileUserStats">
+    <div class="mobileUserStats__header">
+      <div class="userNameLabel">
+        <a href="/pit/profile">
+          <img class="user_profile_pic user_profile_pic-thumb" src="/public/images/silhouette.svg"  />
+          
+            Guest
+          
+        </a>
+      </div>
+      <div class="acctButtons">
+        
+          <a class="signIn" href="/pit/login?continueURL=%2Fpit%2Ftexts%3Funiverse%3Dplay">Sign In</a>
+          <a class="createAcct" href="/pit/signup">Create Account</a>
+        
+      </div>
+    </div>
+    
+  </div>
+
+</div>
+  
+
+
+<div class="ie-fixMinHeight">
+  <div class="flex-wrapper">
+    <div class="container">
+      <div id="pitstop-background"></div>
+
+      
+        <table class="themeHeader" width="100%" cellpadding="0" cellspacing="0">
+          <tbody>
+          <tr>
+            <td class="title" valign="top">
+              
+                <h1><a href="https://play.typeracer.com">typeracer</a></h1>
+                <div class="subTitle">Pit Stop</div>
+              
+            </td>
+
+            <td class="navigation">
+              <div>
+                
+  
+  
+    <a href="https://play.typeracer.com">Race</a>
+<a target="tr_blog" href="https://blog.typeracer.com">Updates</a>
+<a target="tr_forum" href="https://discord.gg/typeracer">Discord</a>
+<a target="_blank" href="/misc/about">About</a>
+<a target="_blank" class="merchLink" href="https://shop.shockwave.com/collections/typeracer">Merch</a>
+  
+
+                
+              </div>
+            </td>
+
+            
+  
+    
+
+<style>
+  .userInfo .userData .userStats .upgradeButton[data-tier="core"] {
+    background: #239AB0;
+    color: #FFFFFF;
+  }
+  .userInfo .userData .userStats .upgradeButton[data-tier="premium"] {
+    background: #FFD71F;
+    color: #20588F;
+  }
+  .userInfo .userData .userStats .upgradeButton[data-tier="ultimate"] {
+    background: #FF8400;
+    color: #FFFFFF;
+  }
+</style>
+
+
+  <td class="userInfo" data-user-view="guest">
+    <div>
+      
+
+      <div class="userData">
+        <div class="userHeader">
+          
+            <div class="acctButtons">
+              <a
+                class="promptBtn createAcct"
+                href="/pit/signup"
+                onclick="trackAnalyticsEvent('signup_start', 'signup_pit_header')"
+              >Create Account</a>
+              <a
+                class="promptBtn signIn"
+                href="/pit/login?continueURL=%2Fpit%2Ftexts%3Funiverse%3Dplay"
+                onclick="trackAnalyticsEvent('login_start', 'login_pit_header')"
+              >Sign In</a>
+            </div>
+          
+        </div>
+        
+      </div>
+    </div>
+  </td>
+
+  
+
+
+            
+              <td id="offcanvas-toggle" class="mobile-menu-trigger"></td>
+            
+          </tr>
+          </tbody>
+        </table>
+
+        
+          <div class="headerSubmenu">
+          
+  <div class="navLinks">
+    
+
+<a class="navHome " href="/pit/home">Home</a>
+<a class="navProfile " href="/pit/profile">Profile</a>
+<a class="navHistory " href="/pit/race_history">History</a>
+<a class="navCompetitions " href="/pit/competitions">Competitions</a>
+<a class="navTexts active" href="/pit/texts">Texts</a>
+<a
+  class="navUpgrade "
+  href="/pit/upgrade_account"
+  onclick="trackAnalyticsEvent('upsell', 'upsell_pit_navbar_upgrade');"
+>
+  Upgrade
+</a>
+  </div>
+
+          </div>
+        
+      
+
+      <div class="main no-premium">
+        
+        <div class="westWidget" style="flex: 0 0 140px;order: 1;"></div>
+        <div class="themeContent pit" style="width: 100%;order: 2;">
+          
+
+  <div class="pageHeader">
+    <table style="width:100%;">
+      <tr>
+        <td>
+          <h2 class="pageTitle">Text Database</h2>
+        </td>
+        <td style="text-align: right;">
+          <a class="prompt-button bkgnd-blue" href="/pit/my_texts">Create your own Texts</a>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="Section__Card" style="padding-top: 24px;">
+    <form class="textsForm">
+
+      <label for="form-q"><strong>Search texts</strong></label>
+      <input
+        type="text"
+        name="q"
+        size="40"
+        placeholder="Try: flying, rain, nostalgia..."
+        style="margin-left: 12px;"
+        value=""
+      />
+
+      <label for="form-type" style="margin-left: 20px; margin-right: 6px;">Type:</label>
+      
+<select name="type" id="form-type">
+  
+
+
+
+
+
+
+
+
+  <option value="" selected>
+    All
+  </option>
+
+
+  <option value="book">
+    
+      Book
+    
+  </option>
+
+  <option value="movie">
+    
+      Movie
+    
+  </option>
+
+  <option value="poem">
+    
+      Poem
+    
+  </option>
+
+  <option value="song">
+    
+      Song
+    
+  </option>
+
+  <option value="software">
+    
+      Software
+    
+  </option>
+
+  <option value="game">
+    
+      Game
+    
+  </option>
+
+  <option value="other">
+    
+      Other
+    
+  </option>
+
+</select>
+
+
+
+
+
+      <label for="form-language" style="margin-left: 20px; margin-right: 6px;">Language:</label>
+      
+<select name="language" id="form-language">
+  
+
+
+
+
+
+
+
+
+  <option value="" selected>
+    All
+  </option>
+
+
+  <option value="afrikaans">
+    
+      Afrikaans
+    
+  </option>
+
+  <option value="albanian">
+    
+      Albanian
+    
+  </option>
+
+  <option value="arabic">
+    
+      Arabic
+    
+  </option>
+
+  <option value="belarusian">
+    
+      Belarusian
+    
+  </option>
+
+  <option value="bulgarian">
+    
+      Bulgarian
+    
+  </option>
+
+  <option value="catalan">
+    
+      Catalan
+    
+  </option>
+
+  <option value="chinese">
+    
+      Chinese
+    
+  </option>
+
+  <option value="chinese_traditional">
+    
+      Chinese Traditional
+    
+  </option>
+
+  <option value="croatian">
+    
+      Croatian
+    
+  </option>
+
+  <option value="czech">
+    
+      Czech
+    
+  </option>
+
+  <option value="danish">
+    
+      Danish
+    
+  </option>
+
+  <option value="dutch">
+    
+      Dutch
+    
+  </option>
+
+  <option value="english">
+    
+      English
+    
+  </option>
+
+  <option value="estonian">
+    
+      Estonian
+    
+  </option>
+
+  <option value="filipino">
+    
+      Filipino
+    
+  </option>
+
+  <option value="finnish">
+    
+      Finnish
+    
+  </option>
+
+  <option value="french">
+    
+      French
+    
+  </option>
+
+  <option value="galacian">
+    
+      Galacian
+    
+  </option>
+
+  <option value="german">
+    
+      German
+    
+  </option>
+
+  <option value="greek">
+    
+      Greek
+    
+  </option>
+
+  <option value="hebrew">
+    
+      Hebrew
+    
+  </option>
+
+  <option value="hindi">
+    
+      Hindi
+    
+  </option>
+
+  <option value="hungarian">
+    
+      Hungarian
+    
+  </option>
+
+  <option value="indonesian">
+    
+      Indonesian
+    
+  </option>
+
+  <option value="irish">
+    
+      Irish
+    
+  </option>
+
+  <option value="italian">
+    
+      Italian
+    
+  </option>
+
+  <option value="japanese">
+    
+      Japanese
+    
+  </option>
+
+  <option value="korean">
+    
+      Korean
+    
+  </option>
+
+  <option value="latvian">
+    
+      Latvian
+    
+  </option>
+
+  <option value="lithuanian">
+    
+      Lithuanian
+    
+  </option>
+
+  <option value="macedonian">
+    
+      Macedonian
+    
+  </option>
+
+  <option value="malay">
+    
+      Malay
+    
+  </option>
+
+  <option value="maltese">
+    
+      Maltese
+    
+  </option>
+
+  <option value="norwegian">
+    
+      Norwegian
+    
+  </option>
+
+  <option value="persian">
+    
+      Persian
+    
+  </option>
+
+  <option value="polish">
+    
+      Polish
+    
+  </option>
+
+  <option value="portuguese">
+    
+      Portuguese
+    
+  </option>
+
+  <option value="romanian">
+    
+      Romanian
+    
+  </option>
+
+  <option value="russian">
+    
+      Russian
+    
+  </option>
+
+  <option value="serbian">
+    
+      Serbian
+    
+  </option>
+
+  <option value="serbian_latin">
+    
+      Serbian Latin
+    
+  </option>
+
+  <option value="slovak">
+    
+      Slovak
+    
+  </option>
+
+  <option value="slovenian">
+    
+      Slovenian
+    
+  </option>
+
+  <option value="spanish">
+    
+      Spanish
+    
+  </option>
+
+  <option value="swahili">
+    
+      Swahili
+    
+  </option>
+
+  <option value="swedish">
+    
+      Swedish
+    
+  </option>
+
+  <option value="thai">
+    
+      Thai
+    
+  </option>
+
+  <option value="turkish">
+    
+      Turkish
+    
+  </option>
+
+  <option value="ukrainian">
+    
+      Ukrainian
+    
+  </option>
+
+  <option value="vietnamese">
+    
+      Vietnamese
+    
+  </option>
+
+  <option value="welsh">
+    
+      Welsh
+    
+  </option>
+
+  <option value="yiddish">
+    
+      Yiddish
+    
+  </option>
+
+</select>
+
+
+
+
+
+      <input type="submit" value="Search" style="margin-left: 20px;">
+
+    </form>
+  </div>
+
+  <div class="Section__Card">
+    <h3>Recently Typed Texts</h3>
+    
+      <table class="scoresTable">
+        <thead>
+        <tr>
+          <th style="width: 70%; text-align: left;">Text</th>
+          <th style="width: 10%; text-align: left;">Type</th>
+          <th style="width: 10%; text-align: left;">Language</th>
+          <th style="width: 10%; text-align: left;">Length</th>
+        </tr>
+        </thead>
+        <tbody>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=5390325" title="Hard-Boiled Wonderland and the End of the World">
+                  
+                    Hard-Boiled Wonderland and the End of the World
+                  
+                </a>
+                <span> by Haruki Murakami</span>
+              </div>
+              <div>
+                
+                  I remember Mother told me that if one has mind, nothing is ever lost, regardless where one goes. Is …
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Book
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              232
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=5390564" title="The Assassin&#39;s Apprentice">
+                  
+                    The Assassin's Apprentice
+                  
+                </a>
+                <span> by Robin Hobb</span>
+              </div>
+              <div>
+                
+                  I wonder if I can write this history, or if on every page there will be some sneaking show of a bitt…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Book
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              338
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=5390489" title="Hollow Knight">
+                  
+                    Hollow Knight
+                  
+                </a>
+                <span> by Team Cherry</span>
+              </div>
+              <div>
+                
+                  No cost too great. No mind to think. No will to break. No voice to cry suffering. Born of God and Vo…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Game
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              211
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=5390166" title="Avatar The Last Airbender">
+                  
+                    Avatar The Last Airbender
+                  
+                </a>
+                <span> by Michael Dante DiMartino</span>
+              </div>
+              <div>
+                
+                  The true mind can weather all the lies and illusions without being lost. The true heart can tough th…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Other
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              236
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=5390524" title="How I Met My Wife">
+                  
+                    How I Met My Wife
+                  
+                </a>
+                <span> by Jack Winter</span>
+              </div>
+              <div>
+                
+                  It had been a rough day, so when I walked into the party I was very chalant, despite my efforts to a…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Other
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              361
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=4740094" title="A&amp;W">
+                  
+                    A&W
+                  
+                </a>
+                <span> by Lana Del Rey</span>
+              </div>
+              <div>
+                
+                  I say I live in Rosemead, really, I'm at the Ramada. It doesn't really matter, doesn't really, reall…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Song
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              109
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=5390452" title="The Big Lebowski">
+                  
+                    The Big Lebowski
+                  
+                </a>
+                <span> by Ethan Coen &amp; Joel Coen</span>
+              </div>
+              <div>
+                
+                  Darkness washed over the Dude. Darker than a black steer's tuchus on a moonless prairie night. There…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Movie
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              115
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=5390507" title="bad">
+                  
+                    bad
+                  
+                </a>
+                <span> by wave to earth</span>
+              </div>
+              <div>
+                
+                  Coffee in the morning, you and the sun. There's a brown hue in your eyes, how pretty it is. I think …
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Song
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              223
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=3621236" title="David Copperfield">
+                  
+                    David Copperfield
+                  
+                </a>
+                <span> by Charles Dickens</span>
+              </div>
+              <div>
+                
+                  Mature affection, homage, devotion, does not easily express itself. Its voice is low. It is modest a…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Book
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              246
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=3620404" title="The Elegant Universe: Superstrings, Hidden Dimensions, and the Quest for the Ultimate Theory">
+                  
+                    The Elegant Universe: Superstrings, Hidden Dimensi…
+                  
+                </a>
+                <span> by Brian Greene</span>
+              </div>
+              <div>
+                
+                  Far from being accidental details, the properties of nature's basic building blocks are deeply entwi…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Book
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              138
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=4060013" title="Migraine">
+                  
+                    Migraine
+                  
+                </a>
+                <span> by Twenty one pilots</span>
+              </div>
+              <div>
+                
+                  And I will say that we should take a day to break away from all the pain our brain has made, the gam…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Song
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              241
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=3621442" title="The Godfather: Part III">
+                  
+                    The Godfather: Part III
+                  
+                </a>
+                <span> by Francis Ford Coppola</span>
+              </div>
+              <div>
+                
+                  Say to all of you, I have been treated this day with no respect. I've earned you all money. I've mad…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Movie
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              281
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=5390410" title="To Kill a Mockingbird">
+                  
+                    To Kill a Mockingbird
+                  
+                </a>
+                <span> by Harper Lee</span>
+              </div>
+              <div>
+                
+                  This was enough to make Jem march to the corner, where he stopped and leaned against the light-pole,…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Book
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              158
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=5390519" title="The Forty Rules of Love">
+                  
+                    The Forty Rules of Love
+                  
+                </a>
+                <span> by Elif Shafak</span>
+              </div>
+              <div>
+                
+                  I was making the most common and painful mistake women have made all throughout the ages: to naively…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Book
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              162
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=5390486" title="Red Dead Redemption">
+                  
+                    Red Dead Redemption
+                  
+                </a>
+                <span> by Rockstar Games</span>
+              </div>
+              <div>
+                
+                  Even in this new country, memories don't really fade. My father was an illiterate Scot born on the b…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Game
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              370
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=4740095" title="A&amp;W">
+                  
+                    A&W
+                  
+                </a>
+                <span> by Lana Del Rey</span>
+              </div>
+              <div>
+                
+                  I say I live in Rosemead, really, I'm at the Ramada. It doesn't really matter, doesn't really, reall…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Song
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              232
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=5390138" title="Avatar: The Last Airbender">
+                  
+                    Avatar: The Last Airbender
+                  
+                </a>
+                <span> by Bryan Konietzko, Michael Dante…</span>
+              </div>
+              <div>
+                
+                  The true mind can weather all lies and illusions without being lost. The true heart can tough the po…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Other
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              232
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=5390407" title="The Odyssey">
+                  
+                    The Odyssey
+                  
+                </a>
+                <span> by Homer</span>
+              </div>
+              <div>
+                
+                  Sing to me of the man, Muse, the man of twists and turns driven time and again off course, once he h…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Book
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              299
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=4740090" title="Boy’s a liar">
+                  
+                    Boy’s a liar
+                  
+                </a>
+                <span> by Pink Pantheress</span>
+              </div>
+              <div>
+                
+                  Take a look inside your heart, is there any room for me? I won't have to hold my breath 'til you get…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Song
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              202
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="text-align: left; vertical-align: middle; padding: 0.5em;">
+              <div>
+                <a href="/pit/text_info?id=3100094" title="Crimes Against Logic">
+                  
+                    Crimes Against Logic
+                  
+                </a>
+                <span> by Jamie Whyte</span>
+              </div>
+              <div>
+                
+                  Suppose you suggest to your husband that subsidized llama farming would set California's economic wo…
+                
+              </div>
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              Book
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              English
+            </td>
+            <td style="text-align: left; vertical-align: middle;">
+              256
+            </td>
+          </tr>
+        
+        </tbody>
+      </table>
+      
+    
+  </div>
+
+
+        </div>
+        <div class="eastWidget" style="flex: 0 0 140px;order: 3;"></div>
+        <div class="clearer"><span></span></div>
+        
+        
+      </div>
+
+    </div>
+
+    
+
+  
+    <div id="footer" class="footer-cont" style="padding:2em 0 100px 0;">
+      <div class="footer-wrapper">
+
+        <div class="footer-menu">
+
+          <div class="footer-share">
+            <p>Share Typeracer: </p>
+            <iframe src="https://www.facebook.com/plugins/like.php?href=https%3A%2F%2Fplay.typeracer.com&amp;width=95&amp;layout=button_count&amp;action=like&amp;size=large&amp;show_faces=true&amp;share=false&amp;height=21&amp;appId" width="95" height="28" scrolling="no" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>
+          </div>
+
+          <ul>
+            <li><a href="http://play.typeracer.com/">Home</a></li>
+
+            
+              <li><a href="/pit/signup">Create Account</a></li>
+            
+            
+              <li><a href="/pit/upgrade_account">Upgrade</a></li>
+            
+
+            
+            <li><a href="/pit/tos">Terms of Service</a></li>
+            <li><a href="/pit/privacy_policy">Privacy Policy</a></li>
+            <li><a target="_blank" href="https://teachmehelp.zendesk.com/hc/en-us/requests/new">Contact</a></li>
+            <li><a target="_blank" href="https://discord.gg/typeracer">Contribute</a></li>
+            <li><a target="_blank" href="https://teachmehelp.zendesk.com/hc/en-us/categories/360001282513-TypeRacer">FAQ</a></li>
+          </ul>
+
+          <div class="copyright">&copy; 2008-2026 Shockwave, LLC.</div>
+
+        </div>
+
+        <div class="footer-east">
+          
+          <a id="lnkChangeTheme" href="https://play.typeracer.com?settings=appearance" class="change-theme-button">Change Theme</a>
+          <a href="https://www.shockwave.com/" class="ag-logo" target="_blank">Shockwave, LLC</a>
+        </div>
+
+      </div>
+    </div>
+  
+
+
+    
+  
+
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-MH93WM11JZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-MH93WM11JZ');
+</script>
+
+
+
+<script type="text/javascript">
+  function trackGoogleEvent(event_name, properties = {}) {
+    
+    if (typeof gtag !== 'undefined') {
+      try {
+        gtag('event', event_name, properties);
+      } catch(e) {
+        console.error(e);
+      }
+    }
+  }
+</script>
+
+
+
+<script>
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init Re Cs Fs Pe Rs Ms capture Ve calculateEventProperties Ds register register_once register_for_session unregister unregister_for_session zs getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty js As createPersonProfile Ns Is Us opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing Os debug I Ls getPageViewId captureTraceFeedback captureTraceMetric".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  posthog.init('phc_wWvTJTWTbC3Oxk1ebTnyAir93FwPPqxqd91dvrJWE3z', {
+    api_host: 'https://relay-prod.typeracer.com',
+    ui_host: 'https://us.i.posthog.com',
+    autocapture: false,
+    capture_pageview: true,
+    capture_pageleave: true,
+    loaded: (posthog) => {
+      posthog.register({
+          platform: 'website',
+      });
+    },
+  });
+</script>
+
+
+<script>
+  
+    if (typeof posthog !== 'undefined') {
+      if (!/\w{8}-\w{4}-\w{4}-\w{4}-\w{12}/.test(posthog.get_distinct_id())) {
+        // reset any previously identified users
+        
+        posthog.reset();
+      }
+    }
+  
+
+  function trackPostHogEvent(event_name, properties = {}) {
+    
+    if (typeof posthog !== 'undefined') {
+      try {
+        posthog.capture(event_name, properties);
+      } catch(e) {
+        console.error(e);
+      }
+    }
+  }
+</script>
+
+<script>
+  function trackAnalyticsEvent(event_name, tag_name, properties = {}) {
+    properties = {
+      ...properties,
+      tag_name: tag_name,
+      
+    };
+    trackGoogleEvent(event_name, properties);
+    trackPostHogEvent(event_name, properties);
+  }
+</script>
+
+  </div>
+</div>
+
+
+
+
+
+  
+    <script src="/public/theme/scripts/mobile-menu.js"></script>
+  
+  
+    
+      <script data-cfasync="false" async src="//cdn.intergient.com/1025328/75090/ramp.js"></script>
+    
+  
+  
+
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"28fbab804ca249b3a2df5d57a837806d","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

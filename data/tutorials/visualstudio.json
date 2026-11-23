@@ -1,0 +1,179 @@
+[
+  {
+    "id": "visualstudio-tuto-essentiels",
+    "ide": "visualstudio",
+    "order": 1,
+    "title": "Les indispensables",
+    "goal": "Compiler, lancer et retrouver n'importe quoi dans une solution C#.",
+    "steps": [
+      { "shortcut": "visualstudio-go-to-all", "tip": "Cherche un fichier, une classe ou une méthode par son nom dans toute la solution." },
+      { "shortcut": "visualstudio-quick-launch", "tip": "Cherche une commande ou un réglage de Visual Studio par son nom." },
+      { "shortcut": "visualstudio-solution-explorer", "tip": "Affiche l'arborescence des projets de la solution." },
+      { "shortcut": "visualstudio-build-solution", "tip": "Compile toute la solution pour voir les erreurs." },
+      { "shortcut": "visualstudio-start-without-debugging", "tip": "Lance le programme rapidement, sans le débogueur." },
+      { "shortcut": "visualstudio-error-list", "tip": "Ctrl+\\ puis Ctrl+E : la liste des erreurs de compilation." },
+      { "shortcut": "visualstudio-save-all", "tip": "Enregistre tous les fichiers modifiés." }
+    ],
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio"
+  },
+  {
+    "id": "visualstudio-tuto-lignes",
+    "ide": "visualstudio",
+    "order": 2,
+    "title": "Manipuler des lignes entières",
+    "goal": "Couper, dupliquer, déplacer et insérer des lignes sans sélection.",
+    "steps": [
+      { "shortcut": "visualstudio-line-cut", "tip": "Coupe toute la ligne du curseur." },
+      { "shortcut": "visualstudio-line-delete", "tip": "Supprime la ligne sans toucher au presse-papiers." },
+      { "shortcut": "visualstudio-duplicate", "tip": "Duplique la ligne (ou la sélection) : pratique pour des propriétés qui se ressemblent." },
+      { "shortcut": "visualstudio-move-lines-up", "tip": "Remonte la ligne ou les lignes sélectionnées." },
+      { "shortcut": "visualstudio-move-lines-down", "tip": "Les descend." },
+      { "shortcut": "visualstudio-line-open-above", "tip": "Insère une ligne vide au-dessus du curseur." },
+      { "shortcut": "visualstudio-line-open-below", "tip": "Insère une ligne vide en dessous." },
+      { "shortcut": "visualstudio-line-transpose", "tip": "Échange la ligne courante avec la suivante." }
+    ],
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-tuto-commentaires-format",
+    "ide": "visualstudio",
+    "order": 3,
+    "title": "Commenter, formater, changer la casse",
+    "goal": "Désactiver du code, réindenter et corriger la casse sans retaper.",
+    "steps": [
+      { "shortcut": "visualstudio-comment-selection", "tip": "Ctrl+K puis Ctrl+C : commente les lignes sélectionnées." },
+      { "shortcut": "visualstudio-uncomment-selection", "tip": "Ctrl+K puis Ctrl+U : les décommente." },
+      { "shortcut": "visualstudio-toggle-line-comment", "tip": "Bascule le commentaire en une seule combinaison (Visual Studio 2022 17.11 et plus)." },
+      { "shortcut": "visualstudio-format-document", "tip": "Ctrl+K puis Ctrl+D : réindente tout le fichier." },
+      { "shortcut": "visualstudio-format-selection", "tip": "Ctrl+K puis Ctrl+F : ne formate que la sélection." },
+      { "shortcut": "visualstudio-make-uppercase", "tip": "Passe la sélection en majuscules (ex. une constante)." },
+      { "shortcut": "visualstudio-make-lowercase", "tip": "Passe la sélection en minuscules." }
+    ],
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-tuto-multi-curseurs",
+    "ide": "visualstudio",
+    "order": 4,
+    "title": "Sélection multiple et en colonne",
+    "goal": "Modifier plusieurs occurrences ou plusieurs lignes alignées en une seule frappe.",
+    "steps": [
+      { "shortcut": "visualstudio-insert-next-matching-caret", "tip": "Ajoute un curseur sur l'occurrence suivante de la sélection." },
+      { "shortcut": "visualstudio-insert-carets-all-matching", "tip": "Ajoute un curseur sur toutes les occurrences du fichier." },
+      { "shortcut": "visualstudio-column-select-down", "tip": "Sélection en colonne : modifie le début de plusieurs lignes alignées." },
+      { "shortcut": "visualstudio-column-select-up", "tip": "Même chose vers le haut." },
+      { "shortcut": "visualstudio-expand-selection", "tip": "Étend la sélection au mot, puis à l'expression, puis au bloc." },
+      { "shortcut": "visualstudio-contract-selection", "tip": "Réduit la sélection d'un niveau." },
+      { "shortcut": "visualstudio-select-to-brace", "tip": "Sélectionne jusqu'à l'accolade correspondante." }
+    ],
+    "tips": [
+      "Échap ramène à un seul curseur."
+    ],
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-tuto-navigation",
+    "ide": "visualstudio",
+    "order": 5,
+    "title": "Naviguer dans le code",
+    "goal": "Sauter vers une définition ou une ligne, puis revenir où tu étais.",
+    "steps": [
+      { "shortcut": "visualstudio-go-to-definition", "tip": "Ouvre la méthode ou la classe sous le curseur là où elle est écrite." },
+      { "shortcut": "visualstudio-peek-definition", "tip": "Affiche la définition dans une fenêtre intégrée, sans quitter le fichier." },
+      { "shortcut": "visualstudio-find-all-references", "tip": "Liste tous les endroits qui utilisent le symbole." },
+      { "shortcut": "visualstudio-go-to-line", "tip": "Saute à la ligne indiquée par une erreur de compilation." },
+      { "shortcut": "visualstudio-go-to-member", "tip": "Ctrl+1 puis Ctrl+M : liste les membres de la classe courante." },
+      { "shortcut": "visualstudio-navigate-backward", "tip": "Revient à l'emplacement précédent après un saut." },
+      { "shortcut": "visualstudio-navigate-forward", "tip": "Avance de nouveau." },
+      { "shortcut": "visualstudio-go-to-brace", "tip": "Saute à l'accolade correspondante." }
+    ],
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-tuto-intellisense-refactoring",
+    "ide": "visualstudio",
+    "order": 6,
+    "title": "IntelliSense et refactorisation",
+    "goal": "Laisser Visual Studio compléter, corriger et renommer à ta place.",
+    "steps": [
+      { "shortcut": "visualstudio-complete-word", "tip": "Complète le nom en cours de frappe." },
+      { "shortcut": "visualstudio-list-members", "tip": "Affiche les membres disponibles de l'objet." },
+      { "shortcut": "visualstudio-parameter-info", "tip": "Rappelle les paramètres attendus par la méthode appelée." },
+      { "shortcut": "visualstudio-quick-actions", "tip": "Sur une erreur ou une ampoule, propose des corrections et refactorisations." },
+      { "shortcut": "visualstudio-rename", "tip": "Ctrl+R puis Ctrl+R : renomme partout dans la solution." },
+      { "shortcut": "visualstudio-extract-method", "tip": "Ctrl+R puis Ctrl+M : transforme la sélection en nouvelle méthode." },
+      { "shortcut": "visualstudio-remove-and-sort-usings", "tip": "Ctrl+R puis Ctrl+G : nettoie les using inutiles." },
+      { "shortcut": "visualstudio-insert-snippet", "tip": "Ctrl+K puis Ctrl+X : insère un extrait de code (boucle, propriété…)." }
+    ],
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_refactor-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-tuto-recherche",
+    "ide": "visualstudio",
+    "order": 7,
+    "title": "Rechercher et remplacer",
+    "goal": "Retrouver un texte dans le fichier ou dans toute la solution.",
+    "steps": [
+      { "shortcut": "visualstudio-find", "tip": "Recherche dans le document." },
+      { "shortcut": "visualstudio-find-next", "tip": "Résultat suivant." },
+      { "shortcut": "visualstudio-find-previous", "tip": "Résultat précédent." },
+      { "shortcut": "visualstudio-find-next-selected", "tip": "Cherche directement le mot sélectionné, sans ouvrir la recherche." },
+      { "shortcut": "visualstudio-replace", "tip": "Remplace dans le document." },
+      { "shortcut": "visualstudio-find-in-files", "tip": "Cherche dans toute la solution." },
+      { "shortcut": "visualstudio-replace-in-files", "tip": "Remplace dans toute la solution." },
+      { "shortcut": "visualstudio-incremental-search", "tip": "Recherche au fil de la frappe, directement dans l'éditeur." }
+    ],
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-tuto-debogage",
+    "ide": "visualstudio",
+    "order": 8,
+    "title": "Déboguer pas à pas",
+    "goal": "Arrêter le programme, inspecter une valeur et avancer instruction par instruction.",
+    "steps": [
+      { "shortcut": "visualstudio-toggle-breakpoint", "tip": "Pose ou retire un point d'arrêt sur la ligne." },
+      { "shortcut": "visualstudio-debug-start", "tip": "Lance le débogage, ou continue jusqu'au point d'arrêt suivant." },
+      { "shortcut": "visualstudio-step-over", "tip": "Exécute la ligne sans entrer dans les méthodes appelées." },
+      { "shortcut": "visualstudio-step-into", "tip": "Entre dans la méthode appelée." },
+      { "shortcut": "visualstudio-step-out", "tip": "Termine la méthode courante et revient à l'appelant." },
+      { "shortcut": "visualstudio-run-to-cursor", "tip": "Continue jusqu'à la ligne du curseur, sans poser de point d'arrêt." },
+      { "shortcut": "visualstudio-quick-watch", "tip": "Inspecte la valeur d'une variable ou d'une expression pendant la pause." },
+      { "shortcut": "visualstudio-debug-stop", "tip": "Arrête le débogage." }
+    ],
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_debug-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-tuto-fenetres-tests",
+    "ide": "visualstudio",
+    "order": 9,
+    "title": "Fenêtres, projets et tests",
+    "goal": "Passer d'un document à l'autre, ajouter des fichiers et lancer les tests.",
+    "steps": [
+      { "shortcut": "visualstudio-next-document", "tip": "Passe au document suivant." },
+      { "shortcut": "visualstudio-close-document", "tip": "Ferme le document actif." },
+      { "shortcut": "visualstudio-open-file-list", "tip": "Affiche la liste des fichiers ouverts pour en choisir un." },
+      { "shortcut": "visualstudio-add-new-item", "tip": "Ajoute une classe ou un fichier au projet." },
+      { "shortcut": "visualstudio-properties", "tip": "Ouvre la fenêtre Propriétés de l'élément sélectionné." },
+      { "shortcut": "visualstudio-output", "tip": "Ouvre la fenêtre Sortie (messages de compilation)." },
+      { "shortcut": "visualstudio-test-explorer", "tip": "Ctrl+E puis T : l'Explorateur de tests." },
+      { "shortcut": "visualstudio-run-all-tests", "tip": "Ctrl+R puis A : exécute tous les tests." }
+    ],
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio"
+  },
+  {
+    "id": "visualstudio-tuto-repli-signets",
+    "ide": "visualstudio",
+    "order": 10,
+    "title": "Replier le code et poser des signets",
+    "goal": "Garder une vue d'ensemble d'une longue classe et revenir vite aux endroits importants.",
+    "steps": [
+      { "shortcut": "visualstudio-toggle-outlining", "tip": "Ctrl+M puis Ctrl+M : replie ou déplie le bloc courant." },
+      { "shortcut": "visualstudio-collapse-to-definitions", "tip": "Ctrl+M puis Ctrl+O : ne montre que les signatures des méthodes." },
+      { "shortcut": "visualstudio-toggle-all-outlining", "tip": "Ctrl+M puis Ctrl+L : replie ou déplie tout." },
+      { "shortcut": "visualstudio-toggle-bookmark", "tip": "Ctrl+K puis Ctrl+K : marque la ligne pour y revenir plus tard." },
+      { "shortcut": "visualstudio-previous-bookmark", "tip": "Ctrl+K puis Ctrl+P : revient au signet précédent." }
+    ],
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  }
+]

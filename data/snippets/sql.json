@@ -1,0 +1,318 @@
+[
+  {
+    "id": "sql-select-pagination",
+    "language": "sql",
+    "title": "Pagination avec LIMIT et OFFSET",
+    "difficulty": 1,
+    "tags": [
+      "select",
+      "limit"
+    ],
+    "code": "SELECT id, title, created_at\nFROM posts\nWHERE published = 1 ORDER BY created_at DESC LIMIT 10 OFFSET 20;"
+  },
+  {
+    "id": "sql-count-group-by-status",
+    "language": "sql",
+    "title": "Compter les commandes par statut",
+    "difficulty": 1,
+    "tags": [
+      "group-by",
+      "count"
+    ],
+    "code": "SELECT status, COUNT(*) AS total\nFROM orders\nGROUP BY status;"
+  },
+  {
+    "id": "sql-json-extract-event",
+    "language": "sql",
+    "title": "Extraire des champs JSON",
+    "difficulty": 1,
+    "tags": [
+      "json",
+      "select"
+    ],
+    "code": "SELECT id, payload->>'$.user.email' AS email\nFROM events\nWHERE JSON_EXTRACT(payload, '$.type') = 'login';"
+  },
+  {
+    "id": "sql-alter-add-column-index",
+    "language": "sql",
+    "title": "Ajouter une colonne et un index",
+    "difficulty": 1,
+    "tags": [
+      "alter",
+      "index"
+    ],
+    "code": "ALTER TABLE users\n    ADD COLUMN last_login_at DATETIME NULL AFTER email,\n    ADD INDEX idx_users_last_login (last_login_at);"
+  },
+  {
+    "id": "sql-date-revenue-month",
+    "language": "sql",
+    "title": "Chiffre d'affaires par mois",
+    "difficulty": 1,
+    "tags": [
+      "date",
+      "sum"
+    ],
+    "code": "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, SUM(total) AS revenue\nFROM orders\nWHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)\nGROUP BY month;"
+  },
+  {
+    "id": "sql-create-api-tokens",
+    "language": "sql",
+    "title": "Table api_tokens avec cle etrangere",
+    "difficulty": 2,
+    "tags": [
+      "create-table",
+      "foreign-key"
+    ],
+    "code": "CREATE TABLE api_tokens (\n    id INT UNSIGNED NOT NULL AUTO_INCREMENT,\n    user_id INT UNSIGNED NOT NULL,\n    token_hash CHAR(64) NOT NULL,\n    expires_at DATETIME NULL,\n    PRIMARY KEY (id),\n    UNIQUE KEY uq_api_tokens_hash (token_hash),\n    CONSTRAINT fk_api_tokens_user FOREIGN KEY (user_id)\n        REFERENCES users (id) ON DELETE CASCADE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
+  },
+  {
+    "id": "sql-left-join-posts",
+    "language": "sql",
+    "title": "LEFT JOIN utilisateurs et articles",
+    "difficulty": 2,
+    "tags": [
+      "join",
+      "left-join"
+    ],
+    "code": "SELECT u.id, u.name, COUNT(p.id) AS posts_count\nFROM users AS u\nLEFT JOIN posts AS p ON p.user_id = u.id\n    AND p.published = 1\nGROUP BY u.id, u.name\nORDER BY posts_count DESC\nLIMIT 5;"
+  },
+  {
+    "id": "sql-group-having-orders",
+    "language": "sql",
+    "title": "GROUP BY avec HAVING",
+    "difficulty": 2,
+    "tags": [
+      "group-by",
+      "having"
+    ],
+    "code": "SELECT user_id, COUNT(*) AS orders_count, SUM(total) AS spent\nFROM orders\nWHERE status = 'paid'\nGROUP BY user_id\nHAVING SUM(total) > 500.00\nORDER BY spent DESC;"
+  },
+  {
+    "id": "sql-insert-on-duplicate",
+    "language": "sql",
+    "title": "INSERT ON DUPLICATE KEY UPDATE",
+    "difficulty": 2,
+    "tags": [
+      "insert",
+      "upsert"
+    ],
+    "code": "INSERT INTO page_views (post_id, day, views)\nVALUES (42, CURDATE(), 1)\nON DUPLICATE KEY UPDATE\n    views = views + 1,\n    updated_at = NOW();"
+  },
+  {
+    "id": "sql-update-join-stock",
+    "language": "sql",
+    "title": "UPDATE avec JOIN",
+    "difficulty": 2,
+    "tags": [
+      "update",
+      "join"
+    ],
+    "code": "UPDATE products AS p\nINNER JOIN order_items AS oi ON oi.product_id = p.id\nSET p.stock = p.stock - oi.quantity\nWHERE oi.order_id = 1001\n    AND p.stock >= oi.quantity;"
+  },
+  {
+    "id": "sql-transaction-transfer",
+    "language": "sql",
+    "title": "Transaction avec ROLLBACK",
+    "difficulty": 2,
+    "tags": [
+      "transaction",
+      "update"
+    ],
+    "code": "START TRANSACTION;\nUPDATE accounts SET balance = balance - 50.00 WHERE id = 1 AND balance >= 50.00;\nUPDATE accounts SET balance = balance + 50.00 WHERE id = 2;\nINSERT INTO transfers (from_id, to_id, amount) VALUES (1, 2, 50.00);\nCOMMIT;"
+  },
+  {
+    "id": "sql-create-view-published",
+    "language": "sql",
+    "title": "Vue des articles publies",
+    "difficulty": 2,
+    "tags": [
+      "view",
+      "join"
+    ],
+    "code": "CREATE OR REPLACE VIEW v_published_posts AS\nSELECT p.id, p.title, u.name AS author, p.created_at\nFROM posts AS p\nJOIN users AS u ON u.id = p.user_id\nWHERE p.published = 1\n    AND p.deleted_at IS NULL;"
+  },
+  {
+    "id": "sql-subquery-exists",
+    "language": "sql",
+    "title": "Sous-requete EXISTS et IN",
+    "difficulty": 2,
+    "tags": [
+      "subquery",
+      "exists"
+    ],
+    "code": "SELECT id, email\nFROM users AS u\nWHERE EXISTS (\n    SELECT 1 FROM orders AS o\n    WHERE o.user_id = u.id AND o.total > 100\n)\nAND u.id NOT IN (SELECT user_id FROM banned_users);"
+  },
+  {
+    "id": "sql-create-users-full",
+    "language": "sql",
+    "title": "Table users complete",
+    "difficulty": 3,
+    "tags": [
+      "create-table",
+      "unique",
+      "index"
+    ],
+    "code": "CREATE TABLE users (\n    id INT UNSIGNED NOT NULL AUTO_INCREMENT,\n    email VARCHAR(190) NOT NULL,\n    name VARCHAR(100) NOT NULL,\n    password_hash VARCHAR(255) NOT NULL,\n    role ENUM('user', 'editor', 'admin') NOT NULL DEFAULT 'user',\n    settings JSON NULL,\n    is_active TINYINT(1) NOT NULL DEFAULT 1,\n    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n        ON UPDATE CURRENT_TIMESTAMP,\n    PRIMARY KEY (id),\n    UNIQUE KEY uq_users_email (email),\n    KEY idx_users_role_active (role, is_active)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;"
+  },
+  {
+    "id": "sql-create-orders-items",
+    "language": "sql",
+    "title": "Tables orders et order_items",
+    "difficulty": 3,
+    "tags": [
+      "create-table",
+      "foreign-key"
+    ],
+    "code": "CREATE TABLE orders (\n    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n    user_id INT UNSIGNED NOT NULL,\n    total DECIMAL(10, 2) NOT NULL DEFAULT 0.00,\n    status VARCHAR(20) NOT NULL DEFAULT 'pending',\n    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    PRIMARY KEY (id),\n    KEY idx_orders_user (user_id),\n    CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users (id)\n) ENGINE=InnoDB;\n\nCREATE TABLE order_items (\n    order_id BIGINT UNSIGNED NOT NULL,\n    product_id INT UNSIGNED NOT NULL,\n    quantity SMALLINT UNSIGNED NOT NULL,\n    unit_price DECIMAL(10, 2) NOT NULL,\n    PRIMARY KEY (order_id, product_id),\n    CONSTRAINT fk_items_order FOREIGN KEY (order_id) REFERENCES orders (id)\n        ON DELETE CASCADE\n) ENGINE=InnoDB;"
+  },
+  {
+    "id": "sql-cte-top-customers",
+    "language": "sql",
+    "title": "CTE pour les meilleurs clients",
+    "difficulty": 3,
+    "tags": [
+      "cte",
+      "join"
+    ],
+    "code": "WITH monthly AS (\n    SELECT user_id, SUM(total) AS spent\n    FROM orders\n    WHERE status = 'paid'\n        AND created_at >= DATE_FORMAT(NOW(), '%Y-%m-01')\n    GROUP BY user_id\n)\nSELECT u.id, u.email, m.spent\nFROM monthly AS m\nJOIN users AS u ON u.id = m.user_id\nWHERE m.spent > (SELECT AVG(spent) FROM monthly)\nORDER BY m.spent DESC\nLIMIT 10;"
+  },
+  {
+    "id": "sql-window-row-number",
+    "language": "sql",
+    "title": "ROW_NUMBER par partition",
+    "difficulty": 3,
+    "tags": [
+      "window",
+      "cte"
+    ],
+    "code": "WITH ranked AS (\n    SELECT\n        p.id,\n        p.user_id,\n        p.title,\n        ROW_NUMBER() OVER (\n            PARTITION BY p.user_id\n            ORDER BY p.created_at DESC\n        ) AS rn\n    FROM posts AS p\n    WHERE p.published = 1\n)\nSELECT id, user_id, title\nFROM ranked\nWHERE rn <= 3;"
+  },
+  {
+    "id": "sql-transaction-lock-order",
+    "language": "sql",
+    "title": "Commande avec verrou FOR UPDATE",
+    "difficulty": 3,
+    "tags": [
+      "transaction",
+      "lock"
+    ],
+    "code": "START TRANSACTION;\n\nSELECT stock INTO @stock\nFROM products\nWHERE id = 7\nFOR UPDATE;\n\nINSERT INTO orders (user_id, total, status)\nVALUES (12, 59.90, 'pending');\nSET @order_id = LAST_INSERT_ID();\n\nINSERT INTO order_items (order_id, product_id, quantity, unit_price)\nVALUES (@order_id, 7, 2, 29.95);\nUPDATE products SET stock = stock - 2 WHERE id = 7 AND @stock >= 2;\n\nCOMMIT;"
+  },
+  {
+    "id": "sql-ecole-create-wallet",
+    "language": "sql",
+    "title": "Table Wallet du cours (migration)",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "create-table",
+      "fk"
+    ],
+    "code": "CREATE TABLE `Wallet` (\n    `walletId` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,\n    `balance` decimal(10,2) NOT NULL DEFAULT 0.00,\n    `userId` int(11) UNSIGNED NOT NULL,\n    PRIMARY KEY (`walletId`),\n    UNIQUE KEY `userId` (`userId`),\n    CONSTRAINT `Wallet_ibfk_1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;"
+  },
+  {
+    "id": "sql-ecole-create-user",
+    "language": "sql",
+    "title": "Table User avec createdAt",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "create-table",
+      "migration"
+    ],
+    "code": "CREATE TABLE `User` (\n    `userId` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,\n    `email` varchar(255) NOT NULL,\n    `passwordHash` varchar(255) NOT NULL,\n    `createdAt` timestamp NOT NULL DEFAULT current_timestamp(),\n    PRIMARY KEY (`userId`),\n    UNIQUE KEY `email` (`email`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;"
+  },
+  {
+    "id": "sql-ecole-create-operation",
+    "language": "sql",
+    "title": "Table Operation avec cle etrangere",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "create-table",
+      "fk"
+    ],
+    "code": "CREATE TABLE `Operation` (\n    `operationId` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,\n    `walletId` int(11) UNSIGNED NOT NULL,\n    `amount` decimal(10,2) NOT NULL,\n    `type` varchar(20) NOT NULL,\n    `createdAt` timestamp NOT NULL DEFAULT current_timestamp(),\n    PRIMARY KEY (`operationId`),\n    KEY `walletId` (`walletId`),\n    CONSTRAINT `Operation_ibfk_1` FOREIGN KEY (`walletId`) REFERENCES `Wallet` (`walletId`)\n        ON DELETE CASCADE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;"
+  },
+  {
+    "id": "sql-ecole-wallet-queries",
+    "language": "sql",
+    "title": "Requetes du modele Wallet (parametres nommes)",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "select",
+      "named-params"
+    ],
+    "code": "select * from Wallet where userId = :userId;\n\nupdate Wallet set balance = balance + :amount where walletId = :walletId;\n\ninsert into Operation (walletId, amount, type) values (:walletId, :amount, :type);"
+  },
+  {
+    "id": "sql-ecole-wallet-join-sum",
+    "language": "sql",
+    "title": "Solde et total des operations par utilisateur",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "join",
+      "aggregation"
+    ],
+    "code": "SELECT u.userId, u.email, w.balance, COUNT(o.operationId) AS nbOperations,\n    COALESCE(SUM(o.amount), 0) AS totalOperations\nFROM `User` u\nINNER JOIN Wallet w ON w.userId = u.userId\nLEFT JOIN Operation o ON o.walletId = w.walletId\n    AND o.createdAt >= :dateDebut\nGROUP BY u.userId, u.email, w.balance\nHAVING w.balance > 0\nORDER BY w.balance DESC;"
+  },
+  {
+    "id": "sql-ecole-revoked-tokens",
+    "language": "sql",
+    "title": "Table des jetons revoques (JWT)",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "create-table",
+      "jwt"
+    ],
+    "code": "CREATE TABLE IF NOT EXISTS revoked_tokens (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    jti VARCHAR(64) NOT NULL,\n    expires_at DATETIME NOT NULL,\n    revoked_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    UNIQUE KEY uq_revoked_tokens_jti (jti)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;\n\n-- Nettoyage des jetons deja expires\nDELETE FROM revoked_tokens WHERE expires_at < NOW();"
+  },
+  {
+    "id": "sql-ecole-posts-insta",
+    "language": "sql",
+    "title": "Table posts d'InstaCFPT",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "create-table",
+      "insert"
+    ],
+    "code": "CREATE TABLE posts (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    legende VARCHAR(255) NOT NULL,\n    nom_fichier VARCHAR(255) NOT NULL,\n    cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n);\n\nINSERT INTO posts (legende, nom_fichier) VALUES ('Coucher de soleil', 'sunset.jpg');\nSELECT id, legende FROM posts ORDER BY cree_le DESC LIMIT 10;"
+  },
+  {
+    "id": "sql-ecole-m295-books",
+    "language": "sql",
+    "title": "Schema M295 : books et app_users",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "create-table",
+      "fk"
+    ],
+    "code": "CREATE TABLE app_users (\n    id INT NOT NULL AUTO_INCREMENT,\n    username VARCHAR(50) NOT NULL,\n    password_hash VARCHAR(255) NOT NULL,\n    role VARCHAR(20) NOT NULL DEFAULT 'user',\n    PRIMARY KEY (id),\n    UNIQUE (username)\n);\n\nCREATE TABLE books (\n    id INT NOT NULL AUTO_INCREMENT,\n    title VARCHAR(200) NOT NULL,\n    author VARCHAR(100) NOT NULL,\n    price DECIMAL(10,2) NOT NULL,\n    owner_id INT NOT NULL,\n    PRIMARY KEY (id),\n    CONSTRAINT fk_books_owner FOREIGN KEY (owner_id) REFERENCES app_users (id)\n);"
+  },
+  {
+    "id": "sql-ecole-books-agregation",
+    "language": "sql",
+    "title": "Livres par auteur avec prix moyen",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "group-by",
+      "aggregation"
+    ],
+    "code": "SELECT author, COUNT(*) AS nb_books, ROUND(AVG(price), 2) AS avg_price\nFROM books\nGROUP BY author\nHAVING COUNT(*) > 1\nORDER BY nb_books DESC;"
+  }
+]

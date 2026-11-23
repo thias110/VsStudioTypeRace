@@ -1,0 +1,322 @@
+[
+  {
+    "id": "yaml-traefik-labels-basic",
+    "language": "yaml",
+    "title": "Labels Traefik de base",
+    "difficulty": 1,
+    "tags": [
+      "traefik",
+      "labels"
+    ],
+    "code": "labels:\n  - traefik.enable=true\n  - traefik.http.routers.api.rule=Host(`api.example.com`)\n  - traefik.http.routers.api.entrypoints=websecure"
+  },
+  {
+    "id": "yaml-traefik-labels-tls",
+    "language": "yaml",
+    "title": "Labels TLS et port du service",
+    "difficulty": 1,
+    "tags": [
+      "traefik",
+      "tls"
+    ],
+    "code": "labels:\n  - traefik.http.routers.api.tls.certresolver=letsencrypt\n  - traefik.http.services.api.loadbalancer.server.port=8080"
+  },
+  {
+    "id": "yaml-compose-docker-sock",
+    "language": "yaml",
+    "title": "Volume docker.sock en lecture seule",
+    "difficulty": 1,
+    "tags": [
+      "compose",
+      "volumes"
+    ],
+    "code": "volumes:\n  - /var/run/docker.sock:/var/run/docker.sock:ro\n  - ./letsencrypt:/letsencrypt"
+  },
+  {
+    "id": "yaml-compose-healthcheck-mysql",
+    "language": "yaml",
+    "title": "Healthcheck MySQL",
+    "difficulty": 1,
+    "tags": [
+      "compose",
+      "healthcheck",
+      "mysql"
+    ],
+    "code": "healthcheck:\n  test: [\"CMD\", \"mysqladmin\", \"ping\", \"-h\", \"localhost\"]\n  interval: 10s\n  retries: 5"
+  },
+  {
+    "id": "yaml-compose-depends-on-healthy",
+    "language": "yaml",
+    "title": "depends_on avec condition",
+    "difficulty": 1,
+    "tags": [
+      "compose",
+      "depends-on"
+    ],
+    "code": "depends_on:\n  db:\n    condition: service_healthy\nenv_file: .env"
+  },
+  {
+    "id": "yaml-traefik-service-compose",
+    "language": "yaml",
+    "title": "Service Traefik dans Compose",
+    "difficulty": 2,
+    "tags": [
+      "traefik",
+      "compose",
+      "ports"
+    ],
+    "code": "traefik:\n  image: traefik:v3.1\n  command:\n    - \"--providers.docker=true\"\n    - \"--providers.docker.exposedbydefault=false\"\n    - \"--entrypoints.web.address=:80\"\n    - \"--entrypoints.websecure.address=:443\"\n  ports:\n    - \"80:80\"\n    - \"443:443\""
+  },
+  {
+    "id": "yaml-traefik-api-service-labels",
+    "language": "yaml",
+    "title": "Service API avec labels et middlewares",
+    "difficulty": 2,
+    "tags": [
+      "traefik",
+      "labels",
+      "middlewares"
+    ],
+    "code": "api:\n  image: ghcr.io/example/api:latest\n  networks: [proxy]\n  labels:\n    - traefik.enable=true\n    - traefik.http.routers.api.rule=Host(`api.example.com`) && PathPrefix(`/v1`)\n    - traefik.http.routers.api.entrypoints=websecure\n    - traefik.http.routers.api.tls.certresolver=letsencrypt\n    - traefik.http.routers.api.middlewares=api-rate@docker\n    - traefik.http.middlewares.api-rate.ratelimit.average=100\n    - traefik.http.services.api.loadbalancer.server.port=8080"
+  },
+  {
+    "id": "yaml-traefik-static-redirect",
+    "language": "yaml",
+    "title": "EntryPoints avec redirection HTTPS",
+    "difficulty": 2,
+    "tags": [
+      "traefik",
+      "entrypoints",
+      "redirect"
+    ],
+    "code": "entryPoints:\n  web:\n    address: \":80\"\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: \":443\""
+  },
+  {
+    "id": "yaml-traefik-acme-resolvers",
+    "language": "yaml",
+    "title": "Resolvers ACME",
+    "difficulty": 2,
+    "tags": [
+      "traefik",
+      "acme",
+      "tls"
+    ],
+    "code": "certificatesResolvers:\n  letsencrypt:\n    acme:\n      email: admin@example.com\n      storage: /letsencrypt/acme.json\n      httpChallenge:\n        entryPoint: web\n  letsencrypt-tls:\n    acme:\n      email: admin@example.com\n      storage: /letsencrypt/acme-tls.json\n      tlsChallenge: {}"
+  },
+  {
+    "id": "yaml-traefik-dynamic-basicauth",
+    "language": "yaml",
+    "title": "Middleware basicAuth dynamique",
+    "difficulty": 2,
+    "tags": [
+      "traefik",
+      "middlewares",
+      "file-provider"
+    ],
+    "code": "http:\n  middlewares:\n    dashboard-auth:\n      basicAuth:\n        users:\n          - \"admin:$apr1$H6uskkkW$IgXLP6ewTrSuBkTrqE8wj/\"\n        removeHeader: true"
+  },
+  {
+    "id": "yaml-traefik-dynamic-headers-redirect",
+    "language": "yaml",
+    "title": "Middlewares headers et redirectScheme",
+    "difficulty": 2,
+    "tags": [
+      "traefik",
+      "middlewares",
+      "headers"
+    ],
+    "code": "http:\n  middlewares:\n    https-redirect:\n      redirectScheme:\n        scheme: https\n        permanent: true\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        stsIncludeSubdomains: true\n        frameDeny: true\n        contentTypeNosniff: true"
+  },
+  {
+    "id": "yaml-traefik-dynamic-strip-rate",
+    "language": "yaml",
+    "title": "Middlewares stripPrefix et rateLimit",
+    "difficulty": 2,
+    "tags": [
+      "traefik",
+      "middlewares",
+      "ratelimit"
+    ],
+    "code": "http:\n  middlewares:\n    api-strip:\n      stripPrefix:\n        prefixes:\n          - /api\n    api-limit:\n      rateLimit:\n        average: 100\n        burst: 50\n        period: 1s"
+  },
+  {
+    "id": "yaml-compose-mysql-service",
+    "language": "yaml",
+    "title": "Service MySQL avec volume et healthcheck",
+    "difficulty": 2,
+    "tags": [
+      "compose",
+      "mysql",
+      "healthcheck"
+    ],
+    "code": "db:\n  image: mysql:8.4\n  env_file: .env\n  environment:\n    MYSQL_DATABASE: ${DB_NAME}\n    MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}\n  volumes:\n    - db_data:/var/lib/mysql\n  healthcheck:\n    test: [\"CMD\", \"mysqladmin\", \"ping\", \"-h\", \"127.0.0.1\"]\n    interval: 10s\n    retries: 5"
+  },
+  {
+    "id": "yaml-traefik-full-static",
+    "language": "yaml",
+    "title": "Configuration statique traefik.yml",
+    "difficulty": 3,
+    "tags": [
+      "traefik",
+      "static",
+      "acme",
+      "log"
+    ],
+    "code": "api:\n  dashboard: true\nlog:\n  level: INFO\naccessLog:\n  filePath: /var/log/traefik/access.log\nentryPoints:\n  web:\n    address: \":80\"\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: \":443\"\nproviders:\n  docker:\n    endpoint: unix:///var/run/docker.sock\n    exposedByDefault: false\n    network: proxy\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: admin@example.com\n      storage: /letsencrypt/acme.json\n      tlsChallenge: {}"
+  },
+  {
+    "id": "yaml-traefik-dynamic-full",
+    "language": "yaml",
+    "title": "Configuration dynamique routers et services",
+    "difficulty": 3,
+    "tags": [
+      "traefik",
+      "dynamic",
+      "file-provider"
+    ],
+    "code": "http:\n  routers:\n    legacy:\n      rule: Host(`legacy.example.com`)\n      entryPoints:\n        - websecure\n      service: legacy\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n  services:\n    legacy:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:8080\n          - url: http://10.0.0.6:8080\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true"
+  },
+  {
+    "id": "yaml-compose-traefik-stack",
+    "language": "yaml",
+    "title": "Stack Traefik, nginx, PHP-FPM et MySQL",
+    "difficulty": 3,
+    "tags": [
+      "compose",
+      "traefik",
+      "php",
+      "mysql"
+    ],
+    "code": "services:\n  traefik:\n    image: traefik:v3.1\n    command:\n      - \"--providers.docker.exposedbydefault=false\"\n      - \"--entrypoints.websecure.address=:443\"\n    ports:\n      - \"443:443\"\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock:ro\n    networks: [proxy]\n  nginx:\n    image: nginx:1.27-alpine\n    depends_on: [php]\n    volumes:\n      - ./:/var/www/html:ro\n    labels:\n      - traefik.enable=true\n      - traefik.http.routers.web.rule=Host(`app.example.com`)\n      - traefik.http.routers.web.entrypoints=websecure\n    networks: [proxy, internal]\n  php:\n    build: .\n    env_file: .env\n    networks: [internal]\nnetworks:\n  proxy:\n  internal:"
+  },
+  {
+    "id": "yaml-compose-app-db-volumes",
+    "language": "yaml",
+    "title": "Compose PHP, MySQL, reseaux et volumes",
+    "difficulty": 3,
+    "tags": [
+      "compose",
+      "php",
+      "mysql",
+      "networks"
+    ],
+    "code": "services:\n  app:\n    build:\n      context: .\n      target: runtime\n    env_file: .env\n    depends_on:\n      db:\n        condition: service_healthy\n    networks:\n      - backend\n  db:\n    image: mariadb:11\n    environment:\n      MARIADB_DATABASE: app\n      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}\n    volumes:\n      - db_data:/var/lib/mysql\n    healthcheck:\n      test: [\"CMD\", \"healthcheck.sh\", \"--connect\", \"--innodb_initialized\"]\n      interval: 10s\n      retries: 5\n    networks:\n      - backend\nnetworks:\n  backend:\n    driver: bridge\nvolumes:\n  db_data:"
+  },
+  {
+    "id": "yaml-compose-traefik-dashboard",
+    "language": "yaml",
+    "title": "Traefik avec dashboard protege",
+    "difficulty": 3,
+    "tags": [
+      "compose",
+      "traefik",
+      "dashboard",
+      "acme"
+    ],
+    "code": "services:\n  traefik:\n    image: traefik:v3.1\n    command:\n      - \"--api.dashboard=true\"\n      - \"--providers.docker.exposedbydefault=false\"\n      - \"--entrypoints.web.address=:80\"\n      - \"--entrypoints.websecure.address=:443\"\n      - \"--certificatesresolvers.letsencrypt.acme.tlschallenge=true\"\n      - \"--certificatesresolvers.letsencrypt.acme.email=admin@example.com\"\n      - \"--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json\"\n    ports:\n      - \"80:80\"\n      - \"443:443\"\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock:ro\n      - ./letsencrypt:/letsencrypt\n      - ./users:/etc/traefik/users:ro\n    labels:\n      - traefik.enable=true\n      - traefik.http.routers.dashboard.rule=Host(`traefik.example.com`)\n      - traefik.http.routers.dashboard.service=api@internal\n      - traefik.http.routers.dashboard.entrypoints=websecure\n      - traefik.http.routers.dashboard.tls.certresolver=letsencrypt\n      - traefik.http.routers.dashboard.middlewares=dashboard-auth\n      - traefik.http.middlewares.dashboard-auth.basicauth.usersfile=/etc/traefik/users"
+  },
+  {
+    "id": "yaml-ecole-traefik-v3",
+    "language": "yaml",
+    "title": "Service Traefik v3 en ligne de commande",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "traefik",
+      "compose"
+    ],
+    "code": "services:\n  traefik:\n    image: traefik:v3.7\n    ports:\n      - \"80:80\"       # point d'entree unique de l'application\n    command:\n      - --entrypoints.web.address=:80\n      - --providers.docker=true\n      - --providers.docker.exposedbydefault=false\n      - --metrics.prometheus=true\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock:ro\n    networks:\n      - public"
+  },
+  {
+    "id": "yaml-ecole-mariadb-healthcheck",
+    "language": "yaml",
+    "title": "MariaDB 11 avec healthcheck et .env",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "mariadb",
+      "healthcheck"
+    ],
+    "code": "  db:\n    image: mariadb:11\n    environment:\n      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}\n      MARIADB_DATABASE: ${DB_NAME}\n    volumes:\n      - db_data:/var/lib/mysql\n    healthcheck:\n      test: [\"CMD\", \"healthcheck.sh\", \"--connect\", \"--innodb_initialized\"]\n      interval: 15s\n      timeout: 5s\n      retries: 10\n    networks:\n      - database"
+  },
+  {
+    "id": "yaml-ecole-backend-depends-on",
+    "language": "yaml",
+    "title": "Backend qui attend la base saine",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "depends-on",
+      "labels"
+    ],
+    "code": "  backend:\n    build: ./backend\n    depends_on:\n      db:\n        condition: service_healthy\n    environment:\n      DB_HOST: db\n      DB_PASSWORD: ${DB_PASSWORD}\n    labels:\n      - traefik.enable=true\n      - traefik.http.routers.backend.rule=PathPrefix(`/api`)\n      - traefik.http.services.backend.loadbalancer.server.port=80\n    networks:\n      - public\n      - database"
+  },
+  {
+    "id": "yaml-ecole-prometheus-scrape",
+    "language": "yaml",
+    "title": "Configuration prometheus.yml",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "prometheus",
+      "scrape"
+    ],
+    "code": "global:\n  scrape_interval: 5s   # Prometheus relit chaque cible toutes les 5 secondes\n\nscrape_configs:\n  - job_name: \"traefik\"\n    static_configs:\n      - targets: [\"traefik:8080\"]\n  - job_name: \"mariadb\"\n    static_configs:\n      - targets: [\"mysqld-exporter:9104\"]"
+  },
+  {
+    "id": "yaml-ecole-prometheus-service",
+    "language": "yaml",
+    "title": "Service Prometheus lie en local",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "prometheus",
+      "ports"
+    ],
+    "code": "  prometheus:\n    image: prom/prometheus:v3.16.0\n    volumes:\n      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro\n    ports:\n      - \"127.0.0.1:9090:9090\"\n    networks:\n      - public\n      - database"
+  },
+  {
+    "id": "yaml-ecole-grafana-service",
+    "language": "yaml",
+    "title": "Service Grafana avec volume",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "grafana",
+      "compose"
+    ],
+    "code": "  grafana:\n    image: grafana/grafana:12.3.0\n    environment:\n      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}\n    volumes:\n      - grafana_data:/var/lib/grafana\n    ports:\n      - \"127.0.0.1:3000:3000\"\n    depends_on:\n      - prometheus\n    networks:\n      - public"
+  },
+  {
+    "id": "yaml-ecole-exporter-networks",
+    "language": "yaml",
+    "title": "Exporter MariaDB, reseaux et volumes",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "networks",
+      "volumes"
+    ],
+    "code": "  mysqld-exporter:\n    image: prom/mysqld-exporter:v0.17.2\n    command:\n      - --mysqld.address=db:3306\n      - --mysqld.username=exporter\n    depends_on:\n      db:\n        condition: service_healthy\n    networks:\n      - database\n\nnetworks:\n  public:\n  database:\n\nvolumes:\n  db_data:\n  grafana_data:"
+  },
+  {
+    "id": "yaml-ecole-phpmyadmin",
+    "language": "yaml",
+    "title": "phpMyAdmin derriere la base",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "phpmyadmin",
+      "compose"
+    ],
+    "code": "  phpmyadmin:\n    image: phpmyadmin:5\n    environment:\n      PMA_HOST: db\n      PMA_ARBITRARY: 0\n    ports:\n      - \"127.0.0.1:8081:80\"\n    depends_on:\n      db:\n        condition: service_healthy\n    networks:\n      - database"
+  }
+]

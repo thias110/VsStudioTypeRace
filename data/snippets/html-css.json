@@ -1,0 +1,326 @@
+[
+  {
+    "id": "html-css-tw-button",
+    "language": "html-css",
+    "title": "Bouton Tailwind",
+    "difficulty": 1,
+    "tags": [
+      "tailwind",
+      "button"
+    ],
+    "code": "<button type=\"submit\" class=\"rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700\">\n  Enregistrer\n</button>"
+  },
+  {
+    "id": "html-css-tw-arbitrary-values",
+    "language": "html-css",
+    "title": "Valeurs arbitraires Tailwind",
+    "difficulty": 1,
+    "tags": [
+      "tailwind",
+      "arbitrary"
+    ],
+    "code": "<div class=\"h-[200px] w-[320px] rounded-[12px] bg-[#1e293b] p-4 text-white\">\n  <p class=\"text-[13px] leading-[1.4]\">Carte fixe</p>\n</div>"
+  },
+  {
+    "id": "html-css-bs-alert",
+    "language": "html-css",
+    "title": "Alerte Bootstrap",
+    "difficulty": 1,
+    "tags": [
+      "bootstrap",
+      "alert"
+    ],
+    "code": "<div class=\"alert alert-warning alert-dismissible fade show\" role=\"alert\">\n  <strong>Attention !</strong> Session bientot expiree.\n  <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Close\"></button>\n</div>"
+  },
+  {
+    "id": "html-css-css-custom-properties",
+    "language": "html-css",
+    "title": "Variables CSS dans :root",
+    "difficulty": 1,
+    "tags": [
+      "css",
+      "variables"
+    ],
+    "code": ":root {\n  --brand: #4f46e5;\n  --radius: 0.5rem;\n}"
+  },
+  {
+    "id": "html-css-bs-badges-buttons",
+    "language": "html-css",
+    "title": "Boutons et badges Bootstrap",
+    "difficulty": 1,
+    "tags": [
+      "bootstrap",
+      "button",
+      "badge"
+    ],
+    "code": "<button type=\"button\" class=\"btn btn-primary position-relative\">\n  Messages <span class=\"badge rounded-pill bg-danger\">9</span>\n</button>"
+  },
+  {
+    "id": "html-css-tw-card-dark",
+    "language": "html-css",
+    "title": "Carte Tailwind avec mode sombre",
+    "difficulty": 2,
+    "tags": [
+      "tailwind",
+      "card",
+      "dark"
+    ],
+    "code": "<div class=\"max-w-sm rounded-xl bg-white p-6 shadow-md dark:bg-slate-800\">\n  <h2 class=\"text-xl font-bold text-slate-900 dark:text-white\">Titre</h2>\n  <p class=\"mt-2 text-slate-600 dark:text-slate-300\">\n    Une courte description de la carte.\n  </p>\n  <a href=\"#\" class=\"mt-4 inline-block text-indigo-600 hover:underline\">Lire la suite</a>\n</div>"
+  },
+  {
+    "id": "html-css-tw-responsive-grid",
+    "language": "html-css",
+    "title": "Grille Tailwind responsive",
+    "difficulty": 2,
+    "tags": [
+      "tailwind",
+      "grid",
+      "responsive"
+    ],
+    "code": "<ul class=\"grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3\">\n  <li class=\"rounded border p-4\">Un</li>\n  <li class=\"rounded border p-4\">Deux</li>\n  <li class=\"rounded border p-4\">Trois</li>\n  <li class=\"rounded border p-4 md:col-span-2 lg:col-span-1\">Quatre</li>\n</ul>"
+  },
+  {
+    "id": "html-css-bs-card",
+    "language": "html-css",
+    "title": "Carte Bootstrap",
+    "difficulty": 2,
+    "tags": [
+      "bootstrap",
+      "card"
+    ],
+    "code": "<div class=\"card\" style=\"width: 18rem;\">\n  <img src=\"/img/cover.jpg\" class=\"card-img-top\" alt=\"Couverture\">\n  <div class=\"card-body\">\n    <h5 class=\"card-title\">Article</h5>\n    <p class=\"card-text\">Resume de l'article.</p>\n    <a href=\"/posts/1\" class=\"btn btn-primary\">Lire</a>\n  </div>\n</div>"
+  },
+  {
+    "id": "html-css-bs-grid-row-col",
+    "language": "html-css",
+    "title": "Grille Bootstrap row et col",
+    "difficulty": 2,
+    "tags": [
+      "bootstrap",
+      "grid"
+    ],
+    "code": "<div class=\"container\">\n  <div class=\"row g-3\">\n    <div class=\"col-12 col-md-6\">Colonne gauche</div>\n    <div class=\"col-12 col-md-6\">Colonne droite</div>\n  </div>\n</div>"
+  },
+  {
+    "id": "html-css-bs-form-floating",
+    "language": "html-css",
+    "title": "Formulaire form-floating Bootstrap",
+    "difficulty": 2,
+    "tags": [
+      "bootstrap",
+      "form"
+    ],
+    "code": "<form method=\"post\" action=\"/login\">\n  <div class=\"form-floating mb-3\">\n    <input type=\"email\" class=\"form-control\" id=\"email\" name=\"email\" placeholder=\"a@b.c\">\n    <label for=\"email\">Adresse e-mail</label>\n  </div>\n  <button type=\"submit\" class=\"btn btn-primary w-100\">Connexion</button>\n</form>"
+  },
+  {
+    "id": "html-css-css-hover-before",
+    "language": "html-css",
+    "title": "Lien avec :hover et ::before",
+    "difficulty": 3,
+    "tags": [
+      "css",
+      "hover",
+      "pseudo-element"
+    ],
+    "code": ".link {\n  position: relative;\n  color: var(--brand);\n}\n.link::before {\n  content: \"\";\n  position: absolute;\n  inset: auto 0 -2px 0;\n  height: 2px;\n  background: currentColor;\n  transform: scaleX(0);\n}\n.link:hover::before {\n  transform: scaleX(1);\n}"
+  },
+  {
+    "id": "html-css-css-media-query",
+    "language": "html-css",
+    "title": "Media queries mobile first",
+    "difficulty": 2,
+    "tags": [
+      "css",
+      "media-query",
+      "flex"
+    ],
+    "code": ".nav {\n  display: flex;\n  flex-direction: column;\n  gap: 0.5rem;\n}\n@media (min-width: 768px) {\n  .nav {\n    flex-direction: row;\n    justify-content: space-between;\n  }\n}"
+  },
+  {
+    "id": "html-css-tw-layer-components",
+    "language": "html-css",
+    "title": "@layer components avec @apply",
+    "difficulty": 2,
+    "tags": [
+      "tailwind",
+      "apply",
+      "css"
+    ],
+    "code": "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n\n@layer components {\n  .btn-primary {\n    @apply rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white;\n    @apply hover:bg-indigo-700 focus:outline-none focus:ring-2;\n  }\n}"
+  },
+  {
+    "id": "html-css-tw-navbar-flex",
+    "language": "html-css",
+    "title": "Barre de navigation Tailwind",
+    "difficulty": 2,
+    "tags": [
+      "tailwind",
+      "flex",
+      "nav"
+    ],
+    "code": "<nav class=\"flex items-center justify-between bg-slate-900 px-6 py-3 text-white\">\n  <a href=\"/\" class=\"text-lg font-bold\">TypeRace</a>\n  <ul class=\"hidden space-x-4 md:flex\">\n    <li><a href=\"/stats\" class=\"hover:text-indigo-300\">Stats</a></li>\n    <li><a href=\"/races\" class=\"hover:text-indigo-300\">Courses</a></li>\n    <li><a href=\"/about\" class=\"hover:text-indigo-300\">A propos</a></li>\n  </ul>\n  <button class=\"rounded border px-3 py-1 md:hidden\" aria-label=\"Menu\">=</button>\n</nav>"
+  },
+  {
+    "id": "html-css-bs-navbar-collapse",
+    "language": "html-css",
+    "title": "Navbar Bootstrap avec collapse",
+    "difficulty": 3,
+    "tags": [
+      "bootstrap",
+      "navbar",
+      "collapse"
+    ],
+    "code": "<nav class=\"navbar navbar-expand-lg bg-body-tertiary\">\n  <div class=\"container-fluid\">\n    <a class=\"navbar-brand\" href=\"/\">Mon site</a>\n    <button class=\"navbar-toggler\" type=\"button\" data-bs-toggle=\"collapse\"\n            data-bs-target=\"#mainNav\" aria-controls=\"mainNav\" aria-expanded=\"false\">\n      <span class=\"navbar-toggler-icon\"></span>\n    </button>\n    <div class=\"collapse navbar-collapse\" id=\"mainNav\">\n      <ul class=\"navbar-nav me-auto mb-2 mb-lg-0\">\n        <li class=\"nav-item\"><a class=\"nav-link active\" href=\"/\">Accueil</a></li>\n        <li class=\"nav-item\"><a class=\"nav-link\" href=\"/blog\">Blog</a></li>\n      </ul>\n    </div>\n  </div>\n</nav>"
+  },
+  {
+    "id": "html-css-bs-modal",
+    "language": "html-css",
+    "title": "Modale Bootstrap",
+    "difficulty": 3,
+    "tags": [
+      "bootstrap",
+      "modal"
+    ],
+    "code": "<button class=\"btn btn-danger\" data-bs-toggle=\"modal\" data-bs-target=\"#confirmModal\">\n  Supprimer\n</button>\n<div class=\"modal fade\" id=\"confirmModal\" tabindex=\"-1\" aria-hidden=\"true\">\n  <div class=\"modal-dialog modal-dialog-centered\">\n    <div class=\"modal-content\">\n      <div class=\"modal-header\">\n        <h5 class=\"modal-title\">Confirmation</h5>\n        <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"modal\"></button>\n      </div>\n      <div class=\"modal-body\">Supprimer cet element ?</div>\n      <div class=\"modal-footer\">\n        <button type=\"button\" class=\"btn btn-secondary\" data-bs-dismiss=\"modal\">Non</button>\n        <button type=\"button\" class=\"btn btn-danger\">Oui</button>\n      </div>\n    </div>\n  </div>\n</div>"
+  },
+  {
+    "id": "html-css-tw-login-form",
+    "language": "html-css",
+    "title": "Formulaire de connexion Tailwind",
+    "difficulty": 3,
+    "tags": [
+      "tailwind",
+      "form",
+      "dark"
+    ],
+    "code": "<form action=\"/login\" method=\"post\" class=\"mx-auto max-w-md space-y-4 p-6\">\n  <div>\n    <label for=\"email\" class=\"block text-sm font-medium dark:text-white\">E-mail</label>\n    <input type=\"email\" id=\"email\" name=\"email\" required\n      class=\"mt-1 w-full rounded-md border border-slate-300 px-3 py-2\n        focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500\">\n  </div>\n  <div>\n    <label for=\"pass\" class=\"block text-sm font-medium dark:text-white\">Mot de passe</label>\n    <input type=\"password\" id=\"pass\" name=\"password\" required\n      class=\"mt-1 w-full rounded-md border border-slate-300 px-3 py-2\">\n  </div>\n  <button class=\"w-full rounded-md bg-indigo-600 py-2 text-white hover:bg-indigo-700\">\n    Connexion\n  </button>\n</form>"
+  },
+  {
+    "id": "html-css-css-grid-template-areas",
+    "language": "html-css",
+    "title": "Mise en page grid-template-areas",
+    "difficulty": 3,
+    "tags": [
+      "css",
+      "grid",
+      "media-query"
+    ],
+    "code": ".layout {\n  display: grid;\n  grid-template-columns: 240px 1fr;\n  grid-template-rows: auto 1fr auto;\n  grid-template-areas:\n    \"header header\"\n    \"sidebar main\"\n    \"footer footer\";\n  min-height: 100vh;\n}\n.layout > header { grid-area: header; }\n.layout > aside { grid-area: sidebar; }\n.layout > main { grid-area: main; }\n.layout > footer { grid-area: footer; }\n@media (max-width: 640px) {\n  .layout {\n    grid-template-columns: 1fr;\n    grid-template-areas: \"header\" \"main\" \"footer\";\n  }\n}"
+  },
+  {
+    "id": "html-css-tw-pricing-cards",
+    "language": "html-css",
+    "title": "Cartes de tarifs Tailwind",
+    "difficulty": 3,
+    "tags": [
+      "tailwind",
+      "grid",
+      "hover"
+    ],
+    "code": "<section class=\"grid gap-6 p-8 md:grid-cols-3\">\n  <article class=\"rounded-2xl border p-6 transition hover:-translate-y-1 hover:shadow-lg\">\n    <h3 class=\"text-lg font-semibold\">Gratuit</h3>\n    <p class=\"mt-2 text-3xl font-bold\">0 CHF</p>\n    <ul class=\"mt-4 space-y-2 text-sm text-slate-600\">\n      <li>1 projet</li>\n      <li>Support communautaire</li>\n    </ul>\n    <a href=\"/signup\" class=\"mt-6 block rounded-lg bg-indigo-600 py-2 text-center text-white\">\n      Commencer\n    </a>\n  </article>\n</section>"
+  },
+  {
+    "id": "html-css-ecole-reset",
+    "language": "html-css",
+    "title": "Reset CSS de base",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "css",
+      "reset",
+      "m223"
+    ],
+    "code": "* {\n    margin: 0;\n    padding: 0;\n    box-sizing: border-box;\n}\n\nbody {\n    font-family: Arial, sans-serif;\n    background-color: #fafafa;\n    color: #262626;\n}"
+  },
+  {
+    "id": "html-css-ecole-header-sticky",
+    "language": "html-css",
+    "title": "En-tete collant en flexbox",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "css",
+      "flexbox",
+      "sticky"
+    ],
+    "code": "header {\n    background-color: white;\n    border-bottom: 1px solid #dbdbdb;\n    padding: 15px 20px;\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    position: sticky;\n    top: 0;\n    z-index: 100;\n}"
+  },
+  {
+    "id": "html-css-ecole-squelette",
+    "language": "html-css",
+    "title": "Squelette de page HTML5",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "html",
+      "skeleton",
+      "m223"
+    ],
+    "code": "<!doctype html>\n<html lang=\"fr\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Mon application</title>\n    <link rel=\"stylesheet\" href=\"css/style.css\">\n</head>\n<body>\n    <header>\n        <h1>Mon application</h1>\n    </header>\n    <main id=\"app\"></main>\n    <script src=\"js/script.js\"></script>\n</body>\n</html>"
+  },
+  {
+    "id": "html-css-ecole-bs-form",
+    "language": "html-css",
+    "title": "Formulaire Bootstrap 5 avec validation",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "bootstrap",
+      "form"
+    ],
+    "code": "<form action=\"/login\" method=\"post\" class=\"container mt-5\">\n    <div class=\"mb-3\">\n        <label for=\"email\" class=\"form-label\">Adresse e-mail</label>\n        <input type=\"email\" class=\"form-control is-invalid\" id=\"email\" name=\"email\" required>\n        <div class=\"invalid-feedback\">Veuillez saisir une adresse valide.</div>\n    </div>\n    <div class=\"mb-3\">\n        <label for=\"password\" class=\"form-label\">Mot de passe</label>\n        <input type=\"password\" class=\"form-control\" id=\"password\" name=\"password\" required>\n    </div>\n    <button type=\"submit\" class=\"btn btn-primary\">Se connecter</button>\n</form>"
+  },
+  {
+    "id": "html-css-ecole-bs-card-citation",
+    "language": "html-css",
+    "title": "Carte Bootstrap pour une citation",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "bootstrap",
+      "card"
+    ],
+    "code": "<div class=\"container my-4\">\n    <div class=\"card\">\n        <div class=\"card-body\">\n            <blockquote class=\"blockquote mb-0\">\n                <p>Le code est de la poesie.</p>\n                <footer class=\"blockquote-footer\">Auteur inconnu</footer>\n            </blockquote>\n            <a href=\"/citations/1/edit\" class=\"btn btn-sm btn-outline-secondary\">Modifier</a>\n        </div>\n    </div>\n</div>"
+  },
+  {
+    "id": "html-css-ecole-formulaire-label",
+    "language": "html-css",
+    "title": "Formulaire avec label et input",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "html",
+      "form",
+      "label"
+    ],
+    "code": "<form id=\"postForm\">\n    <label for=\"legende\">Legende</label>\n    <input type=\"text\" id=\"legende\" name=\"legende\" required>\n\n    <label for=\"image\">Image</label>\n    <input type=\"file\" id=\"image\" name=\"image\" accept=\"image/*\" required>\n\n    <button type=\"submit\">Publier</button>\n</form>"
+  },
+  {
+    "id": "html-css-ecole-table-bs",
+    "language": "html-css",
+    "title": "Tableau Bootstrap des livres",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "bootstrap",
+      "table"
+    ],
+    "code": "<table class=\"table table-striped\">\n    <thead>\n        <tr>\n            <th>Titre</th>\n            <th>Auteur</th>\n            <th>Prix</th>\n        </tr>\n    </thead>\n    <tbody id=\"livres\">\n        <tr>\n            <td>Le Petit Prince</td>\n            <td>Saint-Exupery</td>\n            <td>12.90</td>\n        </tr>\n    </tbody>\n</table>"
+  },
+  {
+    "id": "html-css-ecole-flex-main",
+    "language": "html-css",
+    "title": "Mise en page centree du contenu",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "css",
+      "flexbox",
+      "layout"
+    ],
+    "code": "main {\n    max-width: 600px;\n    margin: 20px auto;\n    display: flex;\n    flex-direction: column;\n    gap: 16px;\n}\n\n.post img {\n    width: 100%;\n    border: 1px solid #dbdbdb;\n}"
+  }
+]

@@ -1,0 +1,339 @@
+[
+  {
+    "id": "csharp-record-with",
+    "language": "csharp",
+    "title": "Record et expression with",
+    "difficulty": 1,
+    "tags": [
+      "record",
+      "with"
+    ],
+    "code": "public record Person(string Name, int Age);\nvar older = new Person(\"Ana\", 30) with { Age = 31 };"
+  },
+  {
+    "id": "csharp-linq-method-chain",
+    "language": "csharp",
+    "title": "Chaine LINQ en syntaxe methode",
+    "difficulty": 1,
+    "tags": [
+      "linq",
+      "lambda"
+    ],
+    "code": "var names = users.Where(u => u.IsActive).OrderBy(u => u.Name).Select(u => u.Name).ToList();"
+  },
+  {
+    "id": "csharp-collection-expression",
+    "language": "csharp",
+    "title": "Collection expression et filtre",
+    "difficulty": 1,
+    "tags": [
+      "collection",
+      "linq"
+    ],
+    "code": "int[] numbers = [1, 2, 3, 4, 5];\nvar evens = numbers.Where(n => n % 2 == 0).ToArray();"
+  },
+  {
+    "id": "csharp-minimal-api-hello",
+    "language": "csharp",
+    "title": "Minimal API avec MapGet",
+    "difficulty": 1,
+    "tags": [
+      "minimal-api",
+      "mapget"
+    ],
+    "code": "app.MapGet(\"/hello/{name}\", (string name) => $\"Hello, {name}!\");"
+  },
+  {
+    "id": "csharp-null-operators",
+    "language": "csharp",
+    "title": "Operateurs null ?. ?? ??=",
+    "difficulty": 1,
+    "tags": [
+      "null",
+      "operateurs"
+    ],
+    "code": "string display = user?.Profile?.DisplayName ?? \"Anonymous\";\ncache ??= new Dictionary<string, int>();"
+  },
+  {
+    "id": "csharp-switch-expression",
+    "language": "csharp",
+    "title": "Switch expression avec relations",
+    "difficulty": 2,
+    "tags": [
+      "switch",
+      "pattern"
+    ],
+    "code": "public static string Classify(int score) => score switch\n{\n    >= 90 => \"A\",\n    >= 80 => \"B\",\n    >= 70 => \"C\",\n    _ => \"F\"\n};"
+  },
+  {
+    "id": "csharp-async-httpclient",
+    "language": "csharp",
+    "title": "Methode async avec HttpClient",
+    "difficulty": 2,
+    "tags": [
+      "async",
+      "httpclient",
+      "task"
+    ],
+    "code": "public async Task<User?> GetUserAsync(int id)\n{\n    using var response = await _http.GetAsync($\"users/{id}\");\n    if (!response.IsSuccessStatusCode) return null;\n    return await response.Content.ReadFromJsonAsync<User>();\n}"
+  },
+  {
+    "id": "csharp-generic-constraint",
+    "language": "csharp",
+    "title": "Methode generique contrainte",
+    "difficulty": 2,
+    "tags": [
+      "generics",
+      "constraint"
+    ],
+    "code": "public static T Max<T>(IReadOnlyList<T> items) where T : IComparable<T>\n{\n    var best = items[0];\n    foreach (var item in items) if (item.CompareTo(best) > 0) best = item;\n    return best;\n}"
+  },
+  {
+    "id": "csharp-primary-constructor-service",
+    "language": "csharp",
+    "title": "Service a constructeur principal",
+    "difficulty": 2,
+    "tags": [
+      "primary-constructor",
+      "di",
+      "logging"
+    ],
+    "code": "public class OrderService(IOrderRepository repo, ILogger<OrderService> logger)\n{\n    public async Task<Order?> FindAsync(Guid id)\n    {\n        logger.LogInformation(\"Finding order {Id}\", id);\n        return await repo.GetByIdAsync(id);\n    }\n}"
+  },
+  {
+    "id": "csharp-property-pattern",
+    "language": "csharp",
+    "title": "Property patterns dans un switch",
+    "difficulty": 2,
+    "tags": [
+      "pattern",
+      "switch",
+      "property"
+    ],
+    "code": "static decimal Discount(Order order) => order switch\n{\n    { Total: > 500, Customer.IsVip: true } => 0.2m,\n    { Total: > 500 } => 0.1m,\n    { Items.Count: 0 } => 0m,\n    _ => 0.05m\n};"
+  },
+  {
+    "id": "csharp-linq-query-syntax",
+    "language": "csharp",
+    "title": "LINQ en syntaxe de requete",
+    "difficulty": 2,
+    "tags": [
+      "linq",
+      "query"
+    ],
+    "code": "var query =\n    from o in orders\n    where o.Total > 100\n    orderby o.Date descending\n    select new { o.Id, o.Total };"
+  },
+  {
+    "id": "csharp-controller-get",
+    "language": "csharp",
+    "title": "Controleur avec HttpGet",
+    "difficulty": 2,
+    "tags": [
+      "controller",
+      "attribute",
+      "aspnet"
+    ],
+    "code": "[ApiController]\n[Route(\"api/[controller]\")]\npublic class ProductsController(AppDbContext db) : ControllerBase\n{\n    [HttpGet(\"{id:int}\")]\n    public async Task<ActionResult<Product>> Get(int id)\n    {\n        var product = await db.Products.FindAsync(id);\n        return product is not null ? Ok(product) : NotFound();\n    }\n}"
+  },
+  {
+    "id": "csharp-efcore-dbcontext",
+    "language": "csharp",
+    "title": "DbContext et configuration du modele",
+    "difficulty": 3,
+    "tags": [
+      "efcore",
+      "dbcontext"
+    ],
+    "code": "public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)\n{\n    public DbSet<Blog> Blogs => Set<Blog>();\n    public DbSet<Post> Posts => Set<Post>();\n\n    protected override void OnModelCreating(ModelBuilder builder)\n    {\n        builder.Entity<Blog>(e =>\n        {\n            e.HasKey(b => b.Id);\n            e.Property(b => b.Title).IsRequired().HasMaxLength(200);\n            e.HasMany(b => b.Posts).WithOne(p => p.Blog).HasForeignKey(p => p.BlogId);\n        });\n    }\n}"
+  },
+  {
+    "id": "csharp-efcore-include-query",
+    "language": "csharp",
+    "title": "Requete EF Core avec Include",
+    "difficulty": 3,
+    "tags": [
+      "efcore",
+      "include",
+      "async"
+    ],
+    "code": "public async Task<BlogDto?> GetBlogAsync(int id, CancellationToken ct)\n{\n    var blog = await db.Blogs\n        .Include(b => b.Posts)\n        .AsNoTracking()\n        .FirstOrDefaultAsync(b => b.Id == id, ct);\n\n    if (blog is null) return null;\n\n    return new BlogDto(\n        blog.Id,\n        blog.Title,\n        blog.Posts.Select(p => p.Title).ToList());\n}"
+  },
+  {
+    "id": "csharp-minimal-api-program",
+    "language": "csharp",
+    "title": "Program.cs minimal API complet",
+    "difficulty": 3,
+    "tags": [
+      "minimal-api",
+      "di",
+      "program"
+    ],
+    "code": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite(\"Data Source=app.db\"));\nbuilder.Services.AddScoped<IOrderService, OrderService>();\n\nvar app = builder.Build();\n\napp.MapGet(\"/orders/{id:int}\", async (int id, IOrderService svc) =>\n    await svc.FindAsync(id) is { } order ? Results.Ok(order) : Results.NotFound());\n\napp.MapPost(\"/orders\", async (CreateOrder dto, IOrderService svc) =>\n{\n    var created = await svc.CreateAsync(dto);\n    return Results.Created($\"/orders/{created.Id}\", created);\n});\n\napp.Run();"
+  },
+  {
+    "id": "csharp-task-whenall",
+    "language": "csharp",
+    "title": "Task.WhenAll avec gestion d'erreur",
+    "difficulty": 3,
+    "tags": [
+      "async",
+      "whenall",
+      "try"
+    ],
+    "code": "public static async Task<IReadOnlyList<string>> FetchAllAsync(HttpClient http, string[] urls)\n{\n    var tasks = urls.Select(async url =>\n    {\n        try\n        {\n            return await http.GetStringAsync(url);\n        }\n        catch (HttpRequestException ex)\n        {\n            return $\"error: {ex.StatusCode}\";\n        }\n    });\n\n    return await Task.WhenAll(tasks);\n}"
+  },
+  {
+    "id": "csharp-generic-repository",
+    "language": "csharp",
+    "title": "Depot generique contraint",
+    "difficulty": 3,
+    "tags": [
+      "generics",
+      "repository",
+      "constraint"
+    ],
+    "code": "public interface IEntity\n{\n    int Id { get; }\n}\n\npublic class Repository<T> where T : class, IEntity, new()\n{\n    private readonly Dictionary<int, T> _items = new();\n\n    public T? Find(int id) => _items.GetValueOrDefault(id);\n\n    public T Add(Action<T> init)\n    {\n        var item = new T();\n        init(item);\n        _items[item.Id] = item;\n        return item;\n    }\n}"
+  },
+  {
+    "id": "csharp-record-shapes-area",
+    "language": "csharp",
+    "title": "Records et calcul d'aire par pattern",
+    "difficulty": 3,
+    "tags": [
+      "record",
+      "switch",
+      "pattern"
+    ],
+    "code": "public abstract record Shape;\npublic record Circle(double Radius) : Shape;\npublic record Rect(double Width, double Height) : Shape;\npublic record Square(double Side) : Rect(Side, Side);\npublic record Triangle(double Base, double Height) : Shape;\n\npublic static double Area(Shape shape) => shape switch\n{\n    Circle c => Math.PI * c.Radius * c.Radius,\n    Rect { Width: var w, Height: var h } => w * h,\n    Triangle t => 0.5 * t.Base * t.Height,\n    null => throw new ArgumentNullException(nameof(shape)),\n    _ => throw new NotSupportedException()\n};"
+  },
+  {
+    "id": "csharp-ecole-test-chien-age",
+    "language": "csharp",
+    "title": "Test MSTest avec exception",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "tests",
+      "mstest",
+      "assert"
+    ],
+    "code": "[TestMethod]\npublic void Chien_SetAge_AgeSuperieurA15_DeclencheException()\n{\n    // Arrange\n    Chien chien = new Chien(\"Rex\", 3);\n\n    // Act & Assert\n    Assert.ThrowsException<ArgumentException>(() => chien.Age = 16);\n}"
+  },
+  {
+    "id": "csharp-ecole-test-arrange-act-assert",
+    "language": "csharp",
+    "title": "Test Arrange Act Assert sur un livre",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "tests",
+      "mstest",
+      "assert"
+    ],
+    "code": "[TestMethod]\npublic void Bibliotheque_AjouterUnLivre_LivreValide_AugmenteLeNombre()\n{\n    // Arrange\n    Bibliotheque bibliotheque = new Bibliotheque();\n    Livre livre = new Livre(\"Le Petit Prince\", \"Saint-Exupery\", \"9782070612758\");\n\n    // Act\n    bibliotheque.AjouterUnLivre(livre);\n\n    // Assert\n    Assert.AreEqual(1, bibliotheque.Livres.Count);\n    Assert.IsTrue(bibliotheque.Livres.Contains(livre));\n}"
+  },
+  {
+    "id": "csharp-ecole-test-class",
+    "language": "csharp",
+    "title": "Classe de tests MSTest",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "tests",
+      "mstest",
+      "namespace"
+    ],
+    "code": "namespace TestsAnimaux\n{\n    [TestClass]\n    public class ChienTests\n    {\n        [TestMethod]\n        public void Chien_Parler_RetourneWouf()\n        {\n            Chien chien = new Chien(\"Rex\", 3);\n\n            string resultat = chien.Parler();\n\n            Assert.AreEqual(\"Wouf !\", resultat);\n        }\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-classe-livre",
+    "language": "csharp",
+    "title": "Classe Livre avec validation",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "tests",
+      "property",
+      "validation"
+    ],
+    "code": "public class Livre\n{\n    private string _titre;\n    private string _isbn;\n\n    public string Titre\n    {\n        get => _titre;\n        set\n        {\n            if (string.IsNullOrWhiteSpace(value))\n            {\n                throw new ArgumentException(\"Le titre est obligatoire\");\n            }\n            _titre = value;\n        }\n    }\n\n    public string Isbn { get => _isbn; set => _isbn = value; }\n}"
+  },
+  {
+    "id": "csharp-ecole-heritage-animal",
+    "language": "csharp",
+    "title": "Heritage Animal et Chien",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "heritage",
+      "virtual",
+      "override"
+    ],
+    "code": "public class Animal\n{\n    protected string _nom;\n\n    public Animal(string nom)\n    {\n        _nom = nom;\n    }\n\n    public virtual string Parler()\n    {\n        return $\"{_nom} fait un bruit\";\n    }\n}\n\npublic class Chien : Animal\n{\n    public Chien(string nom) : base(nom)\n    {\n    }\n\n    public override string Parler()\n    {\n        return $\"{_nom} dit : Wouf !\";\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-age-validation",
+    "language": "csharp",
+    "title": "Age borne par une constante",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "tests",
+      "property",
+      "exception"
+    ],
+    "code": "public const int AgeMax = 15;\n\npublic int Age\n{\n    get => _age;\n    set\n    {\n        if (value < 0 || value > AgeMax)\n        {\n            throw new ArgumentException(\"L'age doit etre entre 0 et \" + AgeMax);\n        }\n        _age = value;\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-menu-console",
+    "language": "csharp",
+    "title": "Menu console avec switch",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "console",
+      "switch",
+      "menu"
+    ],
+    "code": "bool continuer = true;\nwhile (continuer)\n{\n    Console.WriteLine(\"1. Ajouter un livre\");\n    Console.WriteLine(\"2. Afficher les livres\");\n    Console.WriteLine(\"0. Quitter\");\n    Console.Write(\"Votre choix : \");\n    string choix = Console.ReadLine();\n\n    switch (choix)\n    {\n        case \"1\":\n            AjouterUnLivre();\n            break;\n        case \"2\":\n            AfficherLesLivres();\n            break;\n        case \"0\":\n            continuer = false;\n            break;\n        default:\n            Console.WriteLine(\"Choix invalide\");\n            break;\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-linq-livres",
+    "language": "csharp",
+    "title": "Recherche LINQ dans une liste de livres",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "linq",
+      "where",
+      "tolist"
+    ],
+    "code": "public List<Livre> RechercherLivreParAuteur(string auteur)\n{\n    return Livres\n        .Where(l => l.Auteur.Equals(auteur, StringComparison.OrdinalIgnoreCase))\n        .OrderBy(l => l.Titre)\n        .ToList();\n}"
+  },
+  {
+    "id": "csharp-ecole-mongo-aggregate",
+    "language": "csharp",
+    "title": "Pipeline d'aggregation MongoDB",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "nosql",
+      "mongodb",
+      "aggregate"
+    ],
+    "code": "var collection = database.GetCollection<BsonDocument>(\"commandes\");\n\nvar pipeline = new[]\n{\n    new BsonDocument(\"$match\", new BsonDocument(\"statut\", \"payee\")),\n    new BsonDocument(\"$group\", new BsonDocument\n    {\n        { \"_id\", \"$clientId\" },\n        { \"total\", new BsonDocument(\"$sum\", \"$montant\") }\n    }),\n    new BsonDocument(\"$sort\", new BsonDocument(\"total\", -1))\n};\n\nList<BsonDocument> resultat = collection.Aggregate<BsonDocument>(pipeline).ToList();"
+  },
+  {
+    "id": "csharp-ecole-mongo-filter",
+    "language": "csharp",
+    "title": "Filtre MongoDB avec Builders",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "nosql",
+      "mongodb",
+      "filter"
+    ],
+    "code": "var filtre = Builders<BsonDocument>.Filter.And(\n    Builders<BsonDocument>.Filter.Eq(\"categorie\", \"livre\"),\n    Builders<BsonDocument>.Filter.Gte(\"prix\", 20)\n);\nvar documents = collection.Find(filtre).ToList();\nforeach (var doc in documents)\n{\n    Console.WriteLine(doc[\"titre\"].AsString);\n}"
+  }
+]

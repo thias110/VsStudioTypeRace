@@ -1,0 +1,265 @@
+// The drill shared by the Shortcut mode and the tutorials: a queue of shortcuts,
+// one timed answer each, pressed for real or picked among 4 depending on `modeFor`.
+import { shortcutSteps } from '../data/schema.ts';
+import type { Ide, Shortcut } from '../data/schema.ts';
+import { comboFromEvent, keyLabel } from '../engine/keys.ts';
+import { ShortcutPrompt, recognitionChoices, summarizeAttempts } from '../engine/session.ts';
+import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
+import { append, clear, formatPercent, formatSeconds, h, kbd } from '../ui/dom.ts';
+import { IDE_LABELS } from '../ui/labels.ts';
+import { renderChoices, shortcutView } from './recognition-mode.ts';
+
+const AUTO_NEXT_MS = 650;
+
+export interface DrillAction {
+  label: string;
+  onClick: () => void;
+  /** The primary action also runs on Enter once the drill is over. */
+  primary?: boolean;
+}
+
+export interface DrillOptions {
+  ide: Ide;
+  /** Every shortcut of the IDE: distractors for recognition questions come from here. */
+  pool: () => readonly Shortcut[];
+  modeFor: (s: Shortcut) => ShortcutMode;
+  /** Saves the run and returns the buttons of the result screen. */
+  onFinish: (attempts: ShortcutAttempt[], queue: Shortcut[]) => Promise<DrillAction[]>;
+  onQuit: () => void;
+  /** Optional heading shown above each question (e.g. the lesson title). */
+  heading?: string;
+}
+
+export interface Drill {
+  element: HTMLElement;
+  start(queue: Shortcut[]): void;
+  stop(): void;
+  destroy(): void;
+}
+
+type Phase = 'idle' | 'asking' | 'feedback' | 'done';
+
+export function createShortcutDrill(opts: DrillOptions): Drill {
+  const element = h('div', { class: 'drill', hidden: true });
+  let phase: Phase = 'idle';
+  let queue: Shortcut[] = [];
+  let index = 0;
+  let attempts: ShortcutAttempt[] = [];
+  let prompt: ShortcutPrompt | null = null;
+  let choices: Shortcut[] = [];
+  let choiceButtons: ReturnType<typeof renderChoices> | null = null;
+  let autoNext: number | undefined;
+  let doneActions: DrillAction[] = [];
+
+  const timerEl = h('span', {});
+  const status = h('div', { class: 'status' });
+
+  function current(): Shortcut {
+    return queue[index];
+  }
+
+  function currentMode(): ShortcutMode {
+    return opts.modeFor(current());
+  }
+
+  function start(q: Shortcut[]): void {
+    window.clearTimeout(autoNext);
+    queue = q;
+    if (queue.length === 0) return;
+    index = 0;
+    attempts = [];
+    element.hidden = false;
+    ask();
+  }
+
+  function ask(): void {
+    phase = 'asking';
+    const s = current();
+    prompt = new ShortcutPrompt(s, performance.now());
+    clear(element);
+    clear(status);
+    status.className = 'status';
+    append(
+      element,
+      opts.heading ? h('div', { class: 'note' }, opts.heading) : null,
+      h('div', { class: 'counter' }, h('span', {}, `${index + 1} / ${queue.length} · ${IDE_LABELS[opts.ide]}`), timerEl),
+      h('div', { class: 'action' }, s.action),
+      h('div', { class: 'category' }, s.category),
+    );
+    if (currentMode() === 'real') {
+      append(status, h('span', { class: 'note' }, 'Exécute le raccourci…'));
+      append(element, status);
+    } else {
+      choices = recognitionChoices(s, opts.pool(), (x) => shortcutSteps(x).map((st) => st.join('+')).join(' '));
+      choiceButtons = renderChoices(choices, choose);
+      append(element, choiceButtons.element, status, h('p', { class: 'note' }, 'Touches 1 à 4 pour répondre.'));
+    }
+    append(element, h('div', { class: 'toolbar', style: 'justify-content:center' }, h('button', { type: 'button', onclick: quit }, 'Arrêter')));
+  }
+
+  function record(correct: boolean, answer: string): ShortcutAttempt {
+    const attempt: ShortcutAttempt = {
+      shortcutId: current().id,
+      mode: currentMode(),
+      correct,
+      timeMs: Math.round(performance.now() - (prompt?.shownAt ?? performance.now())),
+      answer,
+    };
+    attempts.push(attempt);
+    return attempt;
+  }
+
+  function showFeedback(attempt: ShortcutAttempt, pressed?: string[][]): void {
+    phase = 'feedback';
+    clear(status);
+    if (attempt.correct) {
+      status.className = 'status ok';
+      append(status, h('span', {}, `Correct · ${formatSeconds(attempt.timeMs)}`));
+      autoNext = window.setTimeout(next, AUTO_NEXT_MS);
+    } else {
+      status.className = 'status bad';
+      append(status, h('span', {}, 'Attendu : ', shortcutView(current())));
+      if (pressed?.length) {
+        const seq = h('span', { class: 'note' }, 'Tapé : ');
+        for (const step of pressed) append(seq, kbd(step, keyLabel));
+        append(status, seq);
+      }
+      append(status, h('button', { type: 'button', class: 'primary', onclick: next }, 'Suivant (Entrée)'));
+    }
+  }
+
+  function choose(i: number): void {
+    if (phase !== 'asking' || currentMode() !== 'recognition') return;
+    const right = choices.indexOf(current());
+    choiceButtons?.reveal(i, right);
+    const attempt = record(i === right, shortcutSteps(choices[i]).map((st) => st.join('+')).join(' '));
+    showFeedback(attempt);
+  }
+
+  function next(): void {
+    window.clearTimeout(autoNext);
+    if (phase !== 'feedback') return;
+    index++;
+    if (index >= queue.length) void finish();
+    else ask();
+  }
+
+  async function finish(): Promise<void> {
+    phase = 'done';
+    const summary = summarizeAttempts(attempts);
+    doneActions = await opts.onFinish(attempts, queue);
+    const missed = attempts.filter((a) => !a.correct).map((a) => queue.find((s) => s.id === a.shortcutId)!);
+    clear(element);
+    append(
+      element,
+      h('h2', {}, 'Session terminée'),
+      h(
+        'div',
+        { class: 'result-grid' },
+        h('div', {}, h('span', {}, 'Réussis'), h('strong', {}, `${summary.correct} / ${summary.attempts}`)),
+        h('div', {}, h('span', {}, 'Taux'), h('strong', {}, formatPercent(summary.successRate))),
+        h('div', {}, h('span', {}, 'Temps moyen (réussis)'), h('strong', {}, summary.correct ? formatSeconds(summary.averageCorrectMs) : '–')),
+      ),
+      missed.length
+        ? h(
+            'table',
+            { class: 'section' },
+            h('tr', {}, h('th', {}, 'À revoir'), h('th', {}, 'Raccourci')),
+            ...missed.map((s) => h('tr', {}, h('td', {}, s.action), h('td', {}, shortcutView(s)))),
+          )
+        : h('p', {}, 'Sans faute.'),
+      h(
+        'div',
+        { class: 'toolbar', style: 'justify-content:center' },
+        ...doneActions.map((a) =>
+          h('button', { type: 'button', class: a.primary ? 'primary' : '', onclick: a.onClick }, a.primary ? `${a.label} (Entrée)` : a.label),
+        ),
+      ),
+    );
+  }
+
+  /** Hides the drill and stops listening to answers (also after the result screen). */
+  function stop(): void {
+    window.clearTimeout(autoNext);
+    phase = 'idle';
+    prompt = null;
+    element.hidden = true;
+  }
+
+  function quit(): void {
+    stop();
+    opts.onQuit();
+  }
+
+  function onKeyDown(e: KeyboardEvent): void {
+    if (phase === 'idle') return;
+    if (phase === 'done') {
+      const primary = doneActions.find((a) => a.primary);
+      if (e.key === 'Enter' && primary) {
+        e.preventDefault();
+        primary.onClick();
+      }
+      return;
+    }
+    if (phase === 'feedback') {
+      e.preventDefault();
+      if (e.key === 'Enter') next();
+      return;
+    }
+    // phase === 'asking'
+    if (currentMode() === 'recognition') {
+      const n = /^Digit([1-4])$|^Numpad([1-4])$/.exec(e.code);
+      if (n) {
+        e.preventDefault();
+        choose(Number(n[1] ?? n[2]) - 1);
+      }
+      return;
+    }
+    // Real mode: swallow everything so the browser does not act on the keys.
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.repeat || !prompt) return;
+    const combo = comboFromEvent({
+      key: e.key,
+      code: e.code,
+      ctrlKey: e.ctrlKey,
+      shiftKey: e.shiftKey,
+      altKey: e.altKey,
+      metaKey: e.metaKey,
+      altGraph: e.getModifierState('AltGraph'),
+    });
+    const res = prompt.press(combo);
+    if (res === 'ignored') return;
+    if (res === 'next-step') {
+      clear(status);
+      append(status, h('span', { class: 'pending-chord' }, kbd(combo!, keyLabel), ' … puis ?'));
+      return;
+    }
+    const pressed = prompt.pressedSteps;
+    const attempt = record(res === 'correct', pressed.map((st) => st.join('+')).join(' '));
+    showFeedback(attempt, pressed);
+  }
+
+  // Releasing Alt alone would focus the browser menu: block it while drilling.
+  function onKeyUp(e: KeyboardEvent): void {
+    if (phase === 'asking' && currentMode() === 'real') e.preventDefault();
+  }
+
+  window.addEventListener('keydown', onKeyDown, true);
+  window.addEventListener('keyup', onKeyUp, true);
+  const ticker = window.setInterval(() => {
+    if (phase === 'asking' && prompt) timerEl.textContent = formatSeconds(performance.now() - prompt.shownAt);
+  }, 100);
+
+  return {
+    element,
+    start,
+    stop,
+    destroy() {
+      window.clearTimeout(autoNext);
+      window.clearInterval(ticker);
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('keyup', onKeyUp, true);
+    },
+  };
+}

@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { comboFromEvent, sameCombo } from '../src/engine/keys.ts';
+import type { KeyEventLike } from '../src/engine/keys.ts';
+
+function ev(key: string, code: string, mods: Partial<KeyEventLike> = {}): KeyEventLike {
+  return { key, code, ctrlKey: false, shiftKey: false, altKey: false, metaKey: false, ...mods };
+}
+
+describe('comboFromEvent', () => {
+  it('orders modifiers Ctrl, Shift, Alt and uppercases letters', () => {
+    expect(comboFromEvent(ev('P', 'KeyP', { ctrlKey: true, shiftKey: true }))).toEqual(['Ctrl', 'Shift', 'P']);
+    expect(comboFromEvent(ev('f', 'KeyF', { shiftKey: true, altKey: true }))).toEqual(['Shift', 'Alt', 'F']);
+  });
+
+  it('reads letters by label, so Ctrl+Z is the key marked Z on QWERTZ', () => {
+    // On a Swiss keyboard the Z key sits where Y is on QWERTY (code KeyY).
+    expect(comboFromEvent(ev('z', 'KeyY', { ctrlKey: true }))).toEqual(['Ctrl', 'Z']);
+  });
+
+  it('reads digits by position (Ctrl+Shift+1 gives "+" on a Swiss keyboard)', () => {
+    expect(comboFromEvent(ev('1', 'Digit1', { ctrlKey: true }))).toEqual(['Ctrl', '1']);
+    expect(comboFromEvent(ev('+', 'Digit1', { ctrlKey: true, shiftKey: true }))).toEqual(['Ctrl', 'Shift', '1']);
+  });
+
+  it('names arrows, function and editing keys like the data files', () => {
+    expect(comboFromEvent(ev('ArrowDown', 'ArrowDown', { shiftKey: true, altKey: true }))).toEqual(['Shift', 'Alt', 'ArrowDown']);
+    expect(comboFromEvent(ev('F12', 'F12', { altKey: true }))).toEqual(['Alt', 'F12']);
+    expect(comboFromEvent(ev(' ', 'Space', { ctrlKey: true }))).toEqual(['Ctrl', 'Space']);
+    expect(comboFromEvent(ev('Enter', 'Enter', { ctrlKey: true, shiftKey: true }))).toEqual(['Ctrl', 'Shift', 'Enter']);
+    expect(comboFromEvent(ev('PageDown', 'PageDown', { altKey: true }))).toEqual(['Alt', 'PageDown']);
+  });
+
+  it('reads symbol keys by US position', () => {
+    expect(comboFromEvent(ev('_', 'Minus', { ctrlKey: true, shiftKey: true }))).toEqual(['Ctrl', 'Shift', '-']);
+    expect(comboFromEvent(ev('.', 'Period', { ctrlKey: true }))).toEqual(['Ctrl', '.']);
+  });
+
+  it('falls back to the physical key when Ctrl+Alt produces an AltGr character', () => {
+    expect(comboFromEvent(ev('€', 'KeyE', { ctrlKey: true, altKey: true }))).toEqual(['Ctrl', 'Alt', 'E']);
+  });
+
+  it('ignores a lone modifier, AltGr text and the Windows key', () => {
+    expect(comboFromEvent(ev('Control', 'ControlLeft', { ctrlKey: true }))).toBeNull();
+    expect(comboFromEvent(ev('Shift', 'ShiftLeft', { shiftKey: true }))).toBeNull();
+    expect(comboFromEvent(ev('{', 'Quote', { ctrlKey: true, altKey: true, altGraph: true }))).toBeNull();
+    expect(comboFromEvent(ev('e', 'KeyE', { metaKey: true }))).toBeNull();
+    expect(comboFromEvent(ev('Dead', 'Equal'))).toBeNull();
+  });
+});
+
+describe('sameCombo', () => {
+  it('compares keys in order', () => {
+    expect(sameCombo(['Ctrl', 'K'], ['Ctrl', 'K'])).toBe(true);
+    expect(sameCombo(['Ctrl', 'K'], ['Ctrl', 'Shift', 'K'])).toBe(false);
+    expect(sameCombo(['Ctrl', 'K'], ['Ctrl', 'C'])).toBe(false);
+  });
+});

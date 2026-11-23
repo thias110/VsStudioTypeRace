@@ -1,0 +1,205 @@
+[
+  {
+    "id": "python-dict-comprehension",
+    "language": "python",
+    "title": "Comprehension de dictionnaire",
+    "difficulty": 1,
+    "tags": [
+      "comprehension",
+      "dict"
+    ],
+    "code": "squares = {n: n ** 2 for n in range(10) if n % 2 == 0}"
+  },
+  {
+    "id": "python-fstring-format",
+    "language": "python",
+    "title": "F-string avec formats",
+    "difficulty": 1,
+    "tags": [
+      "fstring",
+      "format"
+    ],
+    "code": "print(f\"{name:<10} {score:>6.2f} {ratio:.1%}\")"
+  },
+  {
+    "id": "python-walrus",
+    "language": "python",
+    "title": "Operateur morse :=",
+    "difficulty": 1,
+    "tags": [
+      "walrus",
+      "condition"
+    ],
+    "code": "if (n := len(items)) > 10:\n    print(f\"too many items: {n}\")"
+  },
+  {
+    "id": "python-sorted-lambda",
+    "language": "python",
+    "title": "Tri avec lambda et set",
+    "difficulty": 1,
+    "tags": [
+      "lambda",
+      "sorted",
+      "set"
+    ],
+    "code": "words = sorted(set(text.lower().split()), key=lambda w: (-len(w), w))"
+  },
+  {
+    "id": "python-nested-comprehension",
+    "language": "python",
+    "title": "Comprehensions imbriquees",
+    "difficulty": 1,
+    "tags": [
+      "comprehension",
+      "nested"
+    ],
+    "code": "matrix = [[row * col for col in range(1, 4)] for row in range(1, 4)]\nflat = [x for r in matrix for x in r]"
+  },
+  {
+    "id": "python-frozen-dataclass",
+    "language": "python",
+    "title": "Dataclass figee",
+    "difficulty": 2,
+    "tags": [
+      "dataclass",
+      "typing"
+    ],
+    "code": "from dataclasses import dataclass, field\n\n@dataclass(frozen=True)\nclass Point:\n    x: float\n    y: float\n    tags: tuple[str, ...] = field(default_factory=tuple)"
+  },
+  {
+    "id": "python-timed-decorator",
+    "language": "python",
+    "title": "Decorateur de mesure avec wraps",
+    "difficulty": 2,
+    "tags": [
+      "decorator",
+      "functools"
+    ],
+    "code": "import functools\nimport time\n\ndef timed(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        start = time.perf_counter()\n        try:\n            return func(*args, **kwargs)\n        finally:\n            print(f\"{func.__name__} took {time.perf_counter() - start:.3f}s\")\n    return wrapper"
+  },
+  {
+    "id": "python-contextmanager-temp",
+    "language": "python",
+    "title": "Gestionnaire de contexte temporaire",
+    "difficulty": 2,
+    "tags": [
+      "contextmanager",
+      "pathlib"
+    ],
+    "code": "from contextlib import contextmanager\nfrom pathlib import Path\n\n@contextmanager\ndef open_temp(path: Path):\n    path.write_text(\"\")\n    try:\n        yield path\n    finally:\n        path.unlink(missing_ok=True)"
+  },
+  {
+    "id": "python-fibonacci-generator",
+    "language": "python",
+    "title": "Generateur de Fibonacci",
+    "difficulty": 2,
+    "tags": [
+      "generator",
+      "yield"
+    ],
+    "code": "def fibonacci(limit: int):\n    a, b = 0, 1\n    while a < limit:\n        yield a\n        a, b = b, a + b\n\nprint(list(fibonacci(100)))"
+  },
+  {
+    "id": "python-match-command",
+    "language": "python",
+    "title": "Instruction match sur des commandes",
+    "difficulty": 2,
+    "tags": [
+      "match",
+      "pattern"
+    ],
+    "code": "def handle(command: dict) -> str:\n    match command:\n        case {\"action\": \"move\", \"x\": int(x), \"y\": int(y)}:\n            return f\"moving to ({x}, {y})\"\n        case {\"action\": \"say\", \"text\": str(text)}:\n            return text.upper()\n        case [first, *rest]:\n            return f\"{first} and {len(rest)} more\"\n        case _:\n            return \"unknown\""
+  },
+  {
+    "id": "python-protocol-drawable",
+    "language": "python",
+    "title": "Protocol de typage structurel",
+    "difficulty": 2,
+    "tags": [
+      "protocol",
+      "typing"
+    ],
+    "code": "from typing import Protocol\n\nclass Drawable(Protocol):\n    def draw(self, canvas: str) -> None: ...\n\ndef render_all(items: list[Drawable]) -> None:\n    for item in items:\n        item.draw(\"main\")"
+  },
+  {
+    "id": "python-pathlib-glob",
+    "language": "python",
+    "title": "Parcours de fichiers avec pathlib",
+    "difficulty": 2,
+    "tags": [
+      "pathlib",
+      "glob"
+    ],
+    "code": "from pathlib import Path\n\ndef total_size(root: Path, suffix: str = \".py\") -> int:\n    return sum(p.stat().st_size for p in root.rglob(f\"*{suffix}\") if p.is_file())\n\nfor path in sorted(Path(\"src\").glob(\"**/*.py\")):\n    print(path.relative_to(\"src\"), path.stat().st_size)"
+  },
+  {
+    "id": "python-fastapi-items",
+    "language": "python",
+    "title": "Routes FastAPI avec Pydantic",
+    "difficulty": 3,
+    "tags": [
+      "fastapi",
+      "pydantic",
+      "async"
+    ],
+    "code": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\n\napp = FastAPI()\nitems: dict[int, \"Item\"] = {}\n\nclass Item(BaseModel):\n    name: str\n    price: float\n    tags: list[str] = []\n\n@app.get(\"/items/{item_id}\", response_model=Item)\nasync def read_item(item_id: int) -> Item:\n    if item_id not in items:\n        raise HTTPException(status_code=404, detail=\"Item not found\")\n    return items[item_id]\n\n@app.post(\"/items/{item_id}\", status_code=201)\nasync def create_item(item_id: int, item: Item) -> dict[str, int]:\n    items[item_id] = item\n    return {\"id\": item_id}"
+  },
+  {
+    "id": "python-asyncio-gather",
+    "language": "python",
+    "title": "asyncio.gather avec exceptions",
+    "difficulty": 3,
+    "tags": [
+      "asyncio",
+      "gather",
+      "async"
+    ],
+    "code": "import asyncio\nimport random\n\nasync def fetch(name: str, delay: float) -> tuple[str, float]:\n    await asyncio.sleep(delay)\n    return name, delay\n\nasync def main() -> None:\n    jobs = [fetch(f\"job-{i}\", random.uniform(0.1, 0.5)) for i in range(5)]\n    results = await asyncio.gather(*jobs, return_exceptions=True)\n    for result in results:\n        if isinstance(result, Exception):\n            print(\"failed:\", result)\n        else:\n            name, delay = result\n            print(f\"{name}: {delay:.2f}s\")\n\nasyncio.run(main())"
+  },
+  {
+    "id": "python-flask-todos",
+    "language": "python",
+    "title": "Route Flask pour des taches",
+    "difficulty": 3,
+    "tags": [
+      "flask",
+      "route",
+      "json"
+    ],
+    "code": "from flask import Flask, jsonify, request, abort\n\napp = Flask(__name__)\ntodos = [{\"id\": 1, \"title\": \"write tests\", \"done\": False}]\n\n@app.route(\"/todos\", methods=[\"GET\", \"POST\"])\ndef todos_view():\n    if request.method == \"POST\":\n        data = request.get_json(silent=True) or {}\n        if \"title\" not in data:\n            abort(400, description=\"title is required\")\n        todo = {\"id\": len(todos) + 1, \"title\": data[\"title\"], \"done\": False}\n        todos.append(todo)\n        return jsonify(todo), 201\n    return jsonify([t for t in todos if not t[\"done\"]])"
+  },
+  {
+    "id": "python-custom-exception",
+    "language": "python",
+    "title": "Exception personnalisee et chainage",
+    "difficulty": 3,
+    "tags": [
+      "exception",
+      "try"
+    ],
+    "code": "class ConfigError(Exception):\n    def __init__(self, key: str, message: str = \"missing key\") -> None:\n        super().__init__(f\"{message}: {key!r}\")\n        self.key = key\n\ndef load(config: dict[str, str], key: str) -> int:\n    try:\n        return int(config[key])\n    except KeyError as exc:\n        raise ConfigError(key) from exc\n    except ValueError:\n        raise ConfigError(key, \"not an integer\") from None\n    finally:\n        print(f\"loaded {key}\")"
+  },
+  {
+    "id": "python-group-by-kwargs",
+    "language": "python",
+    "title": "Regroupement avec defaultdict et kwargs",
+    "difficulty": 3,
+    "tags": [
+      "defaultdict",
+      "kwargs",
+      "lambda"
+    ],
+    "code": "from collections import defaultdict\n\ndef group_by(items, key=lambda x: x, **options):\n    groups = defaultdict(list)\n    for item in items:\n        groups[key(item)].append(item)\n    if options.get(\"sort\", False):\n        return {k: groups[k] for k in sorted(groups)}\n    return dict(groups)\n\nby_length = group_by([\"pear\", \"fig\", \"apple\", \"kiwi\"], key=len, sort=True)\nfor length, words in by_length.items():\n    print(f\"{length:>2}: {', '.join(words)}\")"
+  },
+  {
+    "id": "python-ordered-task-dataclass",
+    "language": "python",
+    "title": "Dataclass triable",
+    "difficulty": 3,
+    "tags": [
+      "dataclass",
+      "sorting"
+    ],
+    "code": "from dataclasses import dataclass, field\n\n@dataclass(order=True)\nclass Task:\n    priority: int\n    name: str = field(compare=False)\n    done: bool = field(default=False, compare=False)\n\n    def complete(self) -> \"Task\":\n        self.done = True\n        return self\n\nqueue = sorted([Task(2, \"write\"), Task(1, \"plan\"), Task(3, \"ship\")])\npending = [t.name for t in queue if not t.done]\nprint(f\"{len(pending)} pending: {pending}\")"
+  }
+]

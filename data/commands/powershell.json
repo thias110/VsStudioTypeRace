@@ -1,0 +1,314 @@
+[
+  {
+    "id": "powershell-gci-recurse-filter",
+    "language": "powershell",
+    "title": "Lister les logs recursivement",
+    "difficulty": 2,
+    "tags": [
+      "get-childitem",
+      "filter"
+    ],
+    "code": "Get-ChildItem -Recurse -Filter *.log",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-childitem"
+  },
+  {
+    "id": "powershell-gci-large-files",
+    "language": "powershell",
+    "title": "Fichiers de plus de 1 Mo",
+    "difficulty": 3,
+    "tags": [
+      "where-object",
+      "taille"
+    ],
+    "code": "Get-ChildItem -Recurse -File | Where-Object { $_.Length -gt 1MB }",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/where-object"
+  },
+  {
+    "id": "powershell-select-string-todo",
+    "language": "powershell",
+    "title": "Chercher TODO dans les fichiers TypeScript",
+    "difficulty": 2,
+    "tags": [
+      "select-string",
+      "recherche"
+    ],
+    "code": "Select-String -Path .\\src\\*.ts -Pattern 'TODO' -SimpleMatch",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/select-string"
+  },
+  {
+    "id": "powershell-top-cpu",
+    "language": "powershell",
+    "title": "Les 5 processus les plus gourmands en CPU",
+    "difficulty": 3,
+    "tags": [
+      "get-process",
+      "tri"
+    ],
+    "code": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 5",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/sort-object"
+  },
+  {
+    "id": "powershell-stop-process",
+    "language": "powershell",
+    "title": "Arreter Notepad",
+    "difficulty": 2,
+    "tags": [
+      "stop-process",
+      "force"
+    ],
+    "code": "Stop-Process -Name notepad -Force",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/stop-process"
+  },
+  {
+    "id": "powershell-test-netconnection",
+    "language": "powershell",
+    "title": "Tester un port TCP distant",
+    "difficulty": 2,
+    "tags": [
+      "reseau",
+      "port"
+    ],
+    "code": "Test-NetConnection example.com -Port 443",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection"
+  },
+  {
+    "id": "powershell-invoke-restmethod",
+    "language": "powershell",
+    "title": "Appeler une API REST en JSON",
+    "difficulty": 3,
+    "tags": [
+      "api",
+      "rest"
+    ],
+    "code": "Invoke-RestMethod -Uri https://api.example.com/users -Method Get",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod"
+  },
+  {
+    "id": "powershell-invoke-restmethod-post",
+    "language": "powershell",
+    "title": "POST JSON vers une API",
+    "difficulty": 3,
+    "tags": [
+      "api",
+      "post"
+    ],
+    "code": "Invoke-RestMethod -Uri https://api.example.com/users -Method Post -Body '{\"name\":\"alice\"}'",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod"
+  },
+  {
+    "id": "powershell-get-content-tail",
+    "language": "powershell",
+    "title": "Suivre la fin d un log",
+    "difficulty": 2,
+    "tags": [
+      "get-content",
+      "log"
+    ],
+    "code": "Get-Content .\\app.log -Tail 20 -Wait",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-content"
+  },
+  {
+    "id": "powershell-new-item-directory",
+    "language": "powershell",
+    "title": "Creer un dossier imbrique",
+    "difficulty": 2,
+    "tags": [
+      "new-item",
+      "dossier"
+    ],
+    "code": "New-Item -ItemType Directory -Path .\\build\\out -Force",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/new-item"
+  },
+  {
+    "id": "powershell-copy-item-recurse",
+    "language": "powershell",
+    "title": "Copier un dossier recursivement",
+    "difficulty": 2,
+    "tags": [
+      "copy-item",
+      "copie"
+    ],
+    "code": "Copy-Item .\\src\\* -Destination .\\backup -Recurse",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/copy-item"
+  },
+  {
+    "id": "powershell-remove-item-force",
+    "language": "powershell",
+    "title": "Supprimer node_modules",
+    "difficulty": 2,
+    "tags": [
+      "remove-item",
+      "force"
+    ],
+    "code": "Remove-Item .\\node_modules -Recurse -Force",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/remove-item"
+  },
+  {
+    "id": "powershell-path-split",
+    "language": "powershell",
+    "title": "Lister les dossiers du PATH",
+    "difficulty": 1,
+    "tags": [
+      "env",
+      "path"
+    ],
+    "code": "$env:PATH -split ';'",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_split"
+  },
+  {
+    "id": "powershell-get-command-source",
+    "language": "powershell",
+    "title": "Trouver l executable de git",
+    "difficulty": 2,
+    "tags": [
+      "get-command",
+      "source"
+    ],
+    "code": "Get-Command git | Select-Object -ExpandProperty Source",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command"
+  },
+  {
+    "id": "powershell-foreach-double",
+    "language": "powershell",
+    "title": "Doubler les nombres de 1 a 5",
+    "difficulty": 2,
+    "tags": [
+      "foreach-object",
+      "pipeline"
+    ],
+    "code": "1..5 | ForEach-Object { $_ * 2 }",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/foreach-object"
+  },
+  {
+    "id": "powershell-service-running",
+    "language": "powershell",
+    "title": "Services en cours d execution",
+    "difficulty": 2,
+    "tags": [
+      "get-service",
+      "where-object"
+    ],
+    "code": "Get-Service | Where-Object Status -eq Running",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/where-object"
+  },
+  {
+    "id": "powershell-wsl-list",
+    "language": "powershell",
+    "title": "Lister les distributions WSL",
+    "difficulty": 1,
+    "tags": [
+      "wsl",
+      "liste"
+    ],
+    "code": "wsl -l -v",
+    "source": "https://learn.microsoft.com/en-us/windows/wsl/basic-commands"
+  },
+  {
+    "id": "powershell-wsl-shutdown",
+    "language": "powershell",
+    "title": "Arreter toutes les distributions WSL",
+    "difficulty": 1,
+    "tags": [
+      "wsl",
+      "arret"
+    ],
+    "code": "wsl --shutdown",
+    "source": "https://learn.microsoft.com/en-us/windows/wsl/basic-commands"
+  },
+  {
+    "id": "powershell-wsl-set-default",
+    "language": "powershell",
+    "title": "Definir la distribution par defaut",
+    "difficulty": 1,
+    "tags": [
+      "wsl",
+      "defaut"
+    ],
+    "code": "wsl --set-default Ubuntu",
+    "source": "https://learn.microsoft.com/en-us/windows/wsl/basic-commands"
+  },
+  {
+    "id": "powershell-wsl-export",
+    "language": "powershell",
+    "title": "Exporter une distribution en tar",
+    "difficulty": 2,
+    "tags": [
+      "wsl",
+      "export"
+    ],
+    "code": "wsl --export Ubuntu D:\\backup\\ubuntu.tar",
+    "source": "https://learn.microsoft.com/en-us/windows/wsl/basic-commands"
+  },
+  {
+    "id": "powershell-wsl-distribution-user",
+    "language": "powershell",
+    "title": "Lancer une distribution avec un utilisateur",
+    "difficulty": 2,
+    "tags": [
+      "wsl",
+      "utilisateur"
+    ],
+    "code": "wsl --distribution Ubuntu --user root",
+    "source": "https://learn.microsoft.com/en-us/windows/wsl/basic-commands"
+  },
+  {
+    "id": "powershell-compress-archive",
+    "language": "powershell",
+    "title": "Zipper le dossier dist",
+    "difficulty": 3,
+    "tags": [
+      "compress-archive",
+      "zip"
+    ],
+    "code": "Compress-Archive -Path .\\dist\\* -DestinationPath .\\dist.zip -Force",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.archive/compress-archive"
+  },
+  {
+    "id": "powershell-get-filehash",
+    "language": "powershell",
+    "title": "Empreinte SHA256 d un fichier",
+    "difficulty": 2,
+    "tags": [
+      "get-filehash",
+      "sha256"
+    ],
+    "code": "Get-FileHash .\\setup.exe -Algorithm SHA256",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash"
+  },
+  {
+    "id": "powershell-measure-length",
+    "language": "powershell",
+    "title": "Taille totale des fichiers du dossier",
+    "difficulty": 2,
+    "tags": [
+      "measure-object",
+      "taille"
+    ],
+    "code": "Get-ChildItem | Measure-Object -Property Length -Sum",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/measure-object"
+  },
+  {
+    "id": "powershell-json-parse",
+    "language": "powershell",
+    "title": "Lire un fichier JSON en objet",
+    "difficulty": 2,
+    "tags": [
+      "json",
+      "get-content"
+    ],
+    "code": "Get-Content .\\users.json -Raw | ConvertFrom-Json",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertfrom-json"
+  },
+  {
+    "id": "powershell-gps-name-id",
+    "language": "powershell",
+    "title": "Afficher le PID d un processus",
+    "difficulty": 2,
+    "tags": [
+      "get-process",
+      "select-object"
+    ],
+    "code": "Get-Process -Name pwsh | Select-Object Id, ProcessName",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/select-object"
+  }
+]

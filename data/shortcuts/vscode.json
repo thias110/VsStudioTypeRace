@@ -1,0 +1,1592 @@
+[
+  {
+    "id": "vscode-cut-line",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "X"
+    ],
+    "action": "Couper la ligne (sans sélection)",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-copy-line",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "C"
+    ],
+    "action": "Copier la ligne (sans sélection)",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-delete-line",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "K"
+    ],
+    "action": "Supprimer la ligne",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-insert-line-below",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Enter"
+    ],
+    "action": "Insérer une ligne en dessous",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-insert-line-above",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "Enter"
+    ],
+    "action": "Insérer une ligne au-dessus",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-move-line-up",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "ArrowUp"
+    ],
+    "action": "Déplacer la ligne vers le haut",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-move-line-down",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "ArrowDown"
+    ],
+    "action": "Déplacer la ligne vers le bas",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-duplicate-line-up",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "ArrowUp"
+    ],
+    "action": "Dupliquer la ligne vers le haut",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-duplicate-line-down",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "ArrowDown"
+    ],
+    "action": "Dupliquer la ligne vers le bas",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-indent-line",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "]"
+    ],
+    "action": "Indenter la ligne",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-outdent-line",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "["
+    ],
+    "action": "Désindenter la ligne",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-toggle-line-comment",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "/"
+    ],
+    "action": "Commenter / décommenter la ligne",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-toggle-block-comment",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "A"
+    ],
+    "action": "Commenter / décommenter un bloc",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-add-line-comment",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "C"
+    ],
+    "action": "Ajouter un commentaire de ligne",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-remove-line-comment",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "U"
+    ],
+    "action": "Retirer le commentaire de ligne",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-toggle-word-wrap",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "Z"
+    ],
+    "action": "Activer / désactiver le retour à la ligne automatique",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-format-document",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "F"
+    ],
+    "action": "Formater le document",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-format-selection",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "F"
+    ],
+    "action": "Formater la sélection",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-trim-trailing-whitespace",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "X"
+    ],
+    "action": "Supprimer les espaces en fin de ligne",
+    "category": "édition",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-trigger-suggest",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Space"
+    ],
+    "action": "Déclencher l'autocomplétion",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-parameter-hints",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "Space"
+    ],
+    "action": "Afficher l'aide des paramètres",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-show-hover",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "I"
+    ],
+    "action": "Afficher l'infobulle du symbole",
+    "category": "édition",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-change-language",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "M"
+    ],
+    "action": "Changer le langage du fichier",
+    "category": "édition",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-fold",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "["
+    ],
+    "action": "Replier la région",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-unfold",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "]"
+    ],
+    "action": "Déplier la région",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-fold-all",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "0"
+    ],
+    "action": "Replier toutes les régions",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-unfold-all",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "J"
+    ],
+    "action": "Déplier toutes les régions",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-toggle-fold",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "L"
+    ],
+    "action": "Basculer le repli de la région",
+    "category": "édition",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-fold-block-comments",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "/"
+    ],
+    "action": "Replier tous les commentaires de bloc",
+    "category": "édition",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/editing/codebasics#_folding"
+  },
+  {
+    "id": "vscode-go-to-line",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "G"
+    ],
+    "action": "Aller à la ligne",
+    "category": "navigation",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_navigation"
+  },
+  {
+    "id": "vscode-quick-open",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "P"
+    ],
+    "action": "Ouverture rapide : aller au fichier",
+    "category": "navigation",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_navigation"
+  },
+  {
+    "id": "vscode-go-to-symbol",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "O"
+    ],
+    "action": "Aller au symbole dans le fichier",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_navigation"
+  },
+  {
+    "id": "vscode-show-all-symbols",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "T"
+    ],
+    "action": "Rechercher un symbole dans l'espace de travail",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": false,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_navigation"
+  },
+  {
+    "id": "vscode-show-problems",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "M"
+    ],
+    "action": "Afficher le panneau Problèmes",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_navigation"
+  },
+  {
+    "id": "vscode-next-problem",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "F8"
+    ],
+    "action": "Aller à l'erreur ou l'avertissement suivant",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_navigation"
+  },
+  {
+    "id": "vscode-previous-problem",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "F8"
+    ],
+    "action": "Aller à l'erreur ou l'avertissement précédent",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_navigation"
+  },
+  {
+    "id": "vscode-go-to-definition",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "F12"
+    ],
+    "action": "Aller à la définition",
+    "category": "navigation",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-peek-definition",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "F12"
+    ],
+    "action": "Aperçu de la définition (peek)",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-definition-to-side",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "F12"
+    ],
+    "action": "Ouvrir la définition sur le côté",
+    "category": "navigation",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-go-to-references",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "F12"
+    ],
+    "action": "Afficher les références",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-go-to-implementation",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "F12"
+    ],
+    "action": "Aller à l'implémentation",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/editing/editingevolved#_go-to-implementation"
+  },
+  {
+    "id": "vscode-navigate-back",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "ArrowLeft"
+    ],
+    "action": "Revenir à l'emplacement précédent",
+    "category": "navigation",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_navigation"
+  },
+  {
+    "id": "vscode-navigate-forward",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "ArrowRight"
+    ],
+    "action": "Avancer à l'emplacement suivant",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_navigation"
+  },
+  {
+    "id": "vscode-jump-to-bracket",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "\\"
+    ],
+    "action": "Aller au crochet correspondant",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-cursor-top",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Home"
+    ],
+    "action": "Aller au début du fichier",
+    "category": "navigation",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-cursor-bottom",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "End"
+    ],
+    "action": "Aller à la fin du fichier",
+    "category": "navigation",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-cursor-above",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Alt",
+      "ArrowUp"
+    ],
+    "action": "Ajouter un curseur au-dessus",
+    "category": "sélection multiple",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-cursor-below",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Alt",
+      "ArrowDown"
+    ],
+    "action": "Ajouter un curseur en dessous",
+    "category": "sélection multiple",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-cursor-undo",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "U"
+    ],
+    "action": "Annuler la dernière opération de curseur",
+    "category": "sélection multiple",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-cursor-end-of-lines",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "I"
+    ],
+    "action": "Ajouter un curseur à la fin de chaque ligne sélectionnée",
+    "category": "sélection multiple",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-select-line",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "L"
+    ],
+    "action": "Sélectionner la ligne courante",
+    "category": "sélection multiple",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-select-all-occurrences",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "L"
+    ],
+    "action": "Sélectionner toutes les occurrences de la sélection",
+    "category": "sélection multiple",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-change-all-occurrences",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "F2"
+    ],
+    "action": "Sélectionner toutes les occurrences du mot",
+    "category": "sélection multiple",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-add-next-occurrence",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "D"
+    ],
+    "action": "Ajouter l'occurrence suivante à la sélection",
+    "category": "sélection multiple",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-move-selection-next-occurrence",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "D"
+    ],
+    "action": "Déplacer la dernière sélection vers l'occurrence suivante",
+    "category": "sélection multiple",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-expand-selection",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "ArrowRight"
+    ],
+    "action": "Étendre la sélection",
+    "category": "sélection multiple",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-shrink-selection",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "ArrowLeft"
+    ],
+    "action": "Réduire la sélection",
+    "category": "sélection multiple",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-find",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "F"
+    ],
+    "action": "Rechercher",
+    "category": "recherche/remplacement",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-replace",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "H"
+    ],
+    "action": "Remplacer",
+    "category": "recherche/remplacement",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-find-next",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "F3"
+    ],
+    "action": "Occurrence suivante",
+    "category": "recherche/remplacement",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/shortcuts/keyboard-shortcuts-windows.pdf"
+  },
+  {
+    "id": "vscode-find-previous",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "F3"
+    ],
+    "action": "Occurrence précédente",
+    "category": "recherche/remplacement",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/shortcuts/keyboard-shortcuts-windows.pdf"
+  },
+  {
+    "id": "vscode-select-all-matches",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "Enter"
+    ],
+    "action": "Sélectionner toutes les occurrences trouvées",
+    "category": "recherche/remplacement",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-toggle-case-sensitive",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "C"
+    ],
+    "action": "Recherche : respecter la casse",
+    "category": "recherche/remplacement",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-toggle-regex",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "R"
+    ],
+    "action": "Recherche : expression régulière",
+    "category": "recherche/remplacement",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-toggle-whole-word",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "W"
+    ],
+    "action": "Recherche : mot entier",
+    "category": "recherche/remplacement",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-find-in-selection",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "L"
+    ],
+    "action": "Rechercher dans la sélection",
+    "category": "recherche/remplacement",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/editing/codebasics#_find-in-selection"
+  },
+  {
+    "id": "vscode-search-in-files",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "F"
+    ],
+    "action": "Rechercher dans les fichiers",
+    "category": "recherche/remplacement",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_display"
+  },
+  {
+    "id": "vscode-replace-in-files",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "H"
+    ],
+    "action": "Remplacer dans les fichiers",
+    "category": "recherche/remplacement",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_search"
+  },
+  {
+    "id": "vscode-search-details",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "J"
+    ],
+    "action": "Afficher les options détaillées de la recherche",
+    "category": "recherche/remplacement",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_search"
+  },
+  {
+    "id": "vscode-rename-symbol",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "F2"
+    ],
+    "action": "Renommer le symbole",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-quick-fix",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "."
+    ],
+    "action": "Correction rapide (Quick Fix)",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_rich-languages-editing"
+  },
+  {
+    "id": "vscode-refactor",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "R"
+    ],
+    "action": "Refactoriser",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/editing/refactoring#_code-actions-quick-fixes-and-refactorings"
+  },
+  {
+    "id": "vscode-toggle-breakpoint",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "F9"
+    ],
+    "action": "Basculer un point d'arrêt",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_debug"
+  },
+  {
+    "id": "vscode-debug-start",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "F5"
+    ],
+    "action": "Démarrer / continuer le débogage",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_debug"
+  },
+  {
+    "id": "vscode-debug-stop",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "F5"
+    ],
+    "action": "Arrêter le débogage",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/debugtest/debugging#_debug-actions"
+  },
+  {
+    "id": "vscode-debug-restart",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "F5"
+    ],
+    "action": "Redémarrer le débogage",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/debugtest/debugging#_debug-actions"
+  },
+  {
+    "id": "vscode-step-over",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "F10"
+    ],
+    "action": "Pas à pas principal (step over)",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/debugtest/debugging#_start-a-debugging-session"
+  },
+  {
+    "id": "vscode-step-into",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "F11"
+    ],
+    "action": "Pas à pas détaillé (step into)",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": false,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_debug"
+  },
+  {
+    "id": "vscode-step-out",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "F11"
+    ],
+    "action": "Pas à pas sortant (step out)",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/debugtest/debugging#_debug-actions"
+  },
+  {
+    "id": "vscode-show-debug",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "D"
+    ],
+    "action": "Afficher la vue Exécuter et déboguer",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_display"
+  },
+  {
+    "id": "vscode-debug-console",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "Y"
+    ],
+    "action": "Afficher la console de débogage",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/debugtest/debugging#_debug-console-repl"
+  },
+  {
+    "id": "vscode-command-palette",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "P"
+    ],
+    "action": "Ouvrir la palette de commandes",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_navigation"
+  },
+  {
+    "id": "vscode-new-window",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "N"
+    ],
+    "action": "Nouvelle fenêtre",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": false,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_editorwindow-management"
+  },
+  {
+    "id": "vscode-close-window",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "F4"
+    ],
+    "action": "Fermer la fenêtre",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": false,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_editorwindow-management"
+  },
+  {
+    "id": "vscode-open-settings",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      ","
+    ],
+    "action": "Ouvrir les paramètres",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_preferences"
+  },
+  {
+    "id": "vscode-open-keybindings",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "S"
+    ],
+    "action": "Ouvrir les raccourcis clavier",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_preferences"
+  },
+  {
+    "id": "vscode-new-file",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "N"
+    ],
+    "action": "Nouveau fichier",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": false,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_file-management"
+  },
+  {
+    "id": "vscode-open-file",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "O"
+    ],
+    "action": "Ouvrir un fichier",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_file-management"
+  },
+  {
+    "id": "vscode-save",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "S"
+    ],
+    "action": "Enregistrer",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_file-management"
+  },
+  {
+    "id": "vscode-save-as",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "S"
+    ],
+    "action": "Enregistrer sous",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_file-management"
+  },
+  {
+    "id": "vscode-save-all",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "S"
+    ],
+    "action": "Tout enregistrer",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_file-management"
+  },
+  {
+    "id": "vscode-close-editor",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "W"
+    ],
+    "action": "Fermer l'éditeur",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": false,
+    "source": "https://code.visualstudio.com/shortcuts/keyboard-shortcuts-windows.pdf"
+  },
+  {
+    "id": "vscode-close-all-editors",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "W"
+    ],
+    "action": "Fermer tous les éditeurs",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": false,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_file-management"
+  },
+  {
+    "id": "vscode-reopen-closed-editor",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "T"
+    ],
+    "action": "Rouvrir l'éditeur fermé",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": false,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_file-management"
+  },
+  {
+    "id": "vscode-recent-editor",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Tab"
+    ],
+    "action": "Parcourir les éditeurs récents du groupe",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": false,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_navigation"
+  },
+  {
+    "id": "vscode-split-editor",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "\\"
+    ],
+    "action": "Diviser l'éditeur",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_editorwindow-management"
+  },
+  {
+    "id": "vscode-focus-first-group",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "1"
+    ],
+    "action": "Activer le premier groupe d'éditeurs",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_editorwindow-management"
+  },
+  {
+    "id": "vscode-copy-path",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "P"
+    ],
+    "action": "Copier le chemin du fichier actif",
+    "category": "fichiers/fenêtres",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_file-management"
+  },
+  {
+    "id": "vscode-reveal-in-explorer",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "R"
+    ],
+    "action": "Afficher le fichier actif dans l'Explorateur Windows",
+    "category": "fichiers/fenêtres",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_file-management"
+  },
+  {
+    "id": "vscode-toggle-sidebar",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "B"
+    ],
+    "action": "Afficher / masquer la barre latérale",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_display"
+  },
+  {
+    "id": "vscode-show-explorer",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "E"
+    ],
+    "action": "Afficher l'Explorateur",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_display"
+  },
+  {
+    "id": "vscode-show-scm",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "G"
+    ],
+    "action": "Afficher le contrôle de code source",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_display"
+  },
+  {
+    "id": "vscode-show-extensions",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "X"
+    ],
+    "action": "Afficher les extensions",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_display"
+  },
+  {
+    "id": "vscode-show-output",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "U"
+    ],
+    "action": "Afficher le panneau Sortie",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_display"
+  },
+  {
+    "id": "vscode-toggle-terminal",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "`"
+    ],
+    "action": "Afficher / masquer le terminal intégré",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_display"
+  },
+  {
+    "id": "vscode-new-terminal",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "`"
+    ],
+    "action": "Créer un nouveau terminal",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/shortcuts/keyboard-shortcuts-windows.pdf"
+  },
+  {
+    "id": "vscode-zen-mode",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Z"
+    ],
+    "action": "Mode Zen",
+    "category": "fichiers/fenêtres",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_display"
+  }
+]

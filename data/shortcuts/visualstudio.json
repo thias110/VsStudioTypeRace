@@ -1,0 +1,1636 @@
+[
+  {
+    "id": "visualstudio-comment-selection",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "C"
+    ],
+    "action": "Commenter la sélection",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-uncomment-selection",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "U"
+    ],
+    "action": "Décommenter la sélection",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-toggle-line-comment",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "/"
+    ],
+    "action": "Commenter / décommenter la ligne (VS 2022 17.11+)",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-format-document",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "D"
+    ],
+    "action": "Formater le document",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-format-selection",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "F"
+    ],
+    "action": "Formater la sélection",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-undo",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Z"
+    ],
+    "action": "Annuler",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-redo",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Y"
+    ],
+    "action": "Rétablir",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-cycle-clipboard",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "V"
+    ],
+    "action": "Parcourir l'historique du presse-papiers",
+    "category": "édition",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-line-cut",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "L"
+    ],
+    "action": "Couper la ligne",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-line-delete",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "L"
+    ],
+    "action": "Supprimer la ligne",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-line-open-above",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Enter"
+    ],
+    "action": "Insérer une ligne au-dessus",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-line-open-below",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "Enter"
+    ],
+    "action": "Insérer une ligne en dessous",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-move-lines-up",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "ArrowUp"
+    ],
+    "action": "Déplacer les lignes sélectionnées vers le haut",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-move-lines-down",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "ArrowDown"
+    ],
+    "action": "Déplacer les lignes sélectionnées vers le bas",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-duplicate",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "D"
+    ],
+    "action": "Dupliquer la ligne ou la sélection",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-make-lowercase",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "U"
+    ],
+    "action": "Mettre en minuscules",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-make-uppercase",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "U"
+    ],
+    "action": "Mettre en majuscules",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-line-transpose",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "T"
+    ],
+    "action": "Intervertir la ligne avec la suivante",
+    "category": "édition",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-word-delete-to-end",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Delete"
+    ],
+    "action": "Supprimer jusqu'à la fin du mot",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-word-delete-to-start",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Backspace"
+    ],
+    "action": "Supprimer jusqu'au début du mot",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-toggle-word-wrap",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "E"
+    ],
+    "chord": [
+      "Ctrl",
+      "W"
+    ],
+    "action": "Activer / désactiver le retour à la ligne automatique",
+    "category": "édition",
+    "difficulty": 3,
+    "browserCapturable": false,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-toggle-outlining",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "M"
+    ],
+    "chord": [
+      "Ctrl",
+      "M"
+    ],
+    "action": "Replier / déplier le bloc courant",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-collapse-to-definitions",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "M"
+    ],
+    "chord": [
+      "Ctrl",
+      "O"
+    ],
+    "action": "Réduire aux définitions",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-toggle-all-outlining",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "M"
+    ],
+    "chord": [
+      "Ctrl",
+      "L"
+    ],
+    "action": "Replier / déplier tout",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-insert-snippet",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "X"
+    ],
+    "action": "Insérer un extrait de code (snippet)",
+    "category": "édition",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-complete-word",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Space"
+    ],
+    "action": "Compléter le mot",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-list-members",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "J"
+    ],
+    "action": "Lister les membres",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-parameter-info",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "Space"
+    ],
+    "action": "Afficher les infos sur les paramètres",
+    "category": "édition",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-quick-info",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "I"
+    ],
+    "action": "Afficher les infos express (Quick Info)",
+    "category": "édition",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-toggle-bookmark",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "K"
+    ],
+    "action": "Placer / retirer un signet",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-next-bookmark",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "N"
+    ],
+    "action": "Signet suivant",
+    "category": "navigation",
+    "difficulty": 3,
+    "browserCapturable": false,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-previous-bookmark",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "P"
+    ],
+    "action": "Signet précédent",
+    "category": "navigation",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-go-to-definition",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "F12"
+    ],
+    "action": "Atteindre la définition",
+    "category": "navigation",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-peek-definition",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "F12"
+    ],
+    "action": "Aperçu de la définition",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-go-to-declaration",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "F12"
+    ],
+    "action": "Atteindre la déclaration",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-find-all-references",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "F12"
+    ],
+    "action": "Rechercher toutes les références",
+    "category": "navigation",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-go-to-line",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "G"
+    ],
+    "action": "Atteindre la ligne",
+    "category": "navigation",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-go-to-all",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "T"
+    ],
+    "action": "Atteindre tout (Go To All)",
+    "category": "navigation",
+    "difficulty": 1,
+    "browserCapturable": false,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-go-to-member",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "1"
+    ],
+    "chord": [
+      "Ctrl",
+      "M"
+    ],
+    "action": "Atteindre le membre",
+    "category": "navigation",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-navigate-backward",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "-"
+    ],
+    "action": "Revenir à l'emplacement précédent",
+    "category": "navigation",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_view-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-navigate-forward",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "-"
+    ],
+    "action": "Avancer à l'emplacement suivant",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_view-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-go-to-brace",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "]"
+    ],
+    "action": "Atteindre l'accolade correspondante",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-next-issue",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "PageDown"
+    ],
+    "action": "Problème suivant dans le fichier",
+    "category": "navigation",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-next-highlighted-reference",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "ArrowDown"
+    ],
+    "action": "Référence surlignée suivante",
+    "category": "navigation",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-call-hierarchy",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "T"
+    ],
+    "action": "Afficher la hiérarchie d'appels",
+    "category": "navigation",
+    "difficulty": 3,
+    "browserCapturable": false,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_editorContext-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-insert-next-matching-caret",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "."
+    ],
+    "action": "Ajouter un curseur à l'occurrence suivante",
+    "category": "sélection multiple",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-insert-carets-all-matching",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      ";"
+    ],
+    "action": "Ajouter des curseurs à toutes les occurrences",
+    "category": "sélection multiple",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-expand-selection",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "="
+    ],
+    "action": "Étendre la sélection",
+    "category": "sélection multiple",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-contract-selection",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "-"
+    ],
+    "action": "Réduire la sélection",
+    "category": "sélection multiple",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-column-select-down",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "ArrowDown"
+    ],
+    "action": "Sélection en colonne vers le bas",
+    "category": "sélection multiple",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-column-select-up",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "ArrowUp"
+    ],
+    "action": "Sélection en colonne vers le haut",
+    "category": "sélection multiple",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-expand-to-block",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "]"
+    ],
+    "action": "Étendre la sélection au bloc conteneur",
+    "category": "sélection multiple",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-select-to-brace",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "]"
+    ],
+    "action": "Sélectionner jusqu'à l'accolade correspondante",
+    "category": "sélection multiple",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-select-all",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "A"
+    ],
+    "action": "Tout sélectionner",
+    "category": "sélection multiple",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-find",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "F"
+    ],
+    "action": "Rechercher",
+    "category": "recherche/remplacement",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-replace",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "H"
+    ],
+    "action": "Remplacer",
+    "category": "recherche/remplacement",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-find-in-files",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "F"
+    ],
+    "action": "Rechercher dans les fichiers",
+    "category": "recherche/remplacement",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-replace-in-files",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "H"
+    ],
+    "action": "Remplacer dans les fichiers",
+    "category": "recherche/remplacement",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-find-next",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "F3"
+    ],
+    "action": "Occurrence suivante",
+    "category": "recherche/remplacement",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-find-previous",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "F3"
+    ],
+    "action": "Occurrence précédente",
+    "category": "recherche/remplacement",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-find-next-selected",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "F3"
+    ],
+    "action": "Rechercher le texte sélectionné (suivant)",
+    "category": "recherche/remplacement",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-find-previous-selected",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "F3"
+    ],
+    "action": "Rechercher le texte sélectionné (précédent)",
+    "category": "recherche/remplacement",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-incremental-search",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "I"
+    ],
+    "action": "Recherche incrémentielle",
+    "category": "recherche/remplacement",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_text-editor-context-specific-shortcuts"
+  },
+  {
+    "id": "visualstudio-quick-launch",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Q"
+    ],
+    "action": "Rechercher dans Visual Studio",
+    "category": "recherche/remplacement",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_window-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-rename",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "R"
+    ],
+    "chord": [
+      "Ctrl",
+      "R"
+    ],
+    "action": "Renommer",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_refactor-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-extract-method",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "R"
+    ],
+    "chord": [
+      "Ctrl",
+      "M"
+    ],
+    "action": "Extraire une méthode",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_refactor-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-extract-interface",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "R"
+    ],
+    "chord": [
+      "Ctrl",
+      "I"
+    ],
+    "action": "Extraire une interface",
+    "category": "refactoring/debug",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_refactor-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-encapsulate-field",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "R"
+    ],
+    "chord": [
+      "Ctrl",
+      "E"
+    ],
+    "action": "Encapsuler un champ",
+    "category": "refactoring/debug",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_refactor-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-remove-and-sort-usings",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "R"
+    ],
+    "chord": [
+      "Ctrl",
+      "G"
+    ],
+    "action": "Supprimer et trier les using",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-quick-actions",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "."
+    ],
+    "action": "Actions rapides et refactorisations",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_view-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-generate-method",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "M"
+    ],
+    "action": "Générer la méthode",
+    "category": "refactoring/debug",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_edit-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-build-solution",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "B"
+    ],
+    "action": "Générer la solution",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_build-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-compile",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "F7"
+    ],
+    "action": "Compiler le fichier",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_build-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-debug-start",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "F5"
+    ],
+    "action": "Démarrer le débogage",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_debug-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-start-without-debugging",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "F5"
+    ],
+    "action": "Exécuter sans débogage",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_debug-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-debug-stop",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "F5"
+    ],
+    "action": "Arrêter le débogage",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_debug-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-debug-restart",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "F5"
+    ],
+    "action": "Redémarrer le débogage",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_debug-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-step-over",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "F10"
+    ],
+    "action": "Pas à pas principal (step over)",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_debug-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-step-into",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "F11"
+    ],
+    "action": "Pas à pas détaillé (step into)",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": false,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_debug-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-step-out",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "F11"
+    ],
+    "action": "Pas à pas sortant (step out)",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_debug-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-toggle-breakpoint",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "F9"
+    ],
+    "action": "Basculer le point d'arrêt",
+    "category": "refactoring/debug",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_debug-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-delete-all-breakpoints",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "F9"
+    ],
+    "action": "Supprimer tous les points d'arrêt",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_debug-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-run-to-cursor",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "F10"
+    ],
+    "action": "Exécuter jusqu'au curseur",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_debug-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-quick-watch",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "F9"
+    ],
+    "action": "Espion express (QuickWatch)",
+    "category": "refactoring/debug",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_debug-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-attach-to-process",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Alt",
+      "P"
+    ],
+    "action": "Attacher au processus",
+    "category": "refactoring/debug",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_tools-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-run-all-tests",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "R"
+    ],
+    "chord": [
+      "A"
+    ],
+    "action": "Exécuter tous les tests",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_testexplorerGLOBAL"
+  },
+  {
+    "id": "visualstudio-save",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "S"
+    ],
+    "action": "Enregistrer",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_file-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-save-all",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "S"
+    ],
+    "action": "Tout enregistrer",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_file-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-new-file",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "N"
+    ],
+    "action": "Nouveau fichier",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": false,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_file-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-new-project",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "N"
+    ],
+    "action": "Nouveau projet",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": false,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_file-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-open-file",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "O"
+    ],
+    "action": "Ouvrir un fichier",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_file-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-open-project",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "O"
+    ],
+    "action": "Ouvrir un projet",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_file-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-add-new-item",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "A"
+    ],
+    "action": "Ajouter un nouvel élément au projet",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_project-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-add-existing-item",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Alt",
+      "A"
+    ],
+    "action": "Ajouter un élément existant au projet",
+    "category": "fichiers/fenêtres",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_project-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-solution-explorer",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Alt",
+      "L"
+    ],
+    "action": "Afficher l'Explorateur de solutions",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_view-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-error-list",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "\\"
+    ],
+    "chord": [
+      "Ctrl",
+      "E"
+    ],
+    "action": "Afficher la liste d'erreurs",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_view-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-output",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Alt",
+      "O"
+    ],
+    "action": "Afficher la fenêtre Sortie",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_view-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-properties",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "F4"
+    ],
+    "action": "Afficher la fenêtre Propriétés",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_view-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-toolbox",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Alt",
+      "X"
+    ],
+    "action": "Afficher la boîte à outils",
+    "category": "fichiers/fenêtres",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_view-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-class-view",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "C"
+    ],
+    "action": "Afficher l'affichage de classes",
+    "category": "fichiers/fenêtres",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_view-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-object-browser",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Alt",
+      "J"
+    ],
+    "action": "Afficher l'Explorateur d'objets",
+    "category": "fichiers/fenêtres",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_view-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-test-explorer",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "E"
+    ],
+    "chord": [
+      "T"
+    ],
+    "action": "Afficher l'Explorateur de tests",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_testexplorerGLOBAL"
+  },
+  {
+    "id": "visualstudio-close-document",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "W"
+    ],
+    "action": "Fermer le document",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": false,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_window-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-next-document",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Tab"
+    ],
+    "action": "Document suivant",
+    "category": "fichiers/fenêtres",
+    "difficulty": 1,
+    "browserCapturable": false,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_window-popular-shortcuts"
+  },
+  {
+    "id": "visualstudio-previous-document",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "Tab"
+    ],
+    "action": "Document précédent",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": false,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_window-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-close-tool-window",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "Escape"
+    ],
+    "action": "Fermer la fenêtre outil",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_window-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-open-file-list",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Alt",
+      "ArrowDown"
+    ],
+    "action": "Afficher la liste des fichiers ouverts",
+    "category": "fichiers/fenêtres",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_window-global-shortcuts"
+  },
+  {
+    "id": "visualstudio-solution-explorer-search",
+    "ide": "visualstudio",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      ";"
+    ],
+    "action": "Rechercher dans l'Explorateur de solutions",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio#bkmk_window-global-shortcuts"
+  }
+]

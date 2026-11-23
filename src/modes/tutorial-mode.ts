@@ -1,0 +1,175 @@
+// Tutorials: a learning path of short lessons per IDE. Each lesson explains a few
+// related shortcuts, then drills them (pressed for real when the browser allows it).
+import { IDES } from '../data/schema.ts';
+import type { Ide, Shortcut, Tutorial } from '../data/schema.ts';
+import { shuffle } from '../engine/session.ts';
+import { PASS_RATE, lessonShortcuts, lessonStatus, modeFor, nextLesson } from '../engine/tutorial.ts';
+import type { LessonRun, LessonStatus } from '../engine/tutorial.ts';
+import { newSessionId, repository } from '../storage/repository.ts';
+import type { ShortcutSessionResult } from '../storage/repository.ts';
+import { append, clear, formatPercent, h } from '../ui/dom.ts';
+import type { Cleanup } from '../ui/dom.ts';
+import { IDE_LABELS } from '../ui/labels.ts';
+import { shortcutView } from './recognition-mode.ts';
+import { createShortcutDrill } from './shortcut-drill.ts';
+import type { DrillAction } from './shortcut-drill.ts';
+import { segmented } from './shortcut-mode.ts';
+
+export function renderTutorialMode(root: HTMLElement): Cleanup {
+  let ide: Ide = 'vscode';
+  let tutorials: Tutorial[] = [];
+  let shortcuts: Shortcut[] = [];
+  let runs: LessonRun[] = [];
+  let lesson: Tutorial | null = null;
+
+  const view = h('div', {});
+  const drill = createShortcutDrill({
+    get ide() {
+      return ide;
+    },
+    get heading() {
+      return lesson ? `Leçon ${lesson.order} · ${lesson.title}` : undefined;
+    },
+    pool: () => shortcuts,
+    modeFor,
+    onFinish: async (attempts) => {
+      const done = lesson!;
+      const result: ShortcutSessionResult = {
+        kind: 'shortcuts',
+        id: newSessionId(),
+        date: new Date().toISOString(),
+        ide,
+        mode: 'mixed',
+        attempts,
+        tutorialId: done.id,
+      };
+      await repository().saveSession(result);
+      runs = [...runs, result];
+      const passed = lessonStatus(runs, done.id).passed;
+      const following = tutorials.find((t) => t.order > done.order) ?? null;
+      const actions: DrillAction[] = [];
+      if (passed && following) actions.push({ label: `Leçon suivante : ${following.title}`, onClick: () => openLesson(following), primary: true });
+      actions.push({ label: 'Refaire l\'exercice', onClick: () => practise(done), primary: !passed || !following });
+      actions.push({ label: 'Revoir la leçon', onClick: () => openLesson(done) });
+      actions.push({ label: 'Toutes les leçons', onClick: showList });
+      return actions;
+    },
+    onQuit: () => openLesson(lesson!),
+  });
+
+  clear(root);
+  append(
+    root,
+    h(
+      'header',
+      { class: 'mode-header' },
+      h('h1', {}, 'Tutoriels'),
+      h('p', { class: 'intro' }, 'Un parcours de leçons courtes : chaque leçon explique quelques raccourcis qui vont ensemble, puis tu les pratiques tout de suite.'),
+    ),
+    view,
+    drill.element,
+  );
+
+  async function load(): Promise<void> {
+    const repo = repository();
+    [tutorials, shortcuts] = await Promise.all([repo.listTutorials(ide), repo.listShortcuts(ide)]);
+    runs = (await repo.listSessions()).filter((s): s is ShortcutSessionResult => s.kind === 'shortcuts' && s.tutorialId !== undefined);
+    showList();
+  }
+
+  function statusBadge(st: LessonStatus): HTMLElement {
+    if (st.passed) return h('span', { class: 'badge ok' }, `Réussie · ${formatPercent(st.bestRate!)}`);
+    if (st.bestRate !== null) return h('span', { class: 'badge warn' }, `Meilleur : ${formatPercent(st.bestRate)}`);
+    return h('span', { class: 'badge' }, 'À faire');
+  }
+
+  function showList(): void {
+    drill.stop();
+    lesson = null;
+    view.hidden = false;
+    const passedCount = tutorials.filter((t) => lessonStatus(runs, t.id).passed).length;
+    const upcoming = nextLesson(tutorials, runs);
+    clear(view);
+    append(
+      view,
+      h('div', { class: 'toolbar' }, segmented(IDES.map((i) => [i, IDE_LABELS[i]] as [Ide, string]), ide, (v) => { ide = v; void load(); })),
+      h(
+        'p',
+        { class: 'note' },
+        `${passedCount} / ${tutorials.length} leçons réussies (${formatPercent(PASS_RATE)} de bonnes réponses dans un exercice). `,
+        'Les raccourcis que le navigateur bloque se pratiquent en choisissant la bonne combinaison parmi 4.',
+      ),
+      upcoming
+        ? h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'primary', onclick: () => openLesson(upcoming) }, `${passedCount ? 'Continuer' : 'Commencer'} : leçon ${upcoming.order} · ${upcoming.title}`))
+        : tutorials.length
+          ? h('p', {}, 'Parcours terminé. Entraîne-toi maintenant dans l\'onglet ', h('a', { href: '#/shortcuts' }, 'Raccourcis'), '.')
+          : null,
+      h(
+        'div',
+        { class: 'lessons' },
+        ...tutorials.map((t) =>
+          h(
+            'button',
+            { type: 'button', class: 'lesson-card', onclick: () => openLesson(t) },
+            h('span', { class: 'lesson-num' }, String(t.order)),
+            h('span', { class: 'lesson-body' }, h('strong', {}, t.title), h('span', { class: 'note' }, t.goal)),
+            statusBadge(lessonStatus(runs, t.id)),
+          ),
+        ),
+      ),
+    );
+    window.scrollTo({ top: 0 });
+  }
+
+  function openLesson(t: Tutorial): void {
+    drill.stop();
+    lesson = t;
+    view.hidden = false;
+    const byId = new Map(shortcuts.map((s) => [s.id, s]));
+    const items = lessonShortcuts(t, shortcuts);
+    clear(view);
+    append(
+      view,
+      h('div', { class: 'toolbar' }, h('button', { type: 'button', onclick: showList }, '← Toutes les leçons')),
+      h('h2', {}, `Leçon ${t.order} · ${t.title}`),
+      h('p', { class: 'intro' }, t.goal),
+      h(
+        'table',
+        { class: 'lesson-steps' },
+        h('tr', {}, h('th', {}, 'Raccourci'), h('th', {}, 'Action'), h('th', {}, 'Quand l\'utiliser')),
+        ...t.steps.map((step) => {
+          const s = byId.get(step.shortcut);
+          if (!s) return null;
+          return h(
+            'tr',
+            {},
+            h('td', {}, shortcutView(s)),
+            h('td', {}, s.action, modeFor(s) === 'recognition' ? h('span', { class: 'badge', title: 'Bloqué par le navigateur ou dépendant du clavier suisse : pratiqué en choisissant parmi 4.' }, 'reconnaissance') : null),
+            h('td', {}, step.tip),
+          );
+        }),
+      ),
+      t.tips?.length ? h('div', { class: 'section' }, h('h3', {}, 'Astuces'), h('ul', {}, ...t.tips.map((tip) => h('li', {}, tip)))) : null,
+      h('p', { class: 'note' }, 'Source : ', h('a', { href: t.source, target: '_blank', rel: 'noreferrer' }, 'documentation officielle')),
+      h(
+        'div',
+        { class: 'toolbar' },
+        h('button', { type: 'button', class: 'primary', disabled: items.length === 0, onclick: () => practise(t) }, `S'entraîner (${items.length} raccourcis)`),
+        statusBadge(lessonStatus(runs, t.id)),
+      ),
+    );
+    window.scrollTo({ top: 0 });
+  }
+
+  function practise(t: Tutorial): void {
+    lesson = t;
+    const queue = shuffle(lessonShortcuts(t, shortcuts));
+    if (queue.length === 0) return;
+    view.hidden = true;
+    drill.start(queue);
+  }
+
+  void load();
+
+  return () => drill.destroy();
+}
