@@ -68,10 +68,40 @@ function mainKey(e: KeyEventLike): string | null {
   return null;
 }
 
+/** Keys that never produce text, even with AltGr. */
+function isNamedKey(key: string): boolean {
+  return Boolean(NAMED[key]) || NAMED_KEEP.has(key) || /^F([1-9]|1[0-2])$/.test(key);
+}
+
+/**
+ * Ctrl+Alt+letter key, whatever the layout produced (letter, AltGr character, dead key):
+ * the letter by label when the key gives one, else the physical key.
+ */
+function ctrlAltLetter(e: KeyEventLike): string | null {
+  if (!e.ctrlKey || !e.altKey) return null;
+  const letter = /^Key([A-Z])$/.exec(e.code);
+  if (!letter) return null;
+  return /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : letter[1];
+}
+
+/**
+ * AltGr: on Windows the browser cannot tell AltGr from Ctrl+Alt (AltGr is sent as Ctrl+Alt,
+ * and a real Ctrl+Alt on a layout with AltGr also sets the AltGraph state). So with AltGraph:
+ * - without Ctrl and Alt reported, it is AltGr alone: text, ignored;
+ * - Ctrl+Alt on a letter key or a named key (arrows, F1-F12…) is read as a shortcut: the
+ *   catalog has Ctrl+Alt+P/L/O/X/J and Ctrl+Alt+arrows, and no AltGr text is typed here;
+ * - Ctrl+Alt on a digit or symbol key ("@", "{", "#"…) stays AltGr text, ignored.
+ */
+function altGraphMainKey(e: KeyEventLike): string | null {
+  if (!e.ctrlKey || !e.altKey) return null;
+  if (isNamedKey(e.key)) return mainKey(e);
+  return ctrlAltLetter(e);
+}
+
 /** Returns the normalized combination, or null for a lone modifier, AltGr text or the Windows key. */
 export function comboFromEvent(e: KeyEventLike): string[] | null {
-  if (e.metaKey || e.altGraph) return null;
-  const main = mainKey(e);
+  if (e.metaKey) return null;
+  const main = e.altGraph ? altGraphMainKey(e) : (ctrlAltLetter(e) ?? mainKey(e));
   if (main === null) return null;
   const combo: string[] = [];
   if (e.ctrlKey) combo.push('Ctrl');

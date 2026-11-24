@@ -39,6 +39,36 @@ describe('comboFromEvent', () => {
     expect(comboFromEvent(ev('€', 'KeyE', { ctrlKey: true, altKey: true }))).toEqual(['Ctrl', 'Alt', 'E']);
   });
 
+  // Windows reports Ctrl+Alt as AltGr on layouts that have one (Swiss French): Chromium then
+  // sets getModifierState('AltGraph') for a real Ctrl+Alt shortcut too.
+  describe('Ctrl+Alt shortcuts when the browser also reports AltGraph', () => {
+    const ctrlAltGr = { ctrlKey: true, altKey: true, altGraph: true };
+
+    it('recognizes Ctrl+Alt+letter whatever character the layout produces', () => {
+      expect(comboFromEvent(ev('p', 'KeyP', ctrlAltGr))).toEqual(['Ctrl', 'Alt', 'P']);
+      expect(comboFromEvent(ev('¶', 'KeyP', ctrlAltGr))).toEqual(['Ctrl', 'Alt', 'P']);
+      expect(comboFromEvent(ev('Dead', 'KeyP', ctrlAltGr))).toEqual(['Ctrl', 'Alt', 'P']);
+    });
+
+    it('recognizes the Visual Studio Ctrl+Alt+letter shortcuts of the catalog', () => {
+      for (const letter of ['P', 'L', 'O', 'X', 'J']) {
+        expect(comboFromEvent(ev(letter.toLowerCase(), `Key${letter}`, ctrlAltGr))).toEqual(['Ctrl', 'Alt', letter]);
+      }
+    });
+
+    it('recognizes Ctrl+Alt+arrow', () => {
+      expect(comboFromEvent(ev('ArrowDown', 'ArrowDown', ctrlAltGr))).toEqual(['Ctrl', 'Alt', 'ArrowDown']);
+      expect(comboFromEvent(ev('ArrowUp', 'ArrowUp', ctrlAltGr))).toEqual(['Ctrl', 'Alt', 'ArrowUp']);
+    });
+
+    it('still ignores AltGr text: AltGr alone, digit and symbol keys', () => {
+      // AltGr+E (euro) reported as AltGraph without Ctrl/Alt: text, not a shortcut.
+      expect(comboFromEvent(ev('€', 'KeyE', { altGraph: true }))).toBeNull();
+      // AltGr+2 gives "@" on a Swiss keyboard.
+      expect(comboFromEvent(ev('@', 'Digit2', ctrlAltGr))).toBeNull();
+    });
+  });
+
   it('ignores a lone modifier, AltGr text and the Windows key', () => {
     expect(comboFromEvent(ev('Control', 'ControlLeft', { ctrlKey: true }))).toBeNull();
     expect(comboFromEvent(ev('Shift', 'ShiftLeft', { shiftKey: true }))).toBeNull();
