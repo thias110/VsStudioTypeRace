@@ -202,3 +202,19 @@ describe('storage of the daily fields', () => {
     expect(createLocalRepository(storage).getPreferences()).toEqual({ code: { source: 'php' }, daily: { snippets: 8, shortcuts: 30 } });
   });
 });
+
+describe('first-visit banner preference', () => {
+  it('keeps only a boolean dismissed flag', () => {
+    expect(sanitizePreferences({ onboarding: { dismissed: true, extra: 1 } })).toEqual({ onboarding: { dismissed: true } });
+    expect(sanitizePreferences({ onboarding: { dismissed: 'yes' } })).toEqual({ onboarding: {} });
+    expect(sanitizePreferences({ onboarding: 'x' })).toEqual({});
+  });
+
+  it('survives a reload and the other sections', () => {
+    const storage = new MemoryStorage();
+    const repo = createLocalRepository(storage);
+    repo.setPreferences({ onboarding: { dismissed: true } });
+    repo.setPreferences({ daily: { snippets: 3 } });
+    expect(createLocalRepository(storage).getPreferences()).toEqual({ onboarding: { dismissed: true }, daily: { snippets: 3 } });
+  });
+});

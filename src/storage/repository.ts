@@ -90,6 +90,8 @@ export interface Preferences {
   daily?: DailyPreferences;
   /** Filters of the Statistiques page. */
   stats?: Partial<StatsFilter>;
+  /** First-visit banner: closed for good once `dismissed` is true. */
+  onboarding?: { dismissed?: boolean };
 }
 
 export type ImportResult =
@@ -121,7 +123,7 @@ export interface Repository {
   setTheme(theme: Theme): void;
   /** Last filters of each screen (empty object when nothing is saved). Synchronous, like the theme. */
   getPreferences(): Preferences;
-  /** Replaces the given sections (`code`, `commands`, `shortcuts`, `daily`, `stats`), keeps the others. */
+  /** Replaces the given sections (`code`, `commands`, `shortcuts`, `daily`, `stats`, `onboarding`), keeps the others. */
   setPreferences(patch: Preferences): void;
   /**
    * Leitner boxes of the shortcuts and commands. Built from the history the first time (so
@@ -254,6 +256,7 @@ export function sanitizePreferences(x: unknown): Preferences {
   if (daily) out.daily = daily;
   const stats = statsPreferences(x.stats);
   if (stats) out.stats = stats;
+  if (isObject(x.onboarding)) out.onboarding = pick(x.onboarding, 'dismissed', (v) => typeof v === 'boolean');
   return out;
 }
 

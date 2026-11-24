@@ -154,7 +154,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     ),
     editor,
     blockedNote,
-    h('p', { class: 'hint' }, 'Tab insère l\'indentation attendue (4 espaces max). Retour arrière corrige, Ctrl+Retour arrière efface un mot. Échap recommence.'),
+    h('p', { class: 'hint' }, 'Tab insère l\'indentation attendue (4 espaces max), Maj+Tab sort de la zone de frappe. Retour arrière corrige, Ctrl+Retour arrière efface un mot. Échap recommence.'),
     result,
   );
 
@@ -541,6 +541,8 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
 
   function onKeyDown(e: KeyboardEvent): void {
     if (!session) return;
+    // Shift+Tab is never typed: it leaves the typing area, so the keyboard is never trapped in it.
+    if (e.key === 'Tab' && e.shiftKey) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       start(item);
@@ -623,6 +625,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     const target = e.target as HTMLElement | null;
     if (target === input || target?.closest('select, button, a, input, textarea')) return;
     if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === 'Tab' && e.shiftKey) return;
     // A dead key (Swiss French ^ ` ~) only focuses the field: the next key composes the character there.
     if (producesText(e.key) || ['Enter', 'Tab', 'Backspace', 'Escape'].includes(e.key)) {
       input.focus({ preventScroll: true });

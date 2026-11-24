@@ -6,6 +6,7 @@ import { renderShortcutMode } from './modes/shortcut-mode.ts';
 import { renderTodayCard } from './modes/today-card.ts';
 import { renderTutorialMode } from './modes/tutorial-mode.ts';
 import { renderStats } from './stats/stats-view.ts';
+import { onboardingBanner } from './ui/onboarding.ts';
 import { COMMAND_LABELS, SNIPPET_LABELS } from './ui/labels.ts';
 import type { Cleanup } from './ui/dom.ts';
 import { repository } from './storage/repository.ts';
@@ -78,6 +79,10 @@ themeToggle.addEventListener('click', () => {
   repository().setTheme(next);
   applyTheme(next);
 });
+
+// First visit: a short guide above the page, closed for good with one button.
+const banner = onboardingBanner(() => app.focus());
+if (banner) app.before(banner);
 
 window.addEventListener('hashchange', navigate);
 navigate();

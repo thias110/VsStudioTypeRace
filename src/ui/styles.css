@@ -545,6 +545,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-
 .share-fallback { display: block; width: 100%; max-width: 46ch; margin: 8px auto 0; font: 14px/1.45 var(--mono); color: var(--ink); background: var(--raised); border: 1px solid var(--rule); border-radius: var(--radius-key); padding: 8px 10px; resize: vertical; }
 .result .share-fallback { margin-left: 0; }
 
+/* ----- first-visit banner ----- */
+.onboarding { max-width: 1120px; margin: 20px auto 0; padding: 0 24px; }
+.onboarding > * { max-width: 80ch; }
+.onboarding h2 { font-size: 22px; margin: 0 0 6px; padding-top: 16px; border-top: 6px solid var(--ink); }
+.onboarding p { margin: 0 0 8px; }
+.onboarding-pages { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 4px; }
+.onboarding .toolbar { margin: 10px 0 0; padding-bottom: 16px; border-bottom: 1px solid var(--rule); max-width: none; }
+
 /* ----- spaced repetition (Leitner boxes) ----- */
 .review-block { background: var(--surface); border-left: 6px solid var(--ink); padding: 14px 18px 6px; margin: 0 0 18px; border-radius: 0 var(--radius-slab) var(--radius-slab) 0; }
 .review-block h2 { font-size: 20px; margin: 0 0 4px; }
@@ -638,6 +646,7 @@ td .badge { margin-left: 8px; }
 /* ----- small screens ----- */
 @media (max-width: 700px) {
   main { padding: 22px 16px 60px; }
+  .onboarding { padding: 0 16px; }
   .topnav { padding: 0 12px; }
   .mode-header h1 { font-size: 31px; }
   .figure.main strong { font-size: 60px; }
