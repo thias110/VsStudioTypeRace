@@ -15,7 +15,8 @@ import { newSessionId, repository } from '../storage/repository.ts';
 import type { TypingSessionResult, TypingSource } from '../storage/repository.ts';
 import { charClasses } from '../ui/highlight.ts';
 import { append, clear, formatPercent, formatSeconds, h } from '../ui/dom.ts';
-import { SAVE_FAILED_MESSAGE } from '../ui/labels.ts';
+import { SAVE_FAILED_MESSAGE, sourceLabel } from '../ui/labels.ts';
+import { shareActions } from '../ui/share.ts';
 import { boxMove, boxPips, boxSpread } from '../ui/srs-view.ts';
 import type { Cleanup } from '../ui/dom.ts';
 
@@ -464,6 +465,22 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     }
   }
 
+  /** The run as shared text / image: record compared to the best run before this one. */
+  function shareFor(res: TypingSessionResult): HTMLElement {
+    const cmp = compareToBest(res.durationMs, best);
+    return shareActions({
+      kind: 'typing',
+      family: opts.prefsKey === 'code' ? 'Code' : 'Commandes',
+      source: sourceLabel(res.language),
+      title: item?.title ?? res.itemId,
+      wpm: res.wpm,
+      accuracy: res.accuracy,
+      durationMs: res.durationMs,
+      record: cmp.kind === 'first' ? { kind: 'first' } : cmp.kind === 'record' ? { kind: 'record', gainedMs: cmp.gainedMs } : { kind: 'slower', lostMs: cmp.lostMs },
+      day: localDayKey(new Date()),
+    });
+  }
+
   function verdict(res: TypingSessionResult): { text: string; tone: string } {
     const cmp = compareToBest(res.durationMs, best);
     if (cmp.kind === 'first') return { text: `${Math.round(res.wpm)} mots par minute. C'est ton premier record sur cet extrait.`, tone: 'first' };
@@ -507,6 +524,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
         h('button', { type: 'button', class: 'primary', onclick: goNext }, nextLabel),
         h('button', { type: 'button', onclick: () => start(item) }, 'Recommencer (Échap)'),
       ),
+      shareFor(res),
     );
   }
 

@@ -38,6 +38,7 @@ export function renderTutorialMode(root: HTMLElement, params?: URLSearchParams):
     },
     pool: () => shortcuts,
     modeFor,
+    shareContext: () => (lesson ? `leçon ${lesson.order} : ${lesson.title}${reviewing ? ', révision des erreurs' : ''}` : 'tutoriel'),
     onFinish: async (attempts, queue) => {
       const done = lesson!;
       const review = reviewing;

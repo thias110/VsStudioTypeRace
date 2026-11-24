@@ -91,6 +91,7 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
       return reviewing ? 'Révision du jour : boîte actuelle à côté de la catégorie' : undefined;
     },
     modeFor: (s) => (reviewing || dailyDay ? lessonMode(s) : mode),
+    shareContext: () => (dailyDay ? 'défi du jour' : reviewing ? 'révision du jour' : mode === 'real' ? 'frappe réelle' : 'reconnaissance'),
     badge: (s) => (reviewing ? boxPips(boxOf(s)) : null),
     onAnswer: (attempt, s) => {
       if (!reviewing) return null;

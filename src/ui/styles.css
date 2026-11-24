@@ -538,6 +538,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-
 .lesson-pips li { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: var(--radius-key); font-size: 13px; font-weight: 650; color: var(--graphite); font-variant-numeric: tabular-nums; }
 .lesson-pips li.done { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
 
+.share { margin-top: 6px; }
+.share .toolbar { margin: 8px 0 0; }
+.drill .share .toolbar { justify-content: center; }
+.share-status:empty { display: none; }
+.share-fallback { display: block; width: 100%; max-width: 46ch; margin: 8px auto 0; font: 14px/1.45 var(--mono); color: var(--ink); background: var(--raised); border: 1px solid var(--rule); border-radius: var(--radius-key); padding: 8px 10px; resize: vertical; }
+.result .share-fallback { margin-left: 0; }
+
 /* ----- spaced repetition (Leitner boxes) ----- */
 .review-block { background: var(--surface); border-left: 6px solid var(--ink); padding: 14px 18px 6px; margin: 0 0 18px; border-radius: 0 var(--radius-slab) var(--radius-slab) 0; }
 .review-block h2 { font-size: 20px; margin: 0 0 4px; }

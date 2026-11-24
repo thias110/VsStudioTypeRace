@@ -6,7 +6,9 @@ import { comboFromEvent, keyLabel } from '../engine/keys.ts';
 import { ShortcutPrompt, recognitionChoices, summarizeAttempts } from '../engine/session.ts';
 import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
 import { append, clear, formatPercent, formatSeconds, h, kbd, tableWrap } from '../ui/dom.ts';
+import { localDayKey } from '../engine/day.ts';
 import { IDE_LABELS } from '../ui/labels.ts';
+import { shareActions } from '../ui/share.ts';
 import { renderChoices, shortcutView } from './recognition-mode.ts';
 
 const AUTO_NEXT_MS = 650;
@@ -38,6 +40,8 @@ export interface DrillOptions {
   badge?: (s: Shortcut) => Node | null;
   /** Called after each answer; the returned text is added to the feedback (e.g. "Boîte 2 → 3"). */
   onAnswer?: (attempt: ShortcutAttempt, s: Shortcut) => string | null;
+  /** What the session is, for the shared result ("frappe réelle", "leçon 3 : …"). */
+  shareContext?: () => string;
 }
 
 export interface Drill {
@@ -161,6 +165,8 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
   async function finish(): Promise<void> {
     phase = 'done';
     const summary = summarizeAttempts(attempts);
+    // Read before onFinish, which may reset the state the context comes from.
+    const context = opts.shareContext?.() ?? '';
     const done = await opts.onFinish(attempts, queue);
     doneActions = done.actions;
     const missed = attempts.filter((a) => !a.correct).map((a) => queue.find((s) => s.id === a.shortcutId)!);
@@ -187,6 +193,15 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
           )
         : h('p', {}, 'Sans faute.'),
       done.warning ? h('p', { class: 'save-error' }, done.warning) : null,
+      shareActions({
+        kind: 'shortcuts',
+        ide: IDE_LABELS[opts.ide],
+        context,
+        correct: summary.correct,
+        attempts: summary.attempts,
+        averageCorrectMs: summary.averageCorrectMs,
+        day: localDayKey(new Date()),
+      }),
       h(
         'div',
         { class: 'toolbar', style: 'justify-content:center' },
