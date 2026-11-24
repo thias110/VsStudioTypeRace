@@ -29,6 +29,8 @@ export interface TypingModeOptions {
   params?: URLSearchParams;
   /** Command lines get a daily spaced-repetition review (Leitner boxes); code snippets do not. */
   spacedRepetition?: boolean;
+  /** Optional block shown under the title (the "Aujourd'hui" card of the Code page). */
+  top?: () => HTMLElement;
 }
 
 const DIFFICULTY_LABELS: Record<1 | 2 | 3, string> = { 1: 'court', 2: 'moyen', 3: 'long' };
@@ -43,6 +45,8 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   const saved0 = repository().getPreferences()[opts.prefsKey] ?? {};
   const isSource = (v: string | null | undefined): v is TypingSource => opts.sources.some((s) => s.value === v);
   const requestedItem = opts.params?.get('item') ?? null;
+  /** Item asked as the challenge of the day (#/code?…&daily=1): its run is tagged with the day. */
+  const dailyItemId = opts.params?.get('daily') === '1' ? requestedItem : null;
   const requestedSource = opts.params?.get('source');
   let source: TypingSource = isSource(requestedSource) ? requestedSource : isSource(saved0.source) ? saved0.source : opts.sources[0].value;
   const filter: TypingFilter = {
@@ -86,6 +90,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   const tagSelect = h('select', { 'aria-label': 'Thème (tag)' });
   const searchInput = h('input', { type: 'search', class: 'search', placeholder: 'Rechercher un titre', 'aria-label': 'Rechercher dans les titres', value: filter.query, maxlength: 100 });
   const countNote = h('p', { class: 'note count', 'aria-live': 'polite' });
+  let topBlock: HTMLElement | null = opts.top ? opts.top() : null;
   const reviewBar = h('section', { class: 'review-block', hidden: !opts.spacedRepetition, 'aria-label': 'Révision du jour' });
   // Snippets written like the user's school projects carry the "ecole" tag.
   const schoolCheckbox = h('input', { type: 'checkbox', checked: filter.schoolOnly });
@@ -127,6 +132,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   append(
     root,
     h('header', { class: 'mode-header' }, h('h1', {}, opts.title), h('p', { class: 'intro' }, opts.intro)),
+    topBlock,
     reviewBar,
     filterBar,
     countNote,
@@ -184,7 +190,10 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
         shownClasses[i] = cls;
       }
     }
-    spans[Math.min(s.typed.length, spans.length - 1)]?.scrollIntoView({ block: 'nearest' });
+    // Follow the cursor once typing started; not before, so the top of the page (the
+    // "Aujourd'hui" card, the filters) stays in view when a snippet is loaded.
+    if (s.typed.length > 0) spans[Math.min(s.typed.length, spans.length - 1)]?.scrollIntoView({ block: 'nearest' });
+    else editor.scrollTop = 0;
     // Live speed is meaningless on the first keystrokes: wait one second before showing it.
     const speedKnown = s.finished || session.elapsedMs(now) >= 1000;
     stats.wpm.textContent = speedKnown ? String(Math.round(session.wpm(now))) : '0';
@@ -434,6 +443,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
       totalKeystrokes: s.totalKeystrokes,
       correctKeystrokes: s.correctKeystrokes,
       errorsByChar: s.errorsByChar,
+      ...(item.id === dailyItemId ? { dailyKey: localDayKey(new Date()) } : {}),
     };
     refresh();
     showResult(res);
@@ -442,6 +452,12 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     }
     if (!best || res.durationMs < best.durationMs) best = res;
     if (weakFocus) void loadWeakness();
+    if (topBlock && opts.top) {
+      // The "Aujourd'hui" card counts this run (goal, streak, challenge).
+      const fresh = opts.top();
+      topBlock.replaceWith(fresh);
+      topBlock = fresh;
+    }
     if (opts.spacedRepetition) {
       srs = await repository().getSrs();
       if (!review) renderReviewBar();

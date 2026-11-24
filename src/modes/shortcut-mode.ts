@@ -6,6 +6,7 @@ import { filterShortcutsByDifficulty } from '../engine/filters.ts';
 import type { DifficultyFilter } from '../engine/filters.ts';
 import { canPracticeForReal, shuffle } from '../engine/session.ts';
 import { localDayKey } from '../engine/day.ts';
+import { pickDailyShortcuts } from '../engine/daily.ts';
 import { applyAnswer, boxCounts, cardKey, dailyQueue, emptySrs, gradeShortcut } from '../engine/srs.ts';
 import type { DailyQueue, SrsState } from '../engine/srs.ts';
 import { modeFor as lessonMode } from '../engine/tutorial.ts';
@@ -59,6 +60,8 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
   let srs: SrsState = emptySrs();
   /** True while the daily review runs: each shortcut is pressed for real when possible, like in the tutorials. */
   let reviewing = false;
+  /** Day of the challenge being played (#/shortcuts?daily=1), null otherwise. */
+  let dailyDay: string | null = null;
 
   /** Review keys of the IDE's shortcuts, easiest first: the order in which new cards come. */
   function srsKeys(): string[] {
@@ -84,9 +87,10 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
     },
     pool: () => shortcuts,
     get heading() {
+      if (dailyDay) return 'Défi du jour';
       return reviewing ? 'Révision du jour : boîte actuelle à côté de la catégorie' : undefined;
     },
-    modeFor: (s) => (reviewing ? lessonMode(s) : mode),
+    modeFor: (s) => (reviewing || dailyDay ? lessonMode(s) : mode),
     badge: (s) => (reviewing ? boxPips(boxOf(s)) : null),
     onAnswer: (attempt, s) => {
       if (!reviewing) return null;
@@ -98,18 +102,29 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
     },
     onFinish: async (attempts) => {
       const review = reviewing;
+      const daily = dailyDay;
       const saved = await repository().saveSession({
         kind: 'shortcuts',
         id: newSessionId(),
         date: new Date().toISOString(),
         ide,
-        mode: review ? 'mixed' : mode,
+        mode: review || daily ? 'mixed' : mode,
         attempts,
         ...(review ? { review: 'srs' as const } : {}),
+        ...(daily ? { dailyKey: daily } : {}),
       });
       await refreshWeak();
       srs = await repository().getSrs();
       const left = todayQueue().entries.length;
+      if (daily) {
+        return {
+          actions: [
+            { label: 'Retour à la page Code (carte Aujourd\'hui)', onClick: () => { location.hash = '#/code'; }, primary: true },
+            { label: 'Réglages', onClick: backToSetup },
+          ],
+          warning: saved ? undefined : SAVE_FAILED_MESSAGE,
+        };
+      }
       return {
         actions: review
           ? [
@@ -268,6 +283,7 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
     const queue = todayQueue().entries.map((e) => byKey.get(e.key)).filter((s): s is Shortcut => s !== undefined);
     if (queue.length === 0) return;
     replayQueue = null;
+    dailyDay = null;
     reviewing = true;
     setup.hidden = true;
     drill.start(queue);
@@ -330,6 +346,7 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
         : shuffle(pool()).slice(0, length);
     if (queue.length === 0) return;
     reviewing = false;
+    dailyDay = null;
     setup.hidden = true;
     drill.start(queue);
   }
@@ -337,12 +354,28 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
   function backToSetup(): void {
     replayQueue = null;
     reviewing = false;
+    dailyDay = null;
     drill.stop();
     setup.hidden = false;
     renderSetup();
   }
 
-  if (replayId) {
+  /** Plays the 5 shortcuts of the day (asked from the "Aujourd'hui" card). */
+  async function playDaily(): Promise<void> {
+    await load();
+    const day = localDayKey(new Date());
+    const queue = pickDailyShortcuts(day, shortcuts, ide);
+    if (queue.length === 0) return;
+    replayQueue = null;
+    reviewing = false;
+    dailyDay = day;
+    setup.hidden = true;
+    drill.start(queue);
+  }
+
+  if (params?.get('daily') === '1') {
+    void playDaily();
+  } else if (replayId) {
     void replay(replayId).then((ok) => {
       if (!ok) void load();
     });

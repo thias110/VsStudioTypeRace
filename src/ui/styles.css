@@ -521,6 +521,26 @@ summary { cursor: pointer; color: var(--ink); font-weight: 600; padding: 6px 0; 
 .mastery-details table { margin-bottom: 14px; }
 caption { text-align: left; font-weight: 700; padding: 10px 0 4px; }
 
+/* ----- "Aujourd'hui" card (Code page) ----- */
+.today { background: var(--surface); border-top: 6px solid var(--ink); border-radius: 0 0 var(--radius-slab) var(--radius-slab); padding: 14px 20px 8px; margin: 0 0 22px; }
+.today h2 { font-size: 20px; margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.today-date { color: var(--graphite); font-size: 15px; font-weight: 500; }
+.today-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 32px; }
+.today h3 { font-size: 15px; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; color: var(--graphite); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.today p { margin: 0 0 6px; }
+.today .note { margin: 4px 0 8px; }
+.today ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.today li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.today li .note { margin: 0; }
+.meter { height: 10px; background: var(--rule-soft); border-radius: 5px; overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--ink); }
+.streak-figure { display: flex; align-items: baseline; gap: 8px; }
+.streak-figure strong { font-size: 34px; line-height: 1; font-weight: 800; font-stretch: 118%; font-variant-numeric: tabular-nums; }
+.streak-figure span { color: var(--graphite); }
+.goal-settings { margin: 4px 0 6px; }
+.goal-field { display: inline-flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--graphite); }
+input.goal-input { width: 7em; }
+
 /* ----- syntax colours (VS Code Dark+) on the slab ----- */
 .token.comment, .token.prolog, .token.doctype, .token.cdata { color: #6a9955; }
 .token.keyword, .token.boolean, .token.constant, .token.tag, .token.important, .token.null, .token.nil { color: #569cd6; }

@@ -17,7 +17,7 @@ export function boxPips(box: Box | null): HTMLElement {
   );
 }
 
-/** \"Boîte 2 → 3\" after an answer. */
+/** "Boîte 2 → 3" after an answer. */
 export function boxMove(before: Box | null, after: Box): string {
   if (before === null) return `Nouvelle carte : boîte ${after}`;
   if (before === after) return `Reste en boîte ${after}`;

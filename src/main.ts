@@ -3,6 +3,7 @@ import './ui/styles.css';
 import { SNIPPET_LANGUAGES, COMMAND_MODULES } from './data/schema.ts';
 import { renderTypingMode } from './modes/code-mode.ts';
 import { renderShortcutMode } from './modes/shortcut-mode.ts';
+import { renderTodayCard } from './modes/today-card.ts';
 import { renderTutorialMode } from './modes/tutorial-mode.ts';
 import { renderStats } from './stats/stats-view.ts';
 import { COMMAND_LABELS, SNIPPET_LABELS } from './ui/labels.ts';
@@ -21,6 +22,7 @@ const routes: Record<string, (root: HTMLElement, params: URLSearchParams) => Cle
       sources: SNIPPET_LANGUAGES.map((l) => ({ value: l, label: SNIPPET_LABELS[l] })),
       prefsKey: 'code',
       params,
+      top: renderTodayCard,
     }),
   commands: (root, params) =>
     renderTypingMode(root, {

@@ -4,6 +4,8 @@
 import { bundledShortcuts, bundledTutorials, bundledTypingItems } from '../data/catalog.ts';
 import { IDES } from '../data/schema.ts';
 import type { CommandModule, Ide, Shortcut, SnippetLanguage, Tutorial, TypingItem } from '../data/schema.ts';
+import { isDayKey } from '../engine/day.ts';
+import { boundedGoalValue } from '../engine/daily.ts';
 import type { DifficultyFilter } from '../engine/filters.ts';
 import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
 import { applyAnswers, parseSrs, sessionAnswers, srsFromHistory } from '../engine/srs.ts';
@@ -27,6 +29,8 @@ export interface TypingSessionResult {
   totalKeystrokes: number;
   correctKeystrokes: number;
   errorsByChar: Record<string, number>;
+  /** Local day ('YYYY-MM-DD') when the item was played as the challenge of that day. */
+  dailyKey?: string;
 }
 
 export interface ShortcutSessionResult {
@@ -41,6 +45,8 @@ export interface ShortcutSessionResult {
   tutorialId?: string;
   /** Set when the session was the daily spaced-repetition review ("Révision du jour"). */
   review?: 'srs';
+  /** Local day ('YYYY-MM-DD') when the session was the challenge of that day. */
+  dailyKey?: string;
 }
 
 export type SessionResult = TypingSessionResult | ShortcutSessionResult;
@@ -70,10 +76,17 @@ export interface ShortcutPreferences {
   weakOnly?: boolean;
 }
 
+/** Goal of the day ("Aujourd'hui" card): snippets OR shortcut answers. */
+export interface DailyPreferences {
+  snippets?: number;
+  shortcuts?: number;
+}
+
 export interface Preferences {
   code?: TypingPreferences;
   commands?: TypingPreferences;
   shortcuts?: ShortcutPreferences;
+  daily?: DailyPreferences;
 }
 
 export type ImportResult =
@@ -105,7 +118,7 @@ export interface Repository {
   setTheme(theme: Theme): void;
   /** Last filters of each screen (empty object when nothing is saved). Synchronous, like the theme. */
   getPreferences(): Preferences;
-  /** Replaces the given sections (`code`, `commands`, `shortcuts`), keeps the others. */
+  /** Replaces the given sections (`code`, `commands`, `shortcuts`, `daily`), keeps the others. */
   setPreferences(patch: Preferences): void;
   /**
    * Leitner boxes of the shortcuts and commands. Built from the history the first time (so
@@ -150,6 +163,7 @@ function isAttempt(x: unknown): x is ShortcutAttempt {
  */
 export function isSessionResult(x: unknown): x is SessionResult {
   if (!isObject(x) || !isString(x.id) || !isString(x.date)) return false;
+  if (x.dailyKey !== undefined && !isDayKey(x.dailyKey)) return false;
   if (x.kind === 'typing') {
     return (
       isString(x.itemId) &&
@@ -203,6 +217,14 @@ function shortcutPreferences(x: unknown): ShortcutPreferences | undefined {
   };
 }
 
+function dailyPreferences(x: unknown): DailyPreferences | undefined {
+  if (!isObject(x)) return undefined;
+  return {
+    ...pick(x, 'snippets', (v) => boundedGoalValue('snippets', v) !== undefined),
+    ...pick(x, 'shortcuts', (v) => boundedGoalValue('shortcuts', v) !== undefined),
+  };
+}
+
 /** Keeps only the known fields with the right type (the stored value may be edited, or older). */
 export function sanitizePreferences(x: unknown): Preferences {
   if (!isObject(x)) return {};
@@ -213,6 +235,8 @@ export function sanitizePreferences(x: unknown): Preferences {
   if (code) out.code = code;
   if (commands) out.commands = commands;
   if (shortcuts) out.shortcuts = shortcuts;
+  const daily = dailyPreferences(x.daily);
+  if (daily) out.daily = daily;
   return out;
 }
 
