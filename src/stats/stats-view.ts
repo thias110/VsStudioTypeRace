@@ -2,6 +2,8 @@
 import { COMMAND_MODULES, IDES, SNIPPET_LANGUAGES } from '../data/schema.ts';
 import type { Shortcut, TypingItem } from '../data/schema.ts';
 import { average } from '../engine/metrics.ts';
+import { backupFileName, parseBackup } from '../storage/backup.ts';
+import type { ImportMode, SessionBackup } from '../storage/backup.ts';
 import { repository } from '../storage/repository.ts';
 import type { SessionResult } from '../storage/repository.ts';
 import { displayChar } from '../modes/code-mode.ts';
@@ -45,7 +47,8 @@ export function renderStats(root: HTMLElement): Cleanup {
   clear(root);
   append(root, h('header', { class: 'mode-header' }, h('h1', {}, 'Statistiques')), h('p', { class: 'note' }, 'Chargement…'));
 
-  async function load(): Promise<void> {
+  /** `notice`: message shown in the backup section after the page is redrawn (import done). */
+  async function load(notice = ''): Promise<void> {
     const repo = repository();
     const [sessions, shortcutLists, typingLists] = await Promise.all([
       repo.listSessions(),
@@ -55,7 +58,97 @@ export function renderStats(root: HTMLElement): Cleanup {
     if (cancelled) return;
     const shortcuts = new Map<string, Shortcut>(shortcutLists.flat().map((s) => [s.id, s]));
     const items = new Map<string, TypingItem>(typingLists.flat().map((t) => [t.id, t]));
-    render(sessions, shortcuts, items);
+    render(sessions, shortcuts, items, notice);
+  }
+
+  /** Export / import of the history as a JSON file (a backup, or a move to another browser). */
+  function backupSection(hasSessions: boolean, notice: string): HTMLElement {
+    const message = h('div', { class: 'backup-message', role: 'status', 'aria-live': 'polite' });
+    const pending = h('div', { class: 'backup-pending', hidden: true });
+    const fileInput = h('input', { type: 'file', accept: 'application/json,.json', class: 'visually-hidden', tabindex: '-1', 'aria-hidden': 'true' });
+
+    function say(text: string, tone: 'ok' | 'error' | '' = ''): void {
+      message.className = `backup-message ${tone}`;
+      message.textContent = text;
+    }
+
+    async function exportFile(): Promise<void> {
+      const backup = await repository().exportSessions();
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = h('a', { href: url, download: backupFileName(new Date()) });
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      say(`${backup.sessions.length} sessions exportées dans ${backupFileName(new Date())}.`, 'ok');
+    }
+
+    async function apply(backup: SessionBackup, mode: ImportMode): Promise<void> {
+      if (mode === 'replace' && !window.confirm(`Remplacer tout l'historique de ce navigateur par les ${backup.sessions.length} sessions du fichier ? Les sessions actuelles seront perdues.`)) return;
+      const r = await repository().importSessions(backup, mode);
+      pending.hidden = true;
+      if (!r.ok) {
+        say(r.error, 'error');
+        return;
+      }
+      const dup = r.duplicates ? `, ${r.duplicates} déjà présente${r.duplicates > 1 ? 's' : ''} ignorée${r.duplicates > 1 ? 's' : ''}` : '';
+      await load(`Import terminé : ${r.added} session${r.added > 1 ? 's' : ''} ajoutée${r.added > 1 ? 's' : ''}${dup}. ${r.total} sessions au total.`);
+    }
+
+    async function readFile(file: File): Promise<void> {
+      let text: string;
+      try {
+        text = await file.text();
+      } catch {
+        say('Lecture du fichier impossible.', 'error');
+        return;
+      }
+      const parsed = parseBackup(text);
+      if (!parsed.ok) {
+        pending.hidden = true;
+        say(parsed.error, 'error');
+        return;
+      }
+      const { backup } = parsed;
+      const when = backup.exportedAt && !Number.isNaN(Date.parse(backup.exportedAt)) ? `, exporté le ${formatDate(backup.exportedAt)}` : '';
+      say('');
+      clear(pending);
+      append(
+        pending,
+        h('p', {}, `Fichier valide : ${backup.sessions.length} session${backup.sessions.length > 1 ? 's' : ''}${when}. Que faire ?`),
+        h(
+          'div',
+          { class: 'toolbar' },
+          h('button', { type: 'button', class: 'primary', onclick: () => void apply(backup, 'merge') }, 'Fusionner avec l\'historique'),
+          hasSessions ? h('button', { type: 'button', onclick: () => void apply(backup, 'replace') }, 'Remplacer l\'historique') : null,
+          h('button', { type: 'button', onclick: () => { pending.hidden = true; say('Import annulé.'); } }, 'Annuler'),
+        ),
+      );
+      pending.hidden = false;
+    }
+
+    if (notice) say(notice, 'ok');
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files?.[0];
+      fileInput.value = '';
+      if (file) void readFile(file);
+    });
+
+    return section(
+      'Sauvegarde',
+      h('p', { class: 'note' }, 'Exporte ton historique dans un fichier JSON pour le garder ou le reprendre dans un autre navigateur.'),
+      h(
+        'div',
+        { class: 'toolbar' },
+        h('button', { type: 'button', disabled: !hasSessions, onclick: () => void exportFile() }, 'Exporter (JSON)'),
+        h('button', { type: 'button', onclick: () => fileInput.click() }, 'Importer un fichier…'),
+        fileInput,
+      ),
+      pending,
+      message,
+    );
   }
 
   function shortcutTable(rows: ShortcutRow[], shortcuts: Map<string, Shortcut>, value: (r: ShortcutRow) => string, valueLabel: string): HTMLElement {
@@ -76,7 +169,7 @@ export function renderStats(root: HTMLElement): Cleanup {
     );
   }
 
-  function render(sessions: SessionResult[], shortcuts: Map<string, Shortcut>, items: Map<string, TypingItem>): void {
+  function render(sessions: SessionResult[], shortcuts: Map<string, Shortcut>, items: Map<string, TypingItem>, notice: string): void {
     const typing = typingResults(sessions);
     const sc = shortcutResults(sessions);
     const to = typingOverview(typing);
@@ -104,6 +197,7 @@ export function renderStats(root: HTMLElement): Cleanup {
             h('a', { class: 'button', href: '#/tutorials' }, 'Suivre un tutoriel'),
           ),
         ),
+        backupSection(false, notice),
       );
       return;
     }
@@ -225,6 +319,7 @@ export function renderStats(root: HTMLElement): Cleanup {
             )
           : empty('Aucune session : commence par le mode Code ou Raccourcis.'),
       ),
+      backupSection(true, notice),
       h(
         'div',
         { class: 'toolbar section' },

@@ -5,6 +5,8 @@ import { bundledShortcuts, bundledTutorials, bundledTypingItems } from '../data/
 import { IDES } from '../data/schema.ts';
 import type { CommandModule, Ide, Shortcut, SnippetLanguage, Tutorial, TypingItem } from '../data/schema.ts';
 import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
+import { buildBackup, mergeSessions } from './backup.ts';
+import type { ImportMode, SessionBackup } from './backup.ts';
 
 export type TypingSource = SnippetLanguage | CommandModule;
 
@@ -40,6 +42,10 @@ export type SessionResult = TypingSessionResult | ShortcutSessionResult;
 
 export type Theme = 'dark' | 'light';
 
+export type ImportResult =
+  | { ok: true; added: number; duplicates: number; total: number }
+  | { ok: false; error: string };
+
 export interface Repository {
   listTypingItems(source: TypingSource): Promise<TypingItem[]>;
   listShortcuts(ide: Ide): Promise<Shortcut[]>;
@@ -53,6 +59,13 @@ export interface Repository {
   /** Oldest first. */
   listSessions(): Promise<SessionResult[]>;
   clearSessions(): Promise<void>;
+  /** The whole history in the versioned export format (see backup.ts). */
+  exportSessions(): Promise<SessionBackup>;
+  /**
+   * Adds the sessions of an already validated backup ("merge", duplicates by id skipped) or
+   * replaces the history with them ("replace"). Never rejects; on failure the history is unchanged.
+   */
+  importSessions(backup: SessionBackup, mode: ImportMode): Promise<ImportResult>;
   /** Display theme, dark by default. Synchronous: needed before the first paint. */
   getTheme(): Theme;
   setTheme(theme: Theme): void;
@@ -138,6 +151,14 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
     }
   }
 
+  function readTheme(): Theme {
+    try {
+      return storage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  }
+
   return {
     async listTypingItems(source) {
       return bundledTypingItems(source);
@@ -161,13 +182,21 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
     async clearSessions() {
       storage.removeItem(STORAGE_KEY);
     },
-    getTheme() {
-      try {
-        return storage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
-      } catch {
-        return 'dark';
-      }
+    async exportSessions() {
+      return buildBackup(read(), new Date(), readTheme());
     },
+    async importSessions(backup, mode) {
+      if (!backup.sessions.every(isSessionResult)) {
+        return { ok: false, error: 'Fichier invalide : des sessions sont mal formées. L\'historique n\'a pas été modifié.' };
+      }
+      const merged = mergeSessions(read(), backup.sessions, mode);
+      // setItem either stores everything or throws and leaves the old value: no partial import.
+      if (!write(merged.sessions)) {
+        return { ok: false, error: 'Import impossible : stockage plein ou bloqué. L\'historique n\'a pas été modifié.' };
+      }
+      return { ok: true, added: merged.added, duplicates: merged.duplicates, total: merged.sessions.length };
+    },
+    getTheme: readTheme,
     setTheme(theme) {
       try {
         storage.setItem(THEME_KEY, theme);
