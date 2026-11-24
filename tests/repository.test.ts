@@ -25,6 +25,29 @@ class MemoryStorage implements Storage {
   }
 }
 
+/** Storage that refuses writes larger than `limit` characters, like a full localStorage. */
+class QuotaStorage extends MemoryStorage {
+  private limit: number;
+  constructor(limit: number) {
+    super();
+    this.limit = limit;
+  }
+  setItem(key: string, value: string) {
+    if (value.length > this.limit) throw new DOMException('quota', 'QuotaExceededError');
+    super.setItem(key, value);
+  }
+}
+
+/** Storage blocked by the browser (cookies disabled, some private modes). */
+class BlockedStorage extends MemoryStorage {
+  getItem(): string | null {
+    throw new DOMException('blocked', 'SecurityError');
+  }
+  setItem() {
+    throw new DOMException('blocked', 'SecurityError');
+  }
+}
+
 const result: TypingSessionResult = {
   kind: 'typing', id: '1', date: '2026-11-22T10:00:00Z', itemId: 'php-x', language: 'php',
   chars: 10, durationMs: 1000, wpm: 120, accuracy: 1, totalKeystrokes: 10, correctKeystrokes: 10, errorsByChar: {},
@@ -37,6 +60,36 @@ describe('local repository', () => {
     await createLocalRepository(storage).saveSession({ ...result, id: '2' });
     const sessions = await createLocalRepository(storage).listSessions();
     expect(sessions.map((s) => s.id)).toEqual(['1', '2']);
+  });
+
+  it('reports a successful save', async () => {
+    expect(await createLocalRepository(new MemoryStorage()).saveSession(result)).toBe(true);
+  });
+
+  it('purges the oldest sessions and retries once when the storage is full', async () => {
+    const old = Array.from({ length: 6 }, (_, i) => ({ ...result, id: `old${i}` }));
+    // Full: the 6 old sessions fit, one more does not.
+    const quota = new QuotaStorage(JSON.stringify(old).length);
+    quota.setItem('vstr:sessions:v1', JSON.stringify(old));
+    const repo = createLocalRepository(quota);
+    expect(await repo.saveSession({ ...result, id: 'new' })).toBe(true);
+    const ids = (await repo.listSessions()).map((s) => s.id);
+    expect(ids.at(-1)).toBe('new');
+    expect(ids).not.toContain('old0');
+    expect(ids).toContain('old5');
+  });
+
+  it('reports the failure without throwing when even the purge does not help', async () => {
+    const quota = new QuotaStorage(10);
+    const repo = createLocalRepository(quota);
+    expect(await repo.saveSession(result)).toBe(false);
+    expect(await repo.listSessions()).toEqual([]);
+  });
+
+  it('reports the failure without throwing when the storage is blocked', async () => {
+    const repo = createLocalRepository(new BlockedStorage());
+    expect(await repo.saveSession(result)).toBe(false);
+    expect(await repo.listSessions()).toEqual([]);
   });
 
   it('clears sessions', async () => {

@@ -9,7 +9,7 @@ import { newSessionId, repository } from '../storage/repository.ts';
 import type { ShortcutSessionResult } from '../storage/repository.ts';
 import { append, clear, formatPercent, h } from '../ui/dom.ts';
 import type { Cleanup } from '../ui/dom.ts';
-import { IDE_LABELS } from '../ui/labels.ts';
+import { IDE_LABELS, SAVE_FAILED_MESSAGE } from '../ui/labels.ts';
 import { shortcutView } from './recognition-mode.ts';
 import { createShortcutDrill } from './shortcut-drill.ts';
 import type { DrillAction } from './shortcut-drill.ts';
@@ -43,7 +43,7 @@ export function renderTutorialMode(root: HTMLElement): Cleanup {
         attempts,
         tutorialId: done.id,
       };
-      await repository().saveSession(result);
+      const saved = await repository().saveSession(result);
       runs = [...runs, result];
       const passed = lessonStatus(runs, done.id).passed;
       const following = tutorials.find((t) => t.order > done.order) ?? null;
@@ -52,7 +52,7 @@ export function renderTutorialMode(root: HTMLElement): Cleanup {
       actions.push({ label: 'Refaire l\'exercice', onClick: () => practise(done), primary: !passed || !following });
       actions.push({ label: 'Revoir la leçon', onClick: () => openLesson(done) });
       actions.push({ label: 'Toutes les leçons', onClick: showList });
-      return actions;
+      return { actions, warning: saved ? undefined : SAVE_FAILED_MESSAGE };
     },
     onQuit: () => openLesson(lesson!),
   });

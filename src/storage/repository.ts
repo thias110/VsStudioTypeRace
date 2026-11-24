@@ -44,7 +44,11 @@ export interface Repository {
   listShortcuts(ide: Ide): Promise<Shortcut[]>;
   /** Lessons of an IDE, in learning order. */
   listTutorials(ide: Ide): Promise<Tutorial[]>;
-  saveSession(result: SessionResult): Promise<void>;
+  /**
+   * Saves a finished session. Never rejects: resolves to false when the storage is full or
+   * blocked, so the screen can say the result was not kept.
+   */
+  saveSession(result: SessionResult): Promise<boolean>;
   /** Oldest first. */
   listSessions(): Promise<SessionResult[]>;
   clearSessions(): Promise<void>;
@@ -68,6 +72,15 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
     }
   }
 
+  function write(sessions: SessionResult[]): boolean {
+    try {
+      storage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   return {
     async listTypingItems(source) {
       return bundledTypingItems(source);
@@ -79,7 +92,11 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
       return bundledTutorials(ide);
     },
     async saveSession(result) {
-      storage.setItem(STORAGE_KEY, JSON.stringify([...read(), result]));
+      const sessions = [...read(), result];
+      if (write(sessions)) return true;
+      // Full storage (QuotaExceededError): drop the oldest half of the history, retry once.
+      const kept = sessions.slice(Math.floor((sessions.length - 1) / 2));
+      return kept.length < sessions.length && write(kept);
     },
     async listSessions() {
       return read();

@@ -17,6 +17,9 @@ export const COMMAND_LABELS: Record<CommandModule, string> = {
   powershell: 'PowerShell',
 };
 
+/** Shown on a result screen when the session could not be stored (full or blocked localStorage). */
+export const SAVE_FAILED_MESSAGE = 'Sauvegarde impossible : stockage plein ou bloqué';
+
 export const IDE_LABELS: Record<Ide, string> = {
   vscode: 'VS Code',
   visualstudio: 'Visual Studio',

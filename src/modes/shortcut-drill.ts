@@ -18,13 +18,19 @@ export interface DrillAction {
   primary?: boolean;
 }
 
+export interface DrillFinish {
+  actions: DrillAction[];
+  /** Short message shown on the result screen (e.g. the session could not be saved). */
+  warning?: string;
+}
+
 export interface DrillOptions {
   ide: Ide;
   /** Every shortcut of the IDE: distractors for recognition questions come from here. */
   pool: () => readonly Shortcut[];
   modeFor: (s: Shortcut) => ShortcutMode;
   /** Saves the run and returns the buttons of the result screen. */
-  onFinish: (attempts: ShortcutAttempt[], queue: Shortcut[]) => Promise<DrillAction[]>;
+  onFinish: (attempts: ShortcutAttempt[], queue: Shortcut[]) => Promise<DrillFinish>;
   onQuit: () => void;
   /** Optional heading shown above each question (e.g. the lesson title). */
   heading?: string;
@@ -147,7 +153,8 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
   async function finish(): Promise<void> {
     phase = 'done';
     const summary = summarizeAttempts(attempts);
-    doneActions = await opts.onFinish(attempts, queue);
+    const done = await opts.onFinish(attempts, queue);
+    doneActions = done.actions;
     const missed = attempts.filter((a) => !a.correct).map((a) => queue.find((s) => s.id === a.shortcutId)!);
     clear(element);
     append(
@@ -168,6 +175,7 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
             ...missed.map((s) => h('tr', {}, h('td', {}, s.action), h('td', {}, shortcutView(s)))),
           )
         : h('p', {}, 'Sans faute.'),
+      done.warning ? h('p', { class: 'save-error' }, done.warning) : null,
       h(
         'div',
         { class: 'toolbar', style: 'justify-content:center' },

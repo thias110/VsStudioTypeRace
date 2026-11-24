@@ -7,7 +7,7 @@ import type { ShortcutMode } from '../engine/session.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
 import { append, clear, h } from '../ui/dom.ts';
 import type { Cleanup } from '../ui/dom.ts';
-import { IDE_LABELS } from '../ui/labels.ts';
+import { IDE_LABELS, SAVE_FAILED_MESSAGE } from '../ui/labels.ts';
 import { createShortcutDrill } from './shortcut-drill.ts';
 
 const LENGTHS = [5, 10, 20];
@@ -38,7 +38,7 @@ export function renderShortcutMode(root: HTMLElement): Cleanup {
     pool: () => shortcuts,
     modeFor: () => mode,
     onFinish: async (attempts) => {
-      await repository().saveSession({
+      const saved = await repository().saveSession({
         kind: 'shortcuts',
         id: newSessionId(),
         date: new Date().toISOString(),
@@ -46,10 +46,13 @@ export function renderShortcutMode(root: HTMLElement): Cleanup {
         mode,
         attempts,
       });
-      return [
-        { label: 'Rejouer', onClick: startSession, primary: true },
-        { label: 'Réglages', onClick: backToSetup },
-      ];
+      return {
+        actions: [
+          { label: 'Rejouer', onClick: startSession, primary: true },
+          { label: 'Réglages', onClick: backToSetup },
+        ],
+        warning: saved ? undefined : SAVE_FAILED_MESSAGE,
+      };
     },
     onQuit: backToSetup,
   });

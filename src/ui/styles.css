@@ -336,6 +336,7 @@ label.note { display: flex; align-items: center; gap: 8px; }
 .result.slower { border-left-color: var(--graphite); }
 .result h2 { margin: 0 0 16px; max-width: 46ch; }
 .result.record h2 { color: var(--green); }
+.save-error { color: var(--red); font-weight: 650; }
 .result-grid { display: flex; flex-wrap: wrap; gap: 14px 40px; }
 .result-grid div { display: flex; flex-direction: column; }
 .result-grid strong { font-size: 30px; line-height: 1; font-weight: 750; font-stretch: 112%; font-variant-numeric: tabular-nums; }

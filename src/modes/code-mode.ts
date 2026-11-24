@@ -8,6 +8,7 @@ import { newSessionId, repository } from '../storage/repository.ts';
 import type { TypingSessionResult, TypingSource } from '../storage/repository.ts';
 import { charClasses } from '../ui/highlight.ts';
 import { append, clear, formatPercent, formatSeconds, h } from '../ui/dom.ts';
+import { SAVE_FAILED_MESSAGE } from '../ui/labels.ts';
 import type { Cleanup } from '../ui/dom.ts';
 
 export interface TypingModeOptions {
@@ -239,7 +240,9 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     };
     refresh();
     showResult(res);
-    await repository().saveSession(res);
+    if (!(await repository().saveSession(res)) && item?.id === res.itemId && !result.hidden) {
+      append(result, h('p', { class: 'save-error' }, SAVE_FAILED_MESSAGE));
+    }
     if (!best || res.durationMs < best.durationMs) best = res;
   }
 
