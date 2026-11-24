@@ -58,7 +58,8 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
   let doneActions: DrillAction[] = [];
 
   const timerEl = h('span', {});
-  const status = h('div', { class: 'status' });
+  // Live region: "Juste" / "Attendu : …" is read out after each answer.
+  const status = h('div', { class: 'status', 'aria-live': 'polite' });
 
   function current(): Shortcut {
     return queue[index];

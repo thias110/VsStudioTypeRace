@@ -84,7 +84,8 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     'aria-label': 'Zone de frappe',
   });
   const editor = h('div', { class: 'editor', tabindex: '-1' }, code, input, h('div', { class: 'focus-hint' }, 'Clique ici ou tape une touche pour commencer'));
-  const result = h('div', { class: 'result', hidden: true });
+  // Live region: the verdict (and a failed save) is read out when the snippet is finished.
+  const result = h('div', { class: 'result', hidden: true, 'aria-live': 'polite' });
 
   clear(root);
   append(
@@ -258,6 +259,8 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     const v = verdict(res);
     clear(result);
     result.className = `result ${v.tone}`;
+    // Shown before it is filled, so screen readers see the content change in the live region.
+    result.hidden = false;
     append(
       result,
       h('h2', {}, v.text),
@@ -277,7 +280,6 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
         h('button', { type: 'button', onclick: () => start(item) }, 'Recommencer (Échap)'),
       ),
     );
-    result.hidden = false;
   }
 
   // ----- input -----
