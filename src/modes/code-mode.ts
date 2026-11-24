@@ -260,7 +260,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     if (item?.id !== itemId) return;
     best = personalBest(runs, itemId);
     ghostLabel.textContent = best
-      ? `Ton record ici : ${Math.round(best.wpm)} mots/min en ${formatSeconds(best.durationMs)}. L'anneau avance à ce rythme.`
+      ? `Ton record ici : ${Math.round(best.wpm)} mots/min en ${formatSeconds(best.durationMs)}. ${best.paceCheckpointsMs ? 'L\'anneau reprend ton rythme réel, ralentissements compris.' : 'L\'anneau avance à ce rythme, régulièrement (record enregistré avant le journal de frappe).'}`
       : 'Premier passage sur cet extrait : ton temps deviendra le record à battre.';
     refresh();
   }
