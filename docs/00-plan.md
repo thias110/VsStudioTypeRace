@@ -162,9 +162,7 @@ Définitions retenues (à la manière de TypeRacer) :
 ## Modes plus tard
 
 - Course contre son « fantôme » (sa meilleure session sur le même extrait), inspirée des ghost races de TypeRacer.
-- Analyse des transitions lentes entre deux caractères (bi-grammes), à partir du journal de frappe.
 - Mode « édition réelle » : réaliser une modification dans un éditeur intégré (ex. Monaco) avec les vrais raccourcis.
-- Capture des raccourcis réservés en plein écran via l'API Keyboard Lock (Chromium) : ferait passer certains raccourcis en frappe réelle.
 - Raccourcis macOS / Linux, autres IDE (JetBrains), TypeScript.
 - Mise en ligne, comptes, backend.
 
@@ -204,7 +202,12 @@ Accord de l'utilisateur sur le plan d'amélioration. Étape 1 :
 - Statistiques : filtres (type, langage / module / éditeur, 7 j / 30 j / tout), extraits et commandes jamais moyennés ensemble, axe du temps, courbe de précision, infobulles souris et clavier, maîtrise par catégorie (boîtes 4 et 5) et leçons réussies.
 - Partage local du résultat (texte, image PNG) ; bandeau d'accueil fermable (`onboarding` dans `vstr:prefs:v1`).
 
-Hors étape 2 (à venir) : journal de frappe horodaté, mode examen, Keyboard Lock.
+Étape 3 :
+
+- Journal de frappe compact (pas chaque touche, pour garder `vstr:sessions:v1` léger) : `slowBigrams` (temps cumulé et nombre d'occurrences des transitions entre deux caractères justes, pauses de plus de 3 s ignorées, borné par `MAX_STORED_BIGRAMS`) et `paceCheckpointsMs` (temps écoulé à 10 %, 20 %… 100 % du texte), deux champs optionnels validés par `isSessionResult`. Section « Transitions les plus lentes » dans les statistiques.
+- Fantôme au rythme réel : interpolation entre les points de passage du record ; rythme régulier pour les anciens records sans points de passage.
+- Mode examen (`#/exam`, `src/engine/exam.ts` : machine à états, chronomètre à horloge injectée, verdict, annonces du temps restant ; `src/modes/exam-mode.ts`) : 3 ou 5 minutes ; extraits ou commandes à la suite (réussi à 90 % de précision, extrait inachevé compris dans la précision mais pas enregistré) ou 15 raccourcis mixtes (réussi à 12 / 15, mauvaise réponse suivie automatiquement après 1,5 s). La zone de frappe du mode Code est extraite dans `src/modes/typing-editor.ts` et partagée (textarea masqué en `position: fixed`, focus `preventScroll`). Champ optionnel `examId` sur les sessions ; les statistiques excluent les examens par défaut (`exams` dans les filtres de `vstr:prefs:v1`), réglages de l'examen dans `exam`. Quitter la page pendant un examen l'arrête sans verdict ; les passages déjà terminés restent enregistrés.
+- Keyboard Lock (expérimental, Chromium) dans Raccourcis, frappe réelle : `src/engine/keyboard-lock.ts` (combinaisons capturables, repli, messages) et `src/ui/keyboard-lock.ts` (plein écran, `navigator.keyboard.lock`, libération). Seules les combinaisons réservées par le navigateur lui-même sont promises (`LOCKABLE_RESERVED`, sous-ensemble de `BROWSER_RESERVED`) ; `browserCapturable` et `BROWSER_RESERVED` ne changent pas. Non vérifié sur un vrai Chrome en plein écran (le navigateur de test refuse le plein écran) : logique vérifiée par des tests unitaires et des bouchons.
 
 ## Questions ouvertes
 
