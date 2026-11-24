@@ -24,6 +24,8 @@ export function renderTutorialMode(root: HTMLElement, params?: URLSearchParams):
   let shortcuts: Shortcut[] = [];
   let runs: LessonRun[] = [];
   let lesson: Tutorial | null = null;
+  /** True while re-drilling only the shortcuts missed in the last exercise of the lesson. */
+  let reviewing = false;
 
   const view = h('div', {});
   const drill = createShortcutDrill({
@@ -31,12 +33,17 @@ export function renderTutorialMode(root: HTMLElement, params?: URLSearchParams):
       return ide;
     },
     get heading() {
-      return lesson ? `Leçon ${lesson.order} : ${lesson.title}` : undefined;
+      if (!lesson) return undefined;
+      return `Leçon ${lesson.order} : ${lesson.title}${reviewing ? ', révision des erreurs' : ''}`;
     },
     pool: () => shortcuts,
     modeFor,
-    onFinish: async (attempts) => {
+    onFinish: async (attempts, queue) => {
       const done = lesson!;
+      const review = reviewing;
+      reviewing = false;
+      // A review only holds the missed shortcuts: saved without tutorialId so it never counts
+      // toward passing the lesson (it still feeds the statistics and the weak points).
       const result: ShortcutSessionResult = {
         kind: 'shortcuts',
         id: newSessionId(),
@@ -44,15 +51,18 @@ export function renderTutorialMode(root: HTMLElement, params?: URLSearchParams):
         ide,
         mode: 'mixed',
         attempts,
-        tutorialId: done.id,
+        ...(review ? {} : { tutorialId: done.id }),
       };
       const saved = await repository().saveSession(result);
-      runs = [...runs, result];
+      if (!review) runs = [...runs, result];
+      const missedIds = new Set(attempts.filter((a) => !a.correct).map((a) => a.shortcutId));
+      const missed = queue.filter((s) => missedIds.has(s.id));
       const passed = lessonStatus(runs, done.id).passed;
       const following = tutorials.find((t) => t.order > done.order) ?? null;
       const actions: DrillAction[] = [];
+      if (missed.length) actions.push({ label: `Revoir mes erreurs (${missed.length})`, onClick: () => reviewMistakes(done, missed), primary: !(passed && following) });
       if (passed && following) actions.push({ label: `Leçon suivante : ${following.title}`, onClick: () => openLesson(following), primary: true });
-      actions.push({ label: 'Refaire l\'exercice', onClick: () => practise(done), primary: !passed || !following });
+      actions.push({ label: 'Refaire l\'exercice', onClick: () => practise(done), primary: !missed.length && (!passed || !following) });
       actions.push({ label: 'Revoir la leçon', onClick: () => openLesson(done) });
       actions.push({ label: 'Toutes les leçons', onClick: showList });
       return { actions, warning: saved ? undefined : SAVE_FAILED_MESSAGE };
@@ -91,6 +101,7 @@ export function renderTutorialMode(root: HTMLElement, params?: URLSearchParams):
 
   function showList(): void {
     drill.stop();
+    reviewing = false;
     lesson = null;
     view.hidden = false;
     const passedCount = tutorials.filter((t) => lessonStatus(runs, t.id).passed).length;
@@ -129,6 +140,7 @@ export function renderTutorialMode(root: HTMLElement, params?: URLSearchParams):
 
   function openLesson(t: Tutorial): void {
     drill.stop();
+    reviewing = false;
     lesson = t;
     view.hidden = false;
     const byId = new Map(shortcuts.map((s) => [s.id, s]));
@@ -174,8 +186,16 @@ export function renderTutorialMode(root: HTMLElement, params?: URLSearchParams):
     window.scrollTo({ top: 0 });
   }
 
+  function reviewMistakes(t: Tutorial, missed: Shortcut[]): void {
+    lesson = t;
+    reviewing = true;
+    view.hidden = true;
+    drill.start(shuffle(missed));
+  }
+
   function practise(t: Tutorial): void {
     lesson = t;
+    reviewing = false;
     const queue = shuffle(lessonShortcuts(t, shortcuts));
     if (queue.length === 0) return;
     view.hidden = true;

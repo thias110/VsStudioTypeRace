@@ -5,6 +5,8 @@ import type { Category, Ide, Shortcut } from '../data/schema.ts';
 import { filterShortcutsByDifficulty } from '../engine/filters.ts';
 import type { DifficultyFilter } from '../engine/filters.ts';
 import { canPracticeForReal, shuffle } from '../engine/session.ts';
+import { WEAK_SHARE, buildWeakQueue, weakShortcuts } from '../engine/weakness.ts';
+import type { ShortcutWeakness } from '../engine/weakness.ts';
 import type { ShortcutMode } from '../engine/session.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
 import { append, clear, h } from '../ui/dom.ts';
@@ -40,13 +42,16 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
   let difficulty: DifficultyFilter = prefs.difficulty ?? 'all';
   let length = LENGTHS.includes(prefs.length ?? 0) ? prefs.length! : 10;
   let recognitionAll = prefs.recognitionAll ?? false;
+  let weakOnly = prefs.weakOnly ?? false;
   let shortcuts: Shortcut[] = [];
+  /** Weak points of the user, from the saved sessions (refreshed after each session). */
+  let weak: ShortcutWeakness[] = [];
   const replayId = params?.get('replay') ?? null;
   /** Fixed queue of a replayed session (null: a random draw from the filters). */
   let replayQueue: Shortcut[] | null = null;
 
   function savePrefs(): void {
-    repository().setPreferences({ shortcuts: { ide, mode, category, difficulty, length, recognitionAll } });
+    repository().setPreferences({ shortcuts: { ide, mode, category, difficulty, length, recognitionAll, weakOnly } });
   }
 
   const setup = h('div', { class: 'setup' });
@@ -65,6 +70,7 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
         mode,
         attempts,
       });
+      await refreshWeak();
       return {
         actions: [
           { label: 'Rejouer', onClick: startSession, primary: true },
@@ -144,6 +150,13 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
       mode === 'real'
         ? h('p', { class: 'note' }, 'Attention : une fausse manœuvre sur Ctrl+W ou Ctrl+T agit sur le navigateur, la page ne peut pas l\'empêcher.')
         : null,
+      h(
+        'label',
+        { class: 'note' },
+        h('input', { type: 'checkbox', checked: weakOnly, onchange: (e: Event) => { weakOnly = (e.target as HTMLInputElement).checked; savePrefs(); renderSetup(); } }),
+        ` Mes points faibles : ${Math.round(WEAK_SHARE * 100)} % de raccourcis ratés ou lents, ${Math.round((1 - WEAK_SHARE) * 100)} % de rappel au hasard`,
+      ),
+      weakOnly ? h('p', { class: 'note weak-info' }, weakInfo(available)) : null,
       h('p', { class: 'note' }, 'Nouveau sur un éditeur ? Commence par l\'onglet ', h('a', { href: '#/tutorials' }, 'Tutoriels'), '.'),
       available.length === 0
         ? h(
@@ -165,8 +178,24 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
     renderSetup();
   }
 
+  async function refreshWeak(): Promise<void> {
+    weak = weakShortcuts(await repository().listSessions());
+  }
+
+  /** What the weak-points mode will do with the current selection. */
+  function weakInfo(available: readonly Shortcut[]): string {
+    const ids = new Set(available.map((s) => s.id));
+    const n = weak.filter((w) => ids.has(w.shortcutId)).length;
+    if (n === 0) {
+      return 'Pas encore assez d\'historique pour cette sélection (aucun raccourci raté ou lent) : le tirage sera aléatoire.';
+    }
+    const used = Math.min(n, Math.round(Math.min(length, available.length) * WEAK_SHARE));
+    return `${n} point${n > 1 ? 's' : ''} faible${n > 1 ? 's' : ''} dans cette sélection : ${used} dans la prochaine session, le reste au hasard.`;
+  }
+
   async function load(): Promise<void> {
     shortcuts = await repository().listShortcuts(ide);
+    await refreshWeak();
     renderSetup();
   }
 
@@ -189,7 +218,11 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
   }
 
   function startSession(): void {
-    const queue = replayQueue ? shuffle(replayQueue) : shuffle(pool()).slice(0, length);
+    const queue = replayQueue
+      ? shuffle(replayQueue)
+      : weakOnly
+        ? buildWeakQueue(pool(), weak, length).queue
+        : shuffle(pool()).slice(0, length);
     if (queue.length === 0) return;
     setup.hidden = true;
     drill.start(queue);

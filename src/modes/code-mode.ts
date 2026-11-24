@@ -6,6 +6,7 @@ import type { DifficultyFilter, TypingFilter } from '../engine/filters.ts';
 import { compareToBest, ghostProgress, personalBest } from '../engine/ghost.ts';
 import { producesText } from '../engine/keys.ts';
 import { round } from '../engine/metrics.ts';
+import { itemWeights, missedCharWeights, weightedPick } from '../engine/weakness.ts';
 import { TypingSession } from '../engine/typing.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
 import type { TypingSessionResult, TypingSource } from '../storage/repository.ts';
@@ -44,6 +45,10 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     tag: saved0.tag ?? DEFAULT_TYPING_FILTER.tag,
     query: saved0.query ?? DEFAULT_TYPING_FILTER.query,
   };
+  /** Favour items rich in the characters the user misses ("points faibles"). */
+  let weakFocus = saved0.weakFocus ?? false;
+  /** Share of the typing mistakes per character, from the saved sessions. */
+  let charWeights = new Map<string, number>();
   let items: TypingItem[] = [];
   let item: TypingItem | null = null;
   let session: TypingSession | null = null;
@@ -73,6 +78,9 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   // Snippets written like the user's school projects carry the "ecole" tag.
   const schoolCheckbox = h('input', { type: 'checkbox', checked: filter.schoolOnly });
   const schoolToggle = h('label', { class: 'check', hidden: true }, schoolCheckbox, ' Style école seulement');
+  const weakCheckbox = h('input', { type: 'checkbox', checked: weakFocus });
+  const weakToggle = h('label', { class: 'check' }, weakCheckbox, ' Privilégier mes caractères ratés');
+  const weakNote = h('p', { class: 'note weak-info' });
   const nextButton = h('button', { type: 'button' }, 'Autre extrait');
   const itemTitle = h('div', { class: 'item-title' });
   const stats = {
@@ -106,8 +114,9 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   append(
     root,
     h('header', { class: 'mode-header' }, h('h1', {}, opts.title), h('p', { class: 'intro' }, opts.intro)),
-    h('div', { class: 'toolbar' }, sourceSelect, difficultySelect, tagSelect, searchInput, schoolToggle, nextButton),
+    h('div', { class: 'toolbar' }, sourceSelect, difficultySelect, tagSelect, searchInput, schoolToggle, weakToggle, nextButton),
     countNote,
+    weakNote,
     itemTitle,
     h(
       'div',
@@ -232,7 +241,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   }
 
   function savePrefs(): void {
-    repository().setPreferences({ [opts.prefsKey]: { source, ...filter } });
+    repository().setPreferences({ [opts.prefsKey]: { source, ...filter, weakFocus } });
   }
 
   function matching(): TypingItem[] {
@@ -269,7 +278,24 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     const pool = matching();
     if (pool.length === 0) return null;
     const others = pool.length > 1 ? pool.filter((i) => i.id !== item?.id) : pool;
+    if (weakFocus) return weightedPick(others, itemWeights(others, charWeights));
     return others[Math.floor(Math.random() * others.length)];
+  }
+
+  function updateWeakNote(): void {
+    if (!weakFocus) {
+      weakNote.textContent = '';
+      return;
+    }
+    const top = [...charWeights.keys()].slice(0, 6).map(displayChar);
+    weakNote.textContent = top.length
+      ? `Les extraits riches en ${top.join(' ')} sortent plus souvent (tes caractères les plus ratés).`
+      : 'Pas encore de faute enregistrée : le tirage reste aléatoire.';
+  }
+
+  async function loadWeakness(): Promise<void> {
+    charWeights = missedCharWeights(await repository().listSessions());
+    updateWeakNote();
   }
 
   /** Back to the defaults: every length, school style when the language has it. */
@@ -285,6 +311,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   /** `wanted`: an item id asked by the URL, started whatever the filters. */
   async function loadSource(wanted: string | null = null): Promise<void> {
     items = await repository().listTypingItems(source);
+    await loadWeakness();
     schoolToggle.hidden = !items.some(isSchoolStyle);
     buildTagSelect();
     updateCount();
@@ -317,6 +344,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
       append(result, h('p', { class: 'save-error' }, SAVE_FAILED_MESSAGE));
     }
     if (!best || res.durationMs < best.durationMs) best = res;
+    if (weakFocus) void loadWeakness();
   }
 
   function verdict(res: TypingSessionResult): { text: string; tone: string } {
@@ -430,6 +458,11 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   searchInput.addEventListener('change', () => {
     filter.query = searchInput.value;
     onFilterChange();
+  });
+  weakCheckbox.addEventListener('change', () => {
+    weakFocus = weakCheckbox.checked;
+    savePrefs();
+    void loadWeakness().then(() => start(pickRandom()));
   });
   schoolCheckbox.addEventListener('change', () => {
     filter.schoolOnly = schoolCheckbox.checked;

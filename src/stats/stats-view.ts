@@ -164,7 +164,7 @@ export function renderStats(root: HTMLElement): Cleanup {
     if (s.tutorialId) {
       return h('a', { href: `#/tutorials?ide=${s.ide}&lesson=${encodeURIComponent(s.tutorialId)}` }, 'Revoir la leçon');
     }
-    if (!s.attempts.some((a) => shortcuts.has(a.shortcutId))) return null;
+    if (s.mode === 'mixed' || !s.attempts.some((a) => shortcuts.has(a.shortcutId))) return null;
     return h('a', { href: `#/shortcuts?replay=${encodeURIComponent(s.id)}`, 'aria-label': `Rejouer cette session de raccourcis ${IDE_LABELS[s.ide]}` }, 'Rejouer');
   }
 
@@ -346,7 +346,7 @@ export function renderStats(root: HTMLElement): Cleanup {
                 return h('tr', {},
                   h('td', {}, formatDate(s.date)),
                   h('td', {}, `Raccourcis ${IDE_LABELS[s.ide]}`),
-                  h('td', {}, s.mode === 'real' ? 'frappe réelle' : s.mode === 'recognition' ? 'reconnaissance' : 'tutoriel'),
+                  h('td', {}, s.mode === 'real' ? 'frappe réelle' : s.mode === 'recognition' ? 'reconnaissance' : s.tutorialId ? 'tutoriel' : 'tutoriel, révision des erreurs'),
                   h('td', { class: 'num' }, `${ok.length} / ${s.attempts.length}, ${ok.length ? formatSeconds(average(ok.map((a) => a.timeMs))) : '–'}`),
                   h('td', { class: 'replay' }, replayLink(s, items, shortcuts)),
                 );
