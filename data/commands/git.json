@@ -310,5 +310,185 @@
     ],
     "code": "git merge --no-ff -m \"Merge login form\" feature/login-form",
     "source": "https://git-scm.com/docs/git-merge"
+  },
+  {
+    "id": "git-log-follow-patch",
+    "language": "git",
+    "title": "Historique d'un fichier malgre les renommages",
+    "difficulty": 2,
+    "tags": [
+      "log",
+      "historique"
+    ],
+    "code": "git log --follow -p -- src/app.ts",
+    "source": "https://git-scm.com/docs/git-log"
+  },
+  {
+    "id": "git-switch-previous",
+    "language": "git",
+    "title": "Revenir a la branche precedente",
+    "difficulty": 1,
+    "tags": [
+      "switch",
+      "branche"
+    ],
+    "code": "git switch -",
+    "source": "https://git-scm.com/docs/git-switch"
+  },
+  {
+    "id": "git-restore-source",
+    "language": "git",
+    "title": "Restaurer un fichier depuis un commit",
+    "difficulty": 2,
+    "tags": [
+      "restore",
+      "annuler"
+    ],
+    "code": "git restore --source=HEAD~2 src/app.ts",
+    "source": "https://git-scm.com/docs/git-restore"
+  },
+  {
+    "id": "git-stash-show-patch",
+    "language": "git",
+    "title": "Voir le contenu d'un stash",
+    "difficulty": 2,
+    "tags": [
+      "stash",
+      "diff"
+    ],
+    "code": "git stash show -p stash@{1}",
+    "source": "https://git-scm.com/docs/git-stash"
+  },
+  {
+    "id": "git-reflog-show",
+    "language": "git",
+    "title": "Journal des references d'une branche",
+    "difficulty": 1,
+    "tags": [
+      "reflog",
+      "recuperation"
+    ],
+    "code": "git reflog show main",
+    "source": "https://git-scm.com/docs/git-reflog"
+  },
+  {
+    "id": "git-commit-fixup",
+    "language": "git",
+    "title": "Commit de correction pour un commit precis",
+    "difficulty": 2,
+    "tags": [
+      "commit",
+      "fixup"
+    ],
+    "code": "git commit --fixup=a1b2c3d",
+    "source": "https://git-scm.com/docs/git-commit"
+  },
+  {
+    "id": "git-rebase-autosquash",
+    "language": "git",
+    "title": "Rebase interactif qui range les fixup",
+    "difficulty": 2,
+    "tags": [
+      "rebase",
+      "fixup"
+    ],
+    "code": "git rebase -i --autosquash main",
+    "source": "https://git-scm.com/docs/git-rebase"
+  },
+  {
+    "id": "git-pull-rebase",
+    "language": "git",
+    "title": "Recuperer et rejouer ses commits",
+    "difficulty": 2,
+    "tags": [
+      "pull",
+      "rebase"
+    ],
+    "code": "git pull --rebase origin main",
+    "source": "https://git-scm.com/docs/git-pull"
+  },
+  {
+    "id": "git-show-stat",
+    "language": "git",
+    "title": "Fichiers modifies par l'avant-dernier commit",
+    "difficulty": 1,
+    "tags": [
+      "show",
+      "stat"
+    ],
+    "code": "git show --stat HEAD~1",
+    "source": "https://git-scm.com/docs/git-show"
+  },
+  {
+    "id": "git-shortlog-summary",
+    "language": "git",
+    "title": "Nombre de commits par auteur",
+    "difficulty": 2,
+    "tags": [
+      "shortlog",
+      "auteur"
+    ],
+    "code": "git shortlog -sn --no-merges",
+    "source": "https://git-scm.com/docs/git-shortlog"
+  },
+  {
+    "id": "git-revert-no-edit",
+    "language": "git",
+    "title": "Annuler un commit par un nouveau commit",
+    "difficulty": 2,
+    "tags": [
+      "revert",
+      "annuler"
+    ],
+    "code": "git revert --no-edit a1b2c3d",
+    "source": "https://git-scm.com/docs/git-revert"
+  },
+  {
+    "id": "git-branch-verbose",
+    "language": "git",
+    "title": "Branches avec leur branche distante suivie",
+    "difficulty": 1,
+    "tags": [
+      "branch",
+      "upstream"
+    ],
+    "code": "git branch -vv",
+    "source": "https://git-scm.com/docs/git-branch"
+  },
+  {
+    "id": "git-describe-last-tag",
+    "language": "git",
+    "title": "Dernier tag atteignable",
+    "difficulty": 2,
+    "tags": [
+      "describe",
+      "tag"
+    ],
+    "code": "git describe --tags --abbrev=0",
+    "source": "https://git-scm.com/docs/git-describe"
+  },
+  {
+    "id": "git-grep-line-number",
+    "language": "git",
+    "title": "Chercher dans les fichiers suivis",
+    "difficulty": 2,
+    "tags": [
+      "grep",
+      "recherche"
+    ],
+    "code": "git grep -n \"TODO\" -- src/",
+    "source": "https://git-scm.com/docs/git-grep"
+  },
+  {
+    "id": "git-config-default-branch",
+    "language": "git",
+    "title": "Branche par defaut des nouveaux depots",
+    "difficulty": 2,
+    "tags": [
+      "config",
+      "init"
+    ],
+    "code": "git config set --global init.defaultBranch main",
+    "source": "https://git-scm.com/docs/git-config"
   }
 ]
