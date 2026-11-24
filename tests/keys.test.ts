@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comboFromEvent, sameCombo } from '../src/engine/keys.ts';
+import { comboFromEvent, producesText, sameCombo } from '../src/engine/keys.ts';
 import type { KeyEventLike } from '../src/engine/keys.ts';
 
 function ev(key: string, code: string, mods: Partial<KeyEventLike> = {}): KeyEventLike {
@@ -83,5 +83,19 @@ describe('sameCombo', () => {
     expect(sameCombo(['Ctrl', 'K'], ['Ctrl', 'K'])).toBe(true);
     expect(sameCombo(['Ctrl', 'K'], ['Ctrl', 'Shift', 'K'])).toBe(false);
     expect(sameCombo(['Ctrl', 'K'], ['Ctrl', 'C'])).toBe(false);
+  });
+});
+
+describe('producesText', () => {
+  it('accepts characters and dead keys (Swiss French ^ ` ~ ¨ ´)', () => {
+    for (const k of ['a', 'é', '{', ' ', 'Dead']) expect(producesText(k), k).toBe(true);
+  });
+
+  it('rejects named keys', () => {
+    for (const k of ['Enter', 'Shift', 'AltGraph', 'Tab', 'F5', 'ArrowLeft']) expect(producesText(k), k).toBe(false);
+  });
+
+  it('never turns a dead key into a shortcut step', () => {
+    expect(comboFromEvent(ev('Dead', 'Equal'))).toBeNull();
   });
 });

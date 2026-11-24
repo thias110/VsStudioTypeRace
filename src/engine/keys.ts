@@ -111,6 +111,16 @@ export function comboFromEvent(e: KeyEventLike): string[] | null {
   return combo;
 }
 
+/**
+ * True when a key event produces (or starts) text: one character, or a dead key. On the Swiss
+ * French layout ^ ` ~ ¨ ´ are dead keys: keydown reports "Dead" and the character only comes
+ * with the next key, through the input event. Such a key must reach the typing field, not be
+ * dropped as a named key.
+ */
+export function producesText(key: string): boolean {
+  return key === 'Dead' || [...key].length === 1;
+}
+
 export function sameCombo(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((k, i) => k === b[i]);
 }

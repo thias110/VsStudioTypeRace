@@ -7,7 +7,7 @@ import { PASS_RATE, lessonShortcuts, lessonStatus, modeFor, nextLesson } from '.
 import type { LessonRun, LessonStatus } from '../engine/tutorial.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
 import type { ShortcutSessionResult } from '../storage/repository.ts';
-import { append, clear, formatPercent, h } from '../ui/dom.ts';
+import { append, clear, formatPercent, h, tableWrap } from '../ui/dom.ts';
 import type { Cleanup } from '../ui/dom.ts';
 import { IDE_LABELS, SAVE_FAILED_MESSAGE } from '../ui/labels.ts';
 import { shortcutView } from './recognition-mode.ts';
@@ -138,21 +138,23 @@ export function renderTutorialMode(root: HTMLElement): Cleanup {
       ),
       h('h2', {}, `Leçon ${t.order} : ${t.title}`),
       h('p', { class: 'intro' }, t.goal),
-      h(
-        'table',
-        { class: 'lesson-steps' },
-        h('tr', {}, h('th', {}, 'Raccourci'), h('th', {}, 'Action'), h('th', {}, 'Quand l\'utiliser')),
-        ...t.steps.map((step) => {
-          const s = byId.get(step.shortcut);
-          if (!s) return null;
-          return h(
-            'tr',
-            {},
-            h('td', {}, shortcutView(s)),
-            h('td', {}, s.action, modeFor(s) === 'recognition' ? h('span', { class: 'badge', title: 'Bloqué par le navigateur ou dépendant du clavier suisse : pratiqué en choisissant parmi 4.' }, 'reconnaissance') : null),
-            h('td', {}, step.tip),
-          );
-        }),
+      tableWrap(
+        h(
+          'table',
+          { class: 'lesson-steps' },
+          h('tr', {}, h('th', {}, 'Raccourci'), h('th', {}, 'Action'), h('th', {}, 'Quand l\'utiliser')),
+          ...t.steps.map((step) => {
+            const s = byId.get(step.shortcut);
+            if (!s) return null;
+            return h(
+              'tr',
+              {},
+              h('td', {}, shortcutView(s)),
+              h('td', {}, s.action, modeFor(s) === 'recognition' ? h('span', { class: 'badge', title: 'Bloqué par le navigateur ou dépendant du clavier suisse : pratiqué en choisissant parmi 4.' }, 'reconnaissance') : null),
+              h('td', {}, step.tip),
+            );
+          }),
+        ),
       ),
       t.tips?.length ? h('div', { class: 'section' }, h('h3', {}, 'Astuces'), h('ul', {}, ...t.tips.map((tip) => h('li', {}, tip)))) : null,
       h('p', { class: 'note' }, 'Source : ', h('a', { href: t.source, target: '_blank', rel: 'noreferrer' }, 'documentation officielle')),

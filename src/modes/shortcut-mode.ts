@@ -17,7 +17,7 @@ export function segmented<T extends string>(options: [T, string][], current: T, 
     'div',
     { class: 'segmented' },
     ...options.map(([value, label]) =>
-      h('button', { type: 'button', class: value === current ? 'active' : '', onclick: () => onPick(value) }, label),
+      h('button', { type: 'button', class: value === current ? 'active' : '', 'aria-pressed': String(value === current), onclick: () => onPick(value) }, label),
     ),
   );
 }
@@ -120,8 +120,22 @@ export function renderShortcutMode(root: HTMLElement): Cleanup {
         ? h('p', { class: 'note' }, 'Attention : une fausse manœuvre sur Ctrl+W ou Ctrl+T agit sur le navigateur, la page ne peut pas l\'empêcher.')
         : null,
       h('p', { class: 'note' }, 'Nouveau sur un éditeur ? Commence par l\'onglet ', h('a', { href: '#/tutorials' }, 'Tutoriels'), '.'),
+      available.length === 0
+        ? h(
+            'div',
+            { class: 'empty-state' },
+            h('p', {}, 'Aucun raccourci ne correspond à ces filtres.'),
+            h('div', { class: 'toolbar' }, h('button', { type: 'button', onclick: resetFilters }, 'Réinitialiser les filtres')),
+          )
+        : null,
       h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'primary', disabled: available.length === 0, onclick: startSession }, 'Commencer')),
     );
+  }
+
+  function resetFilters(): void {
+    category = 'all';
+    recognitionAll = false;
+    renderSetup();
   }
 
   async function load(): Promise<void> {

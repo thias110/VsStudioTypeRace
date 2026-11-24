@@ -5,7 +5,7 @@ import type { Ide, Shortcut } from '../data/schema.ts';
 import { comboFromEvent, keyLabel } from '../engine/keys.ts';
 import { ShortcutPrompt, recognitionChoices, summarizeAttempts } from '../engine/session.ts';
 import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
-import { append, clear, formatPercent, formatSeconds, h, kbd } from '../ui/dom.ts';
+import { append, clear, formatPercent, formatSeconds, h, kbd, tableWrap } from '../ui/dom.ts';
 import { IDE_LABELS } from '../ui/labels.ts';
 import { renderChoices, shortcutView } from './recognition-mode.ts';
 
@@ -169,11 +169,14 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
         h('div', {}, h('span', {}, 'Temps moyen (réussis)'), h('strong', {}, summary.correct ? formatSeconds(summary.averageCorrectMs) : '–')),
       ),
       missed.length
-        ? h(
-            'table',
-            { class: 'section' },
-            h('tr', {}, h('th', {}, 'À revoir'), h('th', {}, 'Raccourci')),
-            ...missed.map((s) => h('tr', {}, h('td', {}, s.action), h('td', {}, shortcutView(s)))),
+        ? tableWrap(
+            h(
+              'table',
+              {},
+              h('tr', {}, h('th', {}, 'À revoir'), h('th', {}, 'Raccourci')),
+              ...missed.map((s) => h('tr', {}, h('td', {}, s.action), h('td', {}, shortcutView(s)))),
+            ),
+            'table-wrap section',
           )
         : h('p', {}, 'Sans faute.'),
       done.warning ? h('p', { class: 'save-error' }, done.warning) : null,

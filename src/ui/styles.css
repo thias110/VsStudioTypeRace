@@ -83,6 +83,22 @@ a { color: var(--ink); text-underline-offset: 3px; text-decoration-thickness: 1p
 a:hover { text-decoration-thickness: 2px; }
 
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+main:focus { outline: none; }
+
+/* Skip link: hidden until focused with Tab. */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 20;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--on-ink);
+  border-radius: var(--radius-key);
+  font-weight: 650;
+  text-decoration: none;
+}
+.skip-link:focus { top: 8px; }
 
 /* ----- navigation ----- */
 .topnav {
@@ -182,6 +198,24 @@ select, button {
 select { padding-right: 32px; }
 button { cursor: pointer; font-weight: 550; }
 button:hover:not(:disabled) { border-color: var(--ink); }
+/* Links styled as buttons (navigation from an empty state). */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 550;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-key);
+  background: var(--surface);
+  text-decoration: none;
+}
+a.button:hover { border-color: var(--ink); }
+a.button.primary { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+a.button.primary:hover { background: var(--ink-hover); border-color: var(--ink-hover); }
+.empty-state { background: var(--surface); border-radius: var(--radius-slab); padding: 22px 24px; max-width: 70ch; }
+.empty-state p { margin: 0; }
 button.primary { background: var(--ink); border-color: var(--ink); color: var(--on-ink); padding: 8px 18px; }
 button.primary:hover:not(:disabled) { background: var(--ink-hover); border-color: var(--ink-hover); }
 button:disabled { opacity: 0.45; cursor: default; }
@@ -432,6 +466,10 @@ kbd {
 .section { margin-top: 36px; }
 .section h2 { font-size: 20px; margin: 0 0 12px; }
 .two-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px 40px; }
+/* Wide tables scroll inside their box on small screens. */
+.table-wrap { overflow-x: auto; max-width: 100%; }
+.blocked-note { color: var(--red); font-weight: 650; margin: 10px 0 0; min-height: 0; }
+.blocked-note:empty { margin: 0; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
 th, td { text-align: left; padding: 9px 10px 9px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: middle; }
 th { color: var(--graphite); font-weight: 500; font-size: 14px; border-bottom-color: var(--rule); }

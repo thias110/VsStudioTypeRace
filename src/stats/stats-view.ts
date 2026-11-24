@@ -6,7 +6,7 @@ import { repository } from '../storage/repository.ts';
 import type { SessionResult } from '../storage/repository.ts';
 import { displayChar } from '../modes/code-mode.ts';
 import { shortcutView } from '../modes/recognition-mode.ts';
-import { append, clear, formatDate, formatPercent, formatSeconds, h } from '../ui/dom.ts';
+import { append, clear, formatDate, formatPercent, formatSeconds, h, tableWrap } from '../ui/dom.ts';
 import type { Cleanup } from '../ui/dom.ts';
 import { IDE_LABELS, sourceLabel } from '../ui/labels.ts';
 import {
@@ -32,7 +32,8 @@ function card(label: string, value: string): HTMLElement {
 }
 
 function section(title: string, ...content: (Node | null)[]): HTMLElement {
-  return h('section', { class: 'section' }, h('h2', {}, title), ...content);
+  const wrapped = content.map((c) => (c instanceof HTMLTableElement ? tableWrap(c) : c));
+  return h('section', { class: 'section' }, h('h2', {}, title), ...wrapped);
 }
 
 function empty(text: string): HTMLElement {
@@ -87,6 +88,25 @@ export function renderStats(root: HTMLElement): Cleanup {
     const times = shortcutSessionTimes(sc);
 
     clear(root);
+    if (sessions.length === 0) {
+      append(
+        root,
+        h('header', { class: 'mode-header' }, h('h1', {}, 'Statistiques'), h('p', { class: 'intro' }, 'Aucune session enregistrée dans ce navigateur pour l\'instant.')),
+        h(
+          'div',
+          { class: 'empty-state' },
+          h('p', {}, 'Tes vitesses, ta précision et tes raccourcis ratés apparaîtront ici après ta première session.'),
+          h(
+            'div',
+            { class: 'toolbar' },
+            h('a', { class: 'button primary', href: '#/code' }, 'Taper un extrait'),
+            h('a', { class: 'button', href: '#/shortcuts' }, 'S\'entraîner aux raccourcis'),
+            h('a', { class: 'button', href: '#/tutorials' }, 'Suivre un tutoriel'),
+          ),
+        ),
+      );
+      return;
+    }
     append(
       root,
       h('header', { class: 'mode-header' }, h('h1', {}, 'Statistiques'), h('p', { class: 'intro' }, `${sessions.length} sessions enregistrées dans ce navigateur.`)),

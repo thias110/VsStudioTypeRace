@@ -38,9 +38,18 @@ function navigate(): void {
   cleanup?.();
   cleanup = routes[route](app);
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-route]')) {
-    link.classList.toggle('active', link.dataset.route === route);
+    const active = link.dataset.route === route;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   }
 }
+
+// Skip link: the hash is used for routing, so focus the content instead of following "#app".
+document.getElementById('skip-link')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  app.focus();
+});
 
 // ----- theme: dark by default, the choice is kept by the repository -----
 const themeToggle = document.getElementById('theme-toggle') as HTMLButtonElement;

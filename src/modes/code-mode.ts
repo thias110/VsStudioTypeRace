@@ -2,6 +2,7 @@
 // type a snippet character by character, TypeRacer style.
 import type { TypingItem } from '../data/schema.ts';
 import { compareToBest, ghostProgress, personalBest } from '../engine/ghost.ts';
+import { producesText } from '../engine/keys.ts';
 import { round } from '../engine/metrics.ts';
 import { TypingSession } from '../engine/typing.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
@@ -84,6 +85,8 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     'aria-label': 'Zone de frappe',
   });
   const editor = h('div', { class: 'editor', tabindex: '-1' }, code, input, h('div', { class: 'focus-hint' }, 'Clique ici ou tape une touche pour commencer'));
+  // Said once when input stops after too many characters past a mistake (MAX_ERROR_RUN).
+  const blockedNote = h('p', { class: 'blocked-note', role: 'status', 'aria-live': 'polite' });
   // Live region: the verdict (and a failed save) is read out when the snippet is finished.
   const result = h('div', { class: 'result', hidden: true, 'aria-live': 'polite' });
 
@@ -107,6 +110,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
       ghostLabel,
     ),
     editor,
+    blockedNote,
     h('p', { class: 'hint' }, 'Tab insère l\'indentation attendue (4 espaces max). Retour arrière corrige, Ctrl+Retour arrière efface un mot. Échap recommence.'),
     result,
   );
@@ -162,6 +166,8 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     }
     stats.time.textContent = formatSeconds(elapsed);
     editor.classList.toggle('has-error', s.errorIndex !== -1);
+    const blockedText = s.blocked ? 'Trop de caractères après la faute : efface avec Retour arrière pour continuer.' : '';
+    if (blockedNote.textContent !== blockedText) blockedNote.textContent = blockedText;
   }
 
   function start(next: TypingItem | null): void {
@@ -171,7 +177,13 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     if (!item) {
       session = null;
       clear(code);
-      itemTitle.textContent = 'Aucun extrait pour ce filtre.';
+      blockedNote.textContent = '';
+      clear(itemTitle);
+      append(
+        itemTitle,
+        h('p', { class: 'empty' }, 'Aucun extrait ne correspond à ces filtres.'),
+        h('div', { class: 'toolbar' }, h('button', { type: 'button', onclick: resetFilters }, 'Réinitialiser les filtres')),
+      );
       return;
     }
     session = new TypingSession(item.code);
@@ -212,6 +224,15 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     if (pool.length === 0) return null;
     const others = pool.length > 1 ? pool.filter((i) => i.id !== item?.id) : pool;
     return others[Math.floor(Math.random() * others.length)];
+  }
+
+  /** Back to the defaults: every length, school style when the language has it. */
+  function resetFilters(): void {
+    difficulty = 'all';
+    difficultySelect.value = 'all';
+    schoolOnly = true;
+    schoolCheckbox.checked = true;
+    start(pickRandom());
   }
 
   async function loadSource(): Promise<void> {
@@ -354,14 +375,15 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     const target = e.target as HTMLElement | null;
     if (target === input || target?.closest('select, button, a, input, textarea')) return;
     if (e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.key.length === 1 || ['Enter', 'Tab', 'Backspace', 'Escape'].includes(e.key)) {
+    // A dead key (Swiss French ^ ` ~) only focuses the field: the next key composes the character there.
+    if (producesText(e.key) || ['Enter', 'Tab', 'Backspace', 'Escape'].includes(e.key)) {
       input.focus();
       if (e.key === 'Enter' && session && !session.finished) {
         e.preventDefault();
         session.type('\n', performance.now());
         refresh();
         if (session.finished) void finish();
-      } else if (e.key.length !== 1) {
+      } else if (!producesText(e.key)) {
         onKeyDown(e);
       }
     }

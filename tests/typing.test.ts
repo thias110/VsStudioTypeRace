@@ -132,4 +132,20 @@ describe('TypingSession', () => {
   it('rejects an empty text', () => {
     expect(() => new TypingSession('')).toThrow();
   });
+
+  it('reports when input is blocked after MAX_ERROR_RUN characters past a mistake', () => {
+    const s = new TypingSession('abcdefghijklmnop');
+    s.type('x', 0);
+    expect(s.snapshot().blocked).toBe(false);
+    s.type('y'.repeat(MAX_ERROR_RUN - 1), 0);
+    expect(s.snapshot().blocked).toBe(true);
+    s.backspace();
+    expect(s.snapshot().blocked).toBe(false);
+  });
+
+  it('is never blocked without a mistake', () => {
+    const s = new TypingSession('a'.repeat(MAX_ERROR_RUN * 2));
+    s.type('a'.repeat(MAX_ERROR_RUN + 1), 0);
+    expect(s.snapshot().blocked).toBe(false);
+  });
 });
