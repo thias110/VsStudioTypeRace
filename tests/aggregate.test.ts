@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_STATS_FILTER,
   byLanguage,
+  familyResults,
+  filterSessions,
+  masteryByCategory,
+  movingAveragePoints,
+  periodStart,
+  sanitizeStatsFilter,
+  scopeSources,
+  shortcutTimePoints,
+  typingFamily,
+  typingPoints,
   missedSymbols,
   mostMissedShortcuts,
   movingAverage,
@@ -9,6 +20,7 @@ import {
   slowestShortcuts,
   typingOverview,
 } from '../src/stats/aggregate.ts';
+import type { StatsFilter } from '../src/stats/aggregate.ts';
 import type { ShortcutSessionResult, TypingSessionResult } from '../src/storage/repository.ts';
 
 function typing(language: TypingSessionResult['language'], wpm: number, errors: Record<string, number> = {}): TypingSessionResult {
@@ -72,5 +84,102 @@ describe('shortcut aggregates', () => {
 describe('movingAverage', () => {
   it('averages over a sliding window', () => {
     expect(movingAverage([10, 20, 30, 40], 2)).toEqual([10, 15, 25, 35]);
+  });
+});
+
+describe('statistics filters', () => {
+  const at = (date: string, language: TypingSessionResult['language'], wpm = 40) => ({ ...typing(language, wpm), id: `${language}-${date}`, date });
+  const sc = (date: string, ide: 'vscode' | 'visualstudio') => ({ ...shortcuts([['a', true, 1000]]), id: `s-${date}-${ide}`, date, ide });
+  const sessions = [
+    at('2026-11-24T08:00:00Z', 'php'),
+    at('2026-11-20T08:00:00Z', 'git'),
+    at('2026-11-10T08:00:00Z', 'sql'),
+    sc('2026-11-23T08:00:00Z', 'vscode'),
+    sc('2026-10-01T08:00:00Z', 'visualstudio'),
+  ];
+  const ids = (f: Partial<StatsFilter>) => filterSessions(sessions, { ...DEFAULT_STATS_FILTER, ...f }, '2026-11-24', 0).map((s) => s.id);
+
+  it('keeps everything by default', () => {
+    expect(ids({})).toHaveLength(5);
+  });
+
+  it('filters by kind, never mixing snippets and command lines', () => {
+    expect(ids({ scope: 'code' })).toEqual(['php-2026-11-24T08:00:00Z', 'sql-2026-11-10T08:00:00Z']);
+    expect(ids({ scope: 'commands' })).toEqual(['git-2026-11-20T08:00:00Z']);
+    expect(ids({ scope: 'shortcuts' })).toHaveLength(2);
+  });
+
+  it('filters by language, module or IDE', () => {
+    expect(ids({ scope: 'code', source: 'sql' })).toEqual(['sql-2026-11-10T08:00:00Z']);
+    expect(ids({ scope: 'shortcuts', source: 'visualstudio' })).toEqual(['s-2026-10-01T08:00:00Z-visualstudio']);
+  });
+
+  it('filters by the last 7 or 30 local days, today included', () => {
+    expect(periodStart('7', '2026-11-24')).toBe('2026-11-18');
+    expect(periodStart('all', '2026-11-24')).toBeNull();
+    expect(ids({ period: '7' })).toHaveLength(3);
+    expect(ids({ period: '30' })).toHaveLength(4);
+    // 23:30 UTC on the 17th is the 18th in Geneva: inside the 7 days there only.
+    const edge = [at('2026-11-17T23:30:00Z', 'php')];
+    expect(filterSessions(edge, { ...DEFAULT_STATS_FILTER, period: '7' }, '2026-11-24', 0)).toHaveLength(0);
+    expect(filterSessions(edge, { ...DEFAULT_STATS_FILTER, period: '7' }, '2026-11-24', -60)).toHaveLength(1);
+  });
+
+  it('repairs an inconsistent filter', () => {
+    expect(sanitizeStatsFilter({ scope: 'code', source: 'vscode', period: '7' })).toEqual({ scope: 'code', source: 'all', period: '7' });
+    expect(sanitizeStatsFilter({ scope: 'x' as StatsFilter['scope'], period: '3' as StatsFilter['period'] })).toEqual(DEFAULT_STATS_FILTER);
+    expect(sanitizeStatsFilter(undefined)).toEqual(DEFAULT_STATS_FILTER);
+    expect(scopeSources('commands')).toEqual(['git', 'bash', 'powershell']);
+  });
+
+  it('tells snippets from command lines', () => {
+    expect(typingFamily('php')).toBe('code');
+    expect(typingFamily('powershell')).toBe('commands');
+    expect(typingFamily('removed-language')).toBeNull();
+    const rs = [at('2026-11-24T08:00:00Z', 'php', 50), at('2026-11-24T09:00:00Z', 'git', 20)];
+    expect(familyResults(rs, 'code').map((r) => r.wpm)).toEqual([50]);
+  });
+});
+
+describe('time series', () => {
+  it('places typing sessions on the time axis, oldest first, accuracy in %', () => {
+    const rs = [
+      { ...typing('php', 60), date: '2026-11-24T10:00:00Z' },
+      { ...typing('php', 40), date: '2026-11-22T10:00:00Z' },
+      { ...typing('php', 50), date: 'not a date' },
+    ];
+    expect(typingPoints(rs, 'wpm')).toEqual([
+      { t: Date.parse('2026-11-22T10:00:00Z'), v: 40, label: '' },
+      { t: Date.parse('2026-11-24T10:00:00Z'), v: 60, label: '' },
+    ]);
+    expect(typingPoints(rs, 'accuracy').map((p) => p.v)).toEqual([90, 90]);
+  });
+
+  it('averages the right answers of each shortcut session, in seconds', () => {
+    const s = { ...shortcuts([['a', true, 1000], ['b', true, 3000], ['c', false, 9000]]), date: '2026-11-24T10:00:00Z' };
+    const none = { ...shortcuts([['a', false, 1000]]), date: '2026-11-23T10:00:00Z' };
+    expect(shortcutTimePoints([s, none], () => 'x')).toEqual([{ t: Date.parse(s.date), v: 2, label: 'x' }]);
+  });
+
+  it('smooths the points without moving them', () => {
+    const pts = [{ t: 1, v: 10 }, { t: 2, v: 20 }, { t: 3, v: 30 }];
+    expect(movingAveragePoints(pts, 2).map((p) => [p.t, p.v])).toEqual([[1, 10], [2, 15], [3, 25]]);
+  });
+});
+
+describe('masteryByCategory', () => {
+  it('scores each category from the Leitner boxes, unseen counting as 0', () => {
+    const list = [
+      { id: 'a', category: 'édition' },
+      { id: 'b', category: 'édition' },
+      { id: 'c', category: 'navigation' },
+      { id: 'd', category: 'navigation' },
+    ];
+    const card = (box: 1 | 2 | 3 | 4 | 5) => ({ box, due: '2026-11-24', firstSeen: '2026-11-01', lastSeen: '2026-11-01', reviews: 1, lapses: 0 });
+    const srs = { version: 1 as const, cards: { 'shortcut:a': card(5), 'shortcut:b': card(4), 'shortcut:c': card(1) } };
+    expect(masteryByCategory(list, srs, ['édition', 'navigation', 'fichiers/fenêtres'])).toEqual([
+      { category: 'édition', total: 2, seen: 2, mastered: 2, score: (1 + 0.75) / 2 },
+      { category: 'navigation', total: 2, seen: 1, mastered: 0, score: 0 },
+    ]);
   });
 });

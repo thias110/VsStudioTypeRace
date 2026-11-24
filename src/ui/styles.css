@@ -27,6 +27,8 @@
   --key-top: #ffffff;
   --key-face: #f1f3f5;
   --key-edge: #aeb5bd;
+  /* Second curve of the charts (command lines next to code in ink). */
+  --chart-2: #1f5d9e;
 
   --sans: 'Archivo Variable', 'Segoe UI', system-ui, sans-serif;
   --mono: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace;
@@ -64,6 +66,7 @@
   --key-top: #3a4047;
   --key-face: #2e3339;
   --key-edge: #14171a;
+  --chart-2: #7db3ff;
   color-scheme: dark;
 }
 
@@ -496,8 +499,44 @@ th, td { text-align: left; padding: 9px 10px 9px 0; border-bottom: 1px solid var
 th { color: var(--graphite); font-weight: 500; font-size: 14px; border-bottom-color: var(--rule); }
 td.replay { text-align: right; white-space: nowrap; padding-right: 0; padding-left: 12px; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; }
-.chart { background: var(--surface); border-radius: var(--radius-slab); padding: 14px 10px 8px; }
+.chart { background: var(--surface); border-radius: var(--radius-slab); padding: 10px 10px 8px; }
 .chart svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
+.chart svg .grid { stroke: var(--rule-soft); }
+.chart svg .axis { fill: var(--graphite); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart svg .marker-rule { stroke: var(--graphite); stroke-dasharray: 2 3; }
+.chart svg .marker-dot { fill: var(--surface); stroke-width: 3; }
+.chart-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 6px; padding: 0 4px; font-size: 14px; font-weight: 600; }
+.chart-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.chart-legend .swatch { width: 18px; height: 4px; border-radius: 2px; background: var(--swatch); }
+.chart-legend .swatch.trend { height: 0; border-top: 3px dashed var(--swatch); background: none; }
+.chart-plot { position: relative; border-radius: var(--radius-key); }
+.chart-plot:focus-visible { outline-offset: 4px; }
+.chart-tip {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-8px, calc(-100% - 12px));
+  width: max-content;
+  max-width: min(320px, 80vw);
+  padding: 6px 10px;
+  background: var(--ink);
+  color: var(--on-ink);
+  border-radius: var(--radius-key);
+  font-size: 13px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.chart-tip.center { transform: translate(-50%, calc(-100% - 12px)); }
+.chart-tip.flip { transform: translate(calc(-100% + 8px), calc(-100% - 12px)); }
+.stats-filters { margin: 0 0 8px; }
+.stats-filters .toolbar { margin-bottom: 4px; }
+.three-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 40px; }
+.mastery h3 { margin: 0 0 8px; }
+.section .mastery-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.mastery-bars li { display: grid; grid-template-columns: minmax(7em, 1fr) minmax(60px, 2fr) auto; gap: 10px; align-items: center; font-size: 14px; }
+.mastery-count { font-variant-numeric: tabular-nums; color: var(--graphite); min-width: 4.5em; text-align: right; }
+.section .lesson-pips { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.lesson-pips li { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: var(--radius-key); font-size: 13px; font-weight: 650; color: var(--graphite); font-variant-numeric: tabular-nums; }
+.lesson-pips li.done { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
 
 /* ----- spaced repetition (Leitner boxes) ----- */
 .review-block { background: var(--surface); border-left: 6px solid var(--ink); padding: 14px 18px 6px; margin: 0 0 18px; border-radius: 0 var(--radius-slab) var(--radius-slab) 0; }

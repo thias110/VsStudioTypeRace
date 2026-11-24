@@ -8,6 +8,7 @@ import { isDayKey } from '../engine/day.ts';
 import { boundedGoalValue } from '../engine/daily.ts';
 import type { DifficultyFilter } from '../engine/filters.ts';
 import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
+import type { StatsFilter } from '../stats/aggregate.ts';
 import { applyAnswers, parseSrs, sessionAnswers, srsFromHistory } from '../engine/srs.ts';
 import type { SrsState } from '../engine/srs.ts';
 import { buildBackup, mergeSessions } from './backup.ts';
@@ -87,6 +88,8 @@ export interface Preferences {
   commands?: TypingPreferences;
   shortcuts?: ShortcutPreferences;
   daily?: DailyPreferences;
+  /** Filters of the Statistiques page. */
+  stats?: Partial<StatsFilter>;
 }
 
 export type ImportResult =
@@ -118,7 +121,7 @@ export interface Repository {
   setTheme(theme: Theme): void;
   /** Last filters of each screen (empty object when nothing is saved). Synchronous, like the theme. */
   getPreferences(): Preferences;
-  /** Replaces the given sections (`code`, `commands`, `shortcuts`, `daily`), keeps the others. */
+  /** Replaces the given sections (`code`, `commands`, `shortcuts`, `daily`, `stats`), keeps the others. */
   setPreferences(patch: Preferences): void;
   /**
    * Leitner boxes of the shortcuts and commands. Built from the history the first time (so
@@ -225,6 +228,18 @@ function dailyPreferences(x: unknown): DailyPreferences | undefined {
   };
 }
 
+const STATS_SCOPES: readonly unknown[] = ['all', 'code', 'commands', 'shortcuts'];
+const STATS_PERIODS: readonly unknown[] = ['7', '30', 'all'];
+
+function statsPreferences(x: unknown): Partial<StatsFilter> | undefined {
+  if (!isObject(x)) return undefined;
+  return {
+    ...pick(x, 'scope', (v) => STATS_SCOPES.includes(v)),
+    ...pick(x, 'source', isString),
+    ...pick(x, 'period', (v) => STATS_PERIODS.includes(v)),
+  };
+}
+
 /** Keeps only the known fields with the right type (the stored value may be edited, or older). */
 export function sanitizePreferences(x: unknown): Preferences {
   if (!isObject(x)) return {};
@@ -237,6 +252,8 @@ export function sanitizePreferences(x: unknown): Preferences {
   if (shortcuts) out.shortcuts = shortcuts;
   const daily = dailyPreferences(x.daily);
   if (daily) out.daily = daily;
+  const stats = statsPreferences(x.stats);
+  if (stats) out.stats = stats;
   return out;
 }
 

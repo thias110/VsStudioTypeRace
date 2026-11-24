@@ -58,10 +58,12 @@ const TEXT_PAIRS: [string, string][] = [
   ['green', 'paper'],
   ['green', 'surface'],
   ['green', 'green-wash'], // "Réussie" badge
-  ['on-ink', 'ink'], // primary buttons, active tab of a segmented control
+  ['on-ink', 'ink'], // primary buttons, active tab of a segmented control, chart tooltip
   ['on-red', 'red'], // mistyped character in the code
   ['slab-text', 'slab'],
   ['slab-muted', 'slab'], // end-of-line marker
+  ['chart-2', 'surface'], // second curve of the charts (commands), on the chart background
+  ['chart-2', 'paper'],
 ];
 
 /** VS Code Dark+ token colours used on the slab (see styles.css). */

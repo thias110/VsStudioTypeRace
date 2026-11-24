@@ -1,5 +1,9 @@
 // Pure aggregations over saved sessions, used by the statistics page.
+import { COMMAND_MODULES, IDES, SNIPPET_LANGUAGES } from '../data/schema.ts';
+import { addDays } from '../engine/day.ts';
+import { sessionDay } from '../engine/daily.ts';
 import { average } from '../engine/metrics.ts';
+import type { SrsState } from '../engine/srs.ts';
 import type { SessionResult, ShortcutSessionResult, TypingSessionResult } from '../storage/repository.ts';
 
 export function typingResults(sessions: readonly SessionResult[]): TypingSessionResult[] {
@@ -143,4 +147,140 @@ export function bestRuns(results: readonly TypingSessionResult[], limit = 5): Ty
     if (!b || r.wpm > b.wpm) best.set(r.itemId, r);
   }
   return [...best.values()].sort((a, b) => b.wpm - a.wpm).slice(0, limit);
+}
+
+// ----- filters of the statistics page -----
+
+/** What the page shows: everything, or one kind of practice. */
+export type StatsScope = 'all' | 'code' | 'commands' | 'shortcuts';
+/** Last 7 or 30 local days (today included), or the whole history. */
+export type StatsPeriod = '7' | '30' | 'all';
+
+export interface StatsFilter {
+  scope: StatsScope;
+  /** 'all', or within the scope: a snippet language, a command module or an IDE. */
+  source: string;
+  period: StatsPeriod;
+}
+
+export const DEFAULT_STATS_FILTER: StatsFilter = { scope: 'all', source: 'all', period: 'all' };
+export const STATS_SCOPES: readonly StatsScope[] = ['all', 'code', 'commands', 'shortcuts'];
+export const STATS_PERIODS: readonly StatsPeriod[] = ['7', '30', 'all'];
+
+/** The sources that can be picked within a scope. */
+export function scopeSources(scope: StatsScope): readonly string[] {
+  if (scope === 'code') return SNIPPET_LANGUAGES;
+  if (scope === 'commands') return COMMAND_MODULES;
+  if (scope === 'shortcuts') return IDES;
+  return [];
+}
+
+/** A typing session is a code snippet or a command line; never averaged together. */
+export type TypingFamily = 'code' | 'commands';
+
+export function typingFamily(language: string): TypingFamily | null {
+  if ((SNIPPET_LANGUAGES as readonly string[]).includes(language)) return 'code';
+  if ((COMMAND_MODULES as readonly string[]).includes(language)) return 'commands';
+  return null;
+}
+
+/** The filter with any inconsistent part reset (unknown scope, a source of another scope…). */
+export function sanitizeStatsFilter(x: Partial<StatsFilter> | undefined): StatsFilter {
+  const scope = STATS_SCOPES.includes(x?.scope as StatsScope) ? (x!.scope as StatsScope) : 'all';
+  const source = x?.source && scopeSources(scope).includes(x.source) ? x.source : 'all';
+  const period = STATS_PERIODS.includes(x?.period as StatsPeriod) ? (x!.period as StatsPeriod) : 'all';
+  return { scope, source, period };
+}
+
+/** First local day of the period, or null for the whole history. */
+export function periodStart(period: StatsPeriod, today: string): string | null {
+  return period === 'all' ? null : addDays(today, -(Number(period) - 1));
+}
+
+/** Sessions matching the filter, in the same order. `today`: the local day the period ends on. */
+export function filterSessions(sessions: readonly SessionResult[], filter: StatsFilter, today: string, offsetMinutes?: number): SessionResult[] {
+  const from = periodStart(filter.period, today);
+  return sessions.filter((s) => {
+    if (from !== null) {
+      const day = sessionDay(s, offsetMinutes);
+      if (day === null || day < from || day > today) return false;
+    }
+    if (filter.scope === 'all') return true;
+    if (filter.scope === 'shortcuts') return s.kind === 'shortcuts' && (filter.source === 'all' || s.ide === filter.source);
+    return s.kind === 'typing' && typingFamily(s.language) === filter.scope && (filter.source === 'all' || s.language === filter.source);
+  });
+}
+
+/** Typing results of one family only (code snippets or command lines). */
+export function familyResults(results: readonly TypingSessionResult[], family: TypingFamily): TypingSessionResult[] {
+  return results.filter((r) => typingFamily(r.language) === family);
+}
+
+/** A value at a moment, for the time charts. */
+export interface TimedValue {
+  /** Epoch milliseconds. */
+  t: number;
+  v: number;
+  /** What the point is (snippet title, IDE…), shown in the tooltip. */
+  label?: string;
+}
+
+/** One point per typing session: speed or accuracy (in %), oldest first; unreadable dates skipped. */
+export function typingPoints(
+  results: readonly TypingSessionResult[],
+  metric: 'wpm' | 'accuracy',
+  label: (r: TypingSessionResult) => string = () => '',
+): TimedValue[] {
+  return results
+    .map((r) => ({ t: Date.parse(r.date), v: metric === 'wpm' ? r.wpm : r.accuracy * 100, label: label(r) }))
+    .filter((p) => Number.isFinite(p.t))
+    .sort((a, b) => a.t - b.t);
+}
+
+/** Average answer time (seconds, right answers only) of each shortcut session, oldest first. */
+export function shortcutTimePoints(results: readonly ShortcutSessionResult[], label: (r: ShortcutSessionResult) => string = () => ''): TimedValue[] {
+  return results
+    .map((r) => ({ t: Date.parse(r.date), v: average(r.attempts.filter((a) => a.correct).map((a) => a.timeMs)) / 1000, label: label(r) }))
+    .filter((p) => Number.isFinite(p.t) && p.v > 0)
+    .sort((a, b) => a.t - b.t);
+}
+
+/** Moving average of the values of the points (same moments). */
+export function movingAveragePoints(points: readonly TimedValue[], window: number): TimedValue[] {
+  const avg = movingAverage(points.map((p) => p.v), window);
+  return points.map((p, i) => ({ t: p.t, v: avg[i], label: p.label }));
+}
+
+// ----- mastery -----
+
+export interface MasteryRow {
+  category: string;
+  total: number;
+  /** Shortcuts already answered at least once (they have a Leitner box). */
+  seen: number;
+  /** Shortcuts in box 4 or 5. */
+  mastered: number;
+  /** From 0 (all unseen or in box 1) to 1 (all in box 5): average of (box - 1) / 4. */
+  score: number;
+}
+
+/** Mastery of each category from the Leitner boxes, in the order of `categories`; empty ones skipped. */
+export function masteryByCategory(
+  shortcuts: readonly { id: string; category: string }[],
+  srs: SrsState,
+  categories: readonly string[],
+): MasteryRow[] {
+  return categories
+    .map((category) => {
+      const list = shortcuts.filter((s) => s.category === category);
+      const boxes = list.map((s) => srs.cards[`shortcut:${s.id}`]?.box ?? 0);
+      return {
+        category,
+        total: list.length,
+        seen: boxes.filter((b) => b > 0).length,
+        mastered: boxes.filter((b) => b >= 4).length,
+        score: list.length ? boxes.reduce((sum, b) => sum + (b > 0 ? (b - 1) / 4 : 0), 0) / list.length : 0,
+      };
+    })
+    .filter((r) => r.total > 0);
 }
