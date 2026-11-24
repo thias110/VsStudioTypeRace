@@ -29,6 +29,7 @@ const routes: Record<string, (root: HTMLElement, params: URLSearchParams) => Cle
       sources: COMMAND_MODULES.map((m) => ({ value: m, label: COMMAND_LABELS[m] })),
       prefsKey: 'commands',
       params,
+      spacedRepetition: true,
     }),
   tutorials: renderTutorialMode,
   shortcuts: renderShortcutMode,

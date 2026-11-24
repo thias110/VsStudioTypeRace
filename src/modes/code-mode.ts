@@ -3,9 +3,12 @@
 import type { TypingItem } from '../data/schema.ts';
 import { DEFAULT_TYPING_FILTER, filterTypingItems, isSchoolStyle, tagCounts } from '../engine/filters.ts';
 import type { DifficultyFilter, TypingFilter } from '../engine/filters.ts';
+import { localDayKey } from '../engine/day.ts';
 import { compareToBest, ghostProgress, personalBest } from '../engine/ghost.ts';
 import { producesText } from '../engine/keys.ts';
 import { round } from '../engine/metrics.ts';
+import { boxCounts, cardKey, dailyQueue, emptySrs, gradeCommand, nextCard } from '../engine/srs.ts';
+import type { DailyQueue, SrsState } from '../engine/srs.ts';
 import { itemWeights, missedCharWeights, weightedPick } from '../engine/weakness.ts';
 import { TypingSession } from '../engine/typing.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
@@ -13,6 +16,7 @@ import type { TypingSessionResult, TypingSource } from '../storage/repository.ts
 import { charClasses } from '../ui/highlight.ts';
 import { append, clear, formatPercent, formatSeconds, h } from '../ui/dom.ts';
 import { SAVE_FAILED_MESSAGE } from '../ui/labels.ts';
+import { boxMove, boxPips, boxSpread } from '../ui/srs-view.ts';
 import type { Cleanup } from '../ui/dom.ts';
 
 export interface TypingModeOptions {
@@ -23,6 +27,8 @@ export interface TypingModeOptions {
   prefsKey: 'code' | 'commands';
   /** From the URL (#/code?source=php&item=…): replay one item, e.g. from the statistics. */
   params?: URLSearchParams;
+  /** Command lines get a daily spaced-repetition review (Leitner boxes); code snippets do not. */
+  spacedRepetition?: boolean;
 }
 
 const DIFFICULTY_LABELS: Record<1 | 2 | 3, string> = { 1: 'court', 2: 'moyen', 3: 'long' };
@@ -56,6 +62,11 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   let baseClasses: string[] = [];
   let shownClasses: string[] = [];
   let saved = false;
+  /** Leitner boxes and every item of every source (the review mixes Git, bash and PowerShell). */
+  let srs: SrsState = emptySrs();
+  let allItems: TypingItem[] = [];
+  /** The daily review in progress (null: free practice). */
+  let review: { queue: TypingItem[]; index: number } | null = null;
 
   // ----- layout -----
   const sourceSelect = h(
@@ -75,6 +86,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   const tagSelect = h('select', { 'aria-label': 'Thème (tag)' });
   const searchInput = h('input', { type: 'search', class: 'search', placeholder: 'Rechercher un titre', 'aria-label': 'Rechercher dans les titres', value: filter.query, maxlength: 100 });
   const countNote = h('p', { class: 'note count', 'aria-live': 'polite' });
+  const reviewBar = h('section', { class: 'review-block', hidden: !opts.spacedRepetition, 'aria-label': 'Révision du jour' });
   // Snippets written like the user's school projects carry the "ecole" tag.
   const schoolCheckbox = h('input', { type: 'checkbox', checked: filter.schoolOnly });
   const schoolToggle = h('label', { class: 'check', hidden: true }, schoolCheckbox, ' Style école seulement');
@@ -83,6 +95,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   const weakNote = h('p', { class: 'note weak-info' });
   const nextButton = h('button', { type: 'button' }, 'Autre extrait');
   const itemTitle = h('div', { class: 'item-title' });
+  const filterBar = h('div', { class: 'toolbar' }, sourceSelect, difficultySelect, tagSelect, searchInput, schoolToggle, weakToggle, nextButton);
   const stats = {
     wpm: h('strong', {}, '–'),
     accuracy: h('strong', {}, '100 %'),
@@ -114,7 +127,8 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   append(
     root,
     h('header', { class: 'mode-header' }, h('h1', {}, opts.title), h('p', { class: 'intro' }, opts.intro)),
-    h('div', { class: 'toolbar' }, sourceSelect, difficultySelect, tagSelect, searchInput, schoolToggle, weakToggle, nextButton),
+    reviewBar,
+    filterBar,
     countNote,
     weakNote,
     itemTitle,
@@ -219,6 +233,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
         h('span', { class: 'badge' }, DIFFICULTY_LABELS[item.difficulty]),
         ...item.tags.map((t) => h('span', { class: t === 'ecole' ? 'tag school' : 'tag' }, t === 'ecole' ? 'style école' : t)),
         'source' in item ? h('a', { href: item.source, target: '_blank', rel: 'noreferrer' }, 'Documentation officielle') : null,
+        opts.spacedRepetition ? boxPips(srs.cards[cardKey('command', item.id)]?.box ?? null) : null,
       ),
     );
     buildCode();
@@ -267,8 +282,12 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     tagSelect.hidden = tags.length === 0;
   }
 
-  /** Called when a filter control changes. */
+  /** Called when a filter control changes (it ends a review in progress). */
   function onFilterChange(): void {
+    if (review) {
+      review = null;
+      renderReviewBar();
+    }
     savePrefs();
     updateCount();
     start(pickRandom());
@@ -309,6 +328,84 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   }
 
   /** `wanted`: an item id asked by the URL, started whatever the filters. */
+  function todayQueue(): DailyQueue {
+    // New cards come shortest first.
+    const keys = [...allItems].sort((a, b) => a.difficulty - b.difficulty).map((i) => cardKey('command', i.id));
+    return dailyQueue(srs, keys, localDayKey(new Date()));
+  }
+
+  /** The review bar: the button before the review, the position in the queue during it. */
+  function renderReviewBar(): void {
+    if (!opts.spacedRepetition) return;
+    clear(reviewBar);
+    // During the review the filters do not apply: hidden so they do not look active.
+    filterBar.hidden = review !== null;
+    countNote.hidden = review !== null;
+    if (review) {
+      append(
+        reviewBar,
+        h('h2', {}, `Révision du jour : ${Math.min(review.index + 1, review.queue.length)} sur ${review.queue.length}`),
+        h('p', { class: 'note' }, 'Toutes les commandes dues, tous modules confondus. Au moins 90 % de précision et 25 mots/min font monter d\'une boîte.'),
+        h('div', { class: 'toolbar' }, h('button', { type: 'button', onclick: quitReview }, 'Quitter la révision')),
+      );
+      return;
+    }
+    const q = todayQueue();
+    const n = q.entries.length;
+    append(
+      reviewBar,
+      h('h2', {}, 'Révision du jour'),
+      h(
+        'p',
+        { class: 'note' },
+        n
+          ? `${q.reviewCount} révision${q.reviewCount > 1 ? 's' : ''} et ${q.newCount} nouvelle${q.newCount > 1 ? 's' : ''} commande${q.newCount > 1 ? 's' : ''} (20 au plus). `
+          : 'Rien à réviser aujourd\'hui : reviens demain. ',
+        'Juste et rapide : la boîte suivante. Juste mais lent : même boîte. Moins de 90 % de précision : boîte 1.',
+      ),
+      h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'primary', disabled: n === 0, onclick: startReview }, `Révision du jour (${n} ${n > 1 ? 'dues' : 'due'})`)),
+      h('details', {}, h('summary', {}, 'Répartition dans les boîtes'), boxSpread(boxCounts(srs, allItems.map((i) => cardKey('command', i.id))))),
+    );
+  }
+
+  async function loadReview(): Promise<void> {
+    if (!opts.spacedRepetition) return;
+    const [state, lists] = await Promise.all([repository().getSrs(), Promise.all(opts.sources.map((s) => repository().listTypingItems(s.value)))]);
+    srs = state;
+    allItems = lists.flat();
+    renderReviewBar();
+  }
+
+  function startReview(): void {
+    const byKey = new Map(allItems.map((i) => [cardKey('command', i.id), i]));
+    const queue = todayQueue().entries.map((e) => byKey.get(e.key)).filter((i): i is TypingItem => i !== undefined);
+    if (queue.length === 0) return;
+    review = { queue, index: 0 };
+    renderReviewBar();
+    start(queue[0]);
+  }
+
+  function quitReview(): void {
+    review = null;
+    renderReviewBar();
+    start(pickRandom());
+  }
+
+  /** Next item: the next one of the review, or a random one from the filters. */
+  function goNext(): void {
+    if (review) {
+      review.index++;
+      if (review.index < review.queue.length) {
+        renderReviewBar();
+        start(review.queue[review.index]);
+        return;
+      }
+      review = null;
+      renderReviewBar();
+    }
+    start(pickRandom());
+  }
+
   async function loadSource(wanted: string | null = null): Promise<void> {
     items = await repository().listTypingItems(source);
     await loadWeakness();
@@ -345,6 +442,10 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     }
     if (!best || res.durationMs < best.durationMs) best = res;
     if (weakFocus) void loadWeakness();
+    if (opts.spacedRepetition) {
+      srs = await repository().getSrs();
+      if (!review) renderReviewBar();
+    }
   }
 
   function verdict(res: TypingSessionResult): { text: string; tone: string } {
@@ -354,9 +455,19 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     return { text: `${formatSeconds(cmp.lostMs)} derrière ton record (${Math.round(best!.wpm)} mots/min).`, tone: 'slower' };
   }
 
+  /** "Boîte 2 → 3": what this run does to the Leitner box of the command. */
+  function boxNote(res: TypingSessionResult): HTMLElement | null {
+    if (!opts.spacedRepetition) return null;
+    const card = srs.cards[cardKey('command', res.itemId)];
+    const after = nextCard(card, gradeCommand(res.accuracy, res.wpm), localDayKey(new Date()));
+    return h('p', { class: 'note' }, boxMove(card?.box ?? null, after.box), ' ', boxPips(after.box));
+  }
+
   function showResult(res: TypingSessionResult): void {
     const errors = Object.entries(res.errorsByChar).sort((a, b) => b[1] - a[1]).slice(0, 6);
     const v = verdict(res);
+    const last = review !== null && review.index + 1 >= review.queue.length;
+    const nextLabel = review ? (last ? 'Terminer la révision (Entrée)' : 'Commande suivante (Entrée)') : opts.prefsKey === 'code' ? 'Extrait suivant (Entrée)' : 'Commande suivante (Entrée)';
     clear(result);
     result.className = `result ${v.tone}`;
     // Shown before it is filled, so screen readers see the content change in the live region.
@@ -375,8 +486,9 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
       errors.length
         ? h('p', { class: 'misses' }, 'À travailler : ', ...errors.map(([ch, n]) => h('span', { class: 'miss' }, h('code', {}, displayChar(ch)), ` ${n} fois`)))
         : h('p', { class: 'misses' }, 'Aucune faute.'),
+      boxNote(res),
       h('div', { class: 'toolbar' },
-        h('button', { type: 'button', class: 'primary', onclick: () => start(pickRandom()) }, 'Extrait suivant (Entrée)'),
+        h('button', { type: 'button', class: 'primary', onclick: goNext }, nextLabel),
         h('button', { type: 'button', onclick: () => start(item) }, 'Recommencer (Échap)'),
       ),
     );
@@ -403,7 +515,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     if (session.finished) {
       if (e.key === 'Enter') {
         e.preventDefault();
-        start(pickRandom());
+        goNext();
       }
       return;
     }
@@ -437,6 +549,8 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   });
   sourceSelect.addEventListener('change', () => {
     source = sourceSelect.value as TypingSource;
+    review = null;
+    renderReviewBar();
     filter.tag = 'all';
     savePrefs();
     void loadSource();
@@ -468,7 +582,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     filter.schoolOnly = schoolCheckbox.checked;
     onFilterChange();
   });
-  nextButton.addEventListener('click', () => start(pickRandom()));
+  nextButton.addEventListener('click', goNext);
 
   // Typing anywhere on the page goes to the snippet (the key itself is not lost).
   function onWindowKeyDown(e: KeyboardEvent): void {
@@ -494,7 +608,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     if (session && !session.finished && session.snapshot().startedAt !== null) refresh();
   }, 250);
 
-  void loadSource(requestedItem);
+  void loadReview().then(() => loadSource(requestedItem));
 
   return () => {
     window.clearInterval(timer);

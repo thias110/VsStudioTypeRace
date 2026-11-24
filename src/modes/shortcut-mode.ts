@@ -5,13 +5,19 @@ import type { Category, Ide, Shortcut } from '../data/schema.ts';
 import { filterShortcutsByDifficulty } from '../engine/filters.ts';
 import type { DifficultyFilter } from '../engine/filters.ts';
 import { canPracticeForReal, shuffle } from '../engine/session.ts';
+import { localDayKey } from '../engine/day.ts';
+import { applyAnswer, boxCounts, cardKey, dailyQueue, emptySrs, gradeShortcut } from '../engine/srs.ts';
+import type { DailyQueue, SrsState } from '../engine/srs.ts';
+import { modeFor as lessonMode } from '../engine/tutorial.ts';
 import { WEAK_SHARE, buildWeakQueue, weakShortcuts } from '../engine/weakness.ts';
 import type { ShortcutWeakness } from '../engine/weakness.ts';
 import type { ShortcutMode } from '../engine/session.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
-import { append, clear, h } from '../ui/dom.ts';
+import { append, clear, h, tableWrap } from '../ui/dom.ts';
 import type { Cleanup } from '../ui/dom.ts';
 import { IDE_LABELS, SAVE_FAILED_MESSAGE } from '../ui/labels.ts';
+import { boxMove, boxPips, boxSpread } from '../ui/srs-view.ts';
+import { shortcutView } from './recognition-mode.ts';
 import { createShortcutDrill } from './shortcut-drill.ts';
 
 const LENGTHS = [5, 10, 20];
@@ -49,6 +55,23 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
   const replayId = params?.get('replay') ?? null;
   /** Fixed queue of a replayed session (null: a random draw from the filters). */
   let replayQueue: Shortcut[] | null = null;
+  /** Leitner boxes ("Révision du jour"), loaded with the shortcuts. */
+  let srs: SrsState = emptySrs();
+  /** True while the daily review runs: each shortcut is pressed for real when possible, like in the tutorials. */
+  let reviewing = false;
+
+  /** Review keys of the IDE's shortcuts, easiest first: the order in which new cards come. */
+  function srsKeys(): string[] {
+    return [...shortcuts].sort((a, b) => a.difficulty - b.difficulty).map((s) => cardKey('shortcut', s.id));
+  }
+
+  function todayQueue(): DailyQueue {
+    return dailyQueue(srs, srsKeys(), localDayKey(new Date()));
+  }
+
+  function boxOf(s: Shortcut) {
+    return srs.cards[cardKey('shortcut', s.id)]?.box ?? null;
+  }
 
   function savePrefs(): void {
     repository().setPreferences({ shortcuts: { ide, mode, category, difficulty, length, recognitionAll, weakOnly } });
@@ -60,22 +83,43 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
       return ide;
     },
     pool: () => shortcuts,
-    modeFor: () => mode,
+    get heading() {
+      return reviewing ? 'Révision du jour : boîte actuelle à côté de la catégorie' : undefined;
+    },
+    modeFor: (s) => (reviewing ? lessonMode(s) : mode),
+    badge: (s) => (reviewing ? boxPips(boxOf(s)) : null),
+    onAnswer: (attempt, s) => {
+      if (!reviewing) return null;
+      const key = cardKey('shortcut', s.id);
+      const before = srs.cards[key]?.box ?? null;
+      srs = applyAnswer(srs, { key, grade: gradeShortcut(attempt.correct, attempt.timeMs, attempt.mode), day: localDayKey(new Date()) });
+      void repository().saveSrs(srs);
+      return boxMove(before, srs.cards[key].box);
+    },
     onFinish: async (attempts) => {
+      const review = reviewing;
       const saved = await repository().saveSession({
         kind: 'shortcuts',
         id: newSessionId(),
         date: new Date().toISOString(),
         ide,
-        mode,
+        mode: review ? 'mixed' : mode,
         attempts,
+        ...(review ? { review: 'srs' as const } : {}),
       });
       await refreshWeak();
+      srs = await repository().getSrs();
+      const left = todayQueue().entries.length;
       return {
-        actions: [
-          { label: 'Rejouer', onClick: startSession, primary: true },
-          { label: 'Réglages', onClick: backToSetup },
-        ],
+        actions: review
+          ? [
+              ...(left ? [{ label: `Continuer la révision (${left})`, onClick: startReview, primary: true }] : []),
+              { label: 'Réglages', onClick: backToSetup, primary: left === 0 },
+            ]
+          : [
+              { label: 'Rejouer', onClick: startSession, primary: true },
+              { label: 'Réglages', onClick: backToSetup },
+            ],
         warning: saved ? undefined : SAVE_FAILED_MESSAGE,
       };
     },
@@ -127,6 +171,12 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
         'div',
         { class: 'toolbar' },
         segmented(IDES.map((i) => [i, IDE_LABELS[i]] as [Ide, string]), ide, (v) => { ide = v; savePrefs(); void load(); }),
+      ),
+      reviewBlock(),
+      h('h2', { class: 'setup-title' }, 'Entraînement libre'),
+      h(
+        'div',
+        { class: 'toolbar' },
         segmented<ShortcutMode>([['real', 'Frappe réelle'], ['recognition', 'Reconnaissance']], mode, (v) => { mode = v; savePrefs(); renderSetup(); }),
         categorySelect,
         difficultySelect,
@@ -167,7 +217,60 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
           )
         : null,
       h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'primary', disabled: available.length === 0, onclick: startSession }, 'Commencer')),
+      masteryDetails(),
     );
+  }
+
+  /** "Révision du jour": the due shortcuts of the IDE, in 5 Leitner boxes. */
+  function reviewBlock(): HTMLElement {
+    const q = todayQueue();
+    const n = q.entries.length;
+    return h(
+      'section',
+      { class: 'review-block', 'aria-labelledby': 'review-title' },
+      h('h2', { id: 'review-title' }, 'Révision du jour'),
+      h(
+        'p',
+        { class: 'note' },
+        n
+          ? `${q.reviewCount} révision${q.reviewCount > 1 ? 's' : ''} et ${q.newCount} nouveau${q.newCount > 1 ? 'x' : ''} pour ${IDE_LABELS[ide]} (20 au plus). `
+          : 'Rien à réviser aujourd\'hui pour cet éditeur : reviens demain. ',
+        'Juste et rapide : la boîte suivante, revue plus tard. Juste mais lent : même boîte. Erreur : retour en boîte 1.',
+      ),
+      h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'primary', disabled: n === 0, onclick: startReview }, `Révision du jour (${n} ${n > 1 ? 'dues' : 'due'})`)),
+      boxSpread(boxCounts(srs, srsKeys())),
+    );
+  }
+
+  /** Box of every shortcut of the IDE, by category. */
+  function masteryDetails(): HTMLElement {
+    const byCategory = CATEGORIES.map((c) => [c, shortcuts.filter((s) => s.category === c)] as const).filter(([, list]) => list.length > 0);
+    return h(
+      'details',
+      { class: 'mastery-details section' },
+      h('summary', {}, `Maîtrise de chaque raccourci ${IDE_LABELS[ide]} (boîtes de Leitner)`),
+      ...byCategory.map(([c, list]) =>
+        tableWrap(
+          h(
+            'table',
+            {},
+            h('caption', {}, c),
+            h('tr', {}, h('th', {}, 'Action'), h('th', {}, 'Raccourci'), h('th', {}, 'Boîte')),
+            ...list.map((s) => h('tr', {}, h('td', {}, s.action), h('td', {}, shortcutView(s)), h('td', {}, boxPips(boxOf(s))))),
+          ),
+        ),
+      ),
+    );
+  }
+
+  function startReview(): void {
+    const byKey = new Map(shortcuts.map((s) => [cardKey('shortcut', s.id), s]));
+    const queue = todayQueue().entries.map((e) => byKey.get(e.key)).filter((s): s is Shortcut => s !== undefined);
+    if (queue.length === 0) return;
+    replayQueue = null;
+    reviewing = true;
+    setup.hidden = true;
+    drill.start(queue);
   }
 
   function resetFilters(): void {
@@ -195,6 +298,7 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
 
   async function load(): Promise<void> {
     shortcuts = await repository().listShortcuts(ide);
+    srs = await repository().getSrs();
     await refreshWeak();
     renderSetup();
   }
@@ -206,6 +310,7 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
     ide = s.ide;
     mode = s.mode;
     shortcuts = await repository().listShortcuts(ide);
+    srs = await repository().getSrs();
     const byId = new Map(shortcuts.map((x) => [x.id, x]));
     const ids = [...new Set(s.attempts.map((a) => a.shortcutId))];
     const queue = ids.map((id) => byId.get(id)).filter((x): x is Shortcut => x !== undefined)
@@ -224,12 +329,14 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
         ? buildWeakQueue(pool(), weak, length).queue
         : shuffle(pool()).slice(0, length);
     if (queue.length === 0) return;
+    reviewing = false;
     setup.hidden = true;
     drill.start(queue);
   }
 
   function backToSetup(): void {
     replayQueue = null;
+    reviewing = false;
     drill.stop();
     setup.hidden = false;
     renderSetup();

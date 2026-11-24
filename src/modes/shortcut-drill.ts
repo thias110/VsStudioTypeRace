@@ -34,6 +34,10 @@ export interface DrillOptions {
   onQuit: () => void;
   /** Optional heading shown above each question (e.g. the lesson title). */
   heading?: string;
+  /** Optional element shown next to the category of each question (e.g. its Leitner box). */
+  badge?: (s: Shortcut) => Node | null;
+  /** Called after each answer; the returned text is added to the feedback (e.g. "Boîte 2 → 3"). */
+  onAnswer?: (attempt: ShortcutAttempt, s: Shortcut) => string | null;
 }
 
 export interface Drill {
@@ -91,7 +95,7 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
       opts.heading ? h('div', { class: 'note' }, opts.heading) : null,
       h('div', { class: 'counter' }, h('span', {}, `Question ${index + 1} sur ${queue.length}, ${IDE_LABELS[opts.ide]}`), timerEl),
       h('div', { class: 'action' }, s.action),
-      h('div', { class: 'category' }, s.category),
+      h('div', { class: 'category' }, s.category, opts.badge ? opts.badge(s) : null),
     );
     if (currentMode() === 'real') {
       append(status, h('span', { class: 'note' }, 'Exécute le raccourci…'));
@@ -118,10 +122,12 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
 
   function showFeedback(attempt: ShortcutAttempt, pressed?: string[][]): void {
     phase = 'feedback';
+    const extra = opts.onAnswer?.(attempt, current()) ?? null;
     clear(status);
     if (attempt.correct) {
       status.className = 'status ok';
       append(status, h('span', {}, `Juste, en ${formatSeconds(attempt.timeMs)}`));
+      if (extra) append(status, h('span', { class: 'note' }, extra));
       autoNext = window.setTimeout(next, AUTO_NEXT_MS);
     } else {
       status.className = 'status bad';
@@ -131,6 +137,7 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
         for (const step of pressed) append(seq, kbd(step, keyLabel));
         append(status, seq);
       }
+      if (extra) append(status, h('span', { class: 'note' }, extra));
       append(status, h('button', { type: 'button', class: 'primary', onclick: next }, 'Suivant (Entrée)'));
     }
   }
@@ -206,6 +213,8 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
   function onKeyDown(e: KeyboardEvent): void {
     if (phase === 'idle') return;
     if (phase === 'done') {
+      // Enter on a focused button or field (e.g. "Copier le résultat") keeps its own meaning.
+      if ((e.target as Element | null)?.closest?.('button, a, input, textarea, select')) return;
       const primary = doneActions.find((a) => a.primary);
       if (e.key === 'Enter' && primary) {
         e.preventDefault();

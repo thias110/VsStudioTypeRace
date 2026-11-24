@@ -6,6 +6,8 @@ import { IDES } from '../data/schema.ts';
 import type { CommandModule, Ide, Shortcut, SnippetLanguage, Tutorial, TypingItem } from '../data/schema.ts';
 import type { DifficultyFilter } from '../engine/filters.ts';
 import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
+import { applyAnswers, parseSrs, sessionAnswers, srsFromHistory } from '../engine/srs.ts';
+import type { SrsState } from '../engine/srs.ts';
 import { buildBackup, mergeSessions } from './backup.ts';
 import type { ImportMode, SessionBackup } from './backup.ts';
 
@@ -37,6 +39,8 @@ export interface ShortcutSessionResult {
   attempts: ShortcutAttempt[];
   /** Set when the session was a tutorial lesson drill. */
   tutorialId?: string;
+  /** Set when the session was the daily spaced-repetition review ("Révision du jour"). */
+  review?: 'srs';
 }
 
 export type SessionResult = TypingSessionResult | ShortcutSessionResult;
@@ -103,6 +107,13 @@ export interface Repository {
   getPreferences(): Preferences;
   /** Replaces the given sections (`code`, `commands`, `shortcuts`), keeps the others. */
   setPreferences(patch: Preferences): void;
+  /**
+   * Leitner boxes of the shortcuts and commands. Built from the history the first time (so
+   * nothing already practised is lost), then kept up to date by `saveSession`.
+   */
+  getSrs(): Promise<SrsState>;
+  /** Stores the boxes (after each answer of a review). False when the storage is full or blocked. */
+  saveSrs(state: SrsState): Promise<boolean>;
 }
 
 // ----- validation of what localStorage gives back (edited by hand, older app, other tab…) -----
@@ -154,7 +165,8 @@ export function isSessionResult(x: unknown): x is SessionResult {
       (x.mode === 'real' || x.mode === 'recognition' || x.mode === 'mixed') &&
       Array.isArray(x.attempts) &&
       x.attempts.every(isAttempt) &&
-      (x.tutorialId === undefined || isString(x.tutorialId))
+      (x.tutorialId === undefined || isString(x.tutorialId)) &&
+      (x.review === undefined || x.review === 'srs')
     );
   }
   return false;
@@ -207,6 +219,7 @@ export function sanitizePreferences(x: unknown): Preferences {
 const STORAGE_KEY = 'vstr:sessions:v1';
 const THEME_KEY = 'vstr:theme:v1';
 const PREFS_KEY = 'vstr:prefs:v1';
+const SRS_KEY = 'vstr:srs:v1';
 
 /** Bundled content + localStorage. `storage` is injectable for tests. */
 export function createLocalRepository(storage: Storage = window.localStorage): Repository {
@@ -239,6 +252,34 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
     }
   }
 
+  /** Stored boxes, or null when absent or unreadable (then rebuilt from the history). */
+  function readSrs(): SrsState | null {
+    try {
+      const raw = storage.getItem(SRS_KEY);
+      return raw ? parseSrs(JSON.parse(raw)) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeSrs(state: SrsState): boolean {
+    try {
+      storage.setItem(SRS_KEY, JSON.stringify(state));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** The boxes are derived from the history: dropped when it is replaced, rebuilt on next read. */
+  function forgetSrs(): void {
+    try {
+      storage.removeItem(SRS_KEY);
+    } catch {
+      // Blocked storage: nothing was stored either.
+    }
+  }
+
   function readTheme(): Theme {
     try {
       return storage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
@@ -259,16 +300,24 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
     },
     async saveSession(result) {
       const sessions = [...read(), result];
-      if (write(sessions)) return true;
-      // Full storage (QuotaExceededError): drop the oldest half of the history, retry once.
-      const kept = sessions.slice(Math.floor((sessions.length - 1) / 2));
-      return kept.length < sessions.length && write(kept);
+      let ok = write(sessions);
+      if (!ok) {
+        // Full storage (QuotaExceededError): drop the oldest half of the history, retry once.
+        const kept = sessions.slice(Math.floor((sessions.length - 1) / 2));
+        ok = kept.length < sessions.length && write(kept);
+      }
+      // Boxes already built: apply this session (re-applying a review answer changes nothing).
+      // Not built yet: the next getSrs() replays the history, this session included.
+      const srs = readSrs();
+      if (srs) writeSrs(applyAnswers(srs, sessionAnswers(result)));
+      return ok;
     },
     async listSessions() {
       return read();
     },
     async clearSessions() {
       storage.removeItem(STORAGE_KEY);
+      forgetSrs();
     },
     async exportSessions() {
       return buildBackup(read(), new Date(), readTheme());
@@ -282,7 +331,18 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
       if (!write(merged.sessions)) {
         return { ok: false, error: 'Import impossible : stockage plein ou bloqué. L\'historique n\'a pas été modifié.' };
       }
+      forgetSrs();
       return { ok: true, added: merged.added, duplicates: merged.duplicates, total: merged.sessions.length };
+    },
+    async getSrs() {
+      const stored = readSrs();
+      if (stored) return stored;
+      const built = srsFromHistory(read());
+      writeSrs(built);
+      return built;
+    },
+    async saveSrs(state) {
+      return writeSrs(state);
     },
     getTheme: readTheme,
     getPreferences: readPreferences,

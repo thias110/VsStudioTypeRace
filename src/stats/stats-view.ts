@@ -346,7 +346,7 @@ export function renderStats(root: HTMLElement): Cleanup {
                 return h('tr', {},
                   h('td', {}, formatDate(s.date)),
                   h('td', {}, `Raccourcis ${IDE_LABELS[s.ide]}`),
-                  h('td', {}, s.mode === 'real' ? 'frappe réelle' : s.mode === 'recognition' ? 'reconnaissance' : s.tutorialId ? 'tutoriel' : 'tutoriel, révision des erreurs'),
+                  h('td', {}, s.mode === 'real' ? 'frappe réelle' : s.mode === 'recognition' ? 'reconnaissance' : s.review === 'srs' ? 'révision du jour' : s.tutorialId ? 'tutoriel' : 'tutoriel, révision des erreurs'),
                   h('td', { class: 'num' }, `${ok.length} / ${s.attempts.length}, ${ok.length ? formatSeconds(average(ok.map((a) => a.timeMs))) : '–'}`),
                   h('td', { class: 'replay' }, replayLink(s, items, shortcuts)),
                 );

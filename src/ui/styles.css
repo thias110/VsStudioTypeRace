@@ -499,6 +499,28 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-
 .chart { background: var(--surface); border-radius: var(--radius-slab); padding: 14px 10px 8px; }
 .chart svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
 
+/* ----- spaced repetition (Leitner boxes) ----- */
+.review-block { background: var(--surface); border-left: 6px solid var(--ink); padding: 14px 18px 6px; margin: 0 0 18px; border-radius: 0 var(--radius-slab) var(--radius-slab) 0; }
+.review-block h2 { font-size: 20px; margin: 0 0 4px; }
+.review-block .toolbar { margin: 10px 0; }
+.review-block details { margin: 0 0 10px; }
+.setup-title { font-size: 20px; margin: 22px 0 0; }
+summary { cursor: pointer; color: var(--ink); font-weight: 600; padding: 6px 0; }
+/* Five pips: filled up to the box of the item. */
+.box-pips { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 8px; }
+.box-pips i { width: 9px; height: 9px; border: 1px solid var(--graphite); border-radius: 2px; }
+.box-pips i.on { background: var(--ink); border-color: var(--ink); }
+.box-pips.unseen i { border-style: dashed; }
+.box-spread { list-style: none; padding: 0; margin: 6px 0 12px; display: grid; gap: 4px; max-width: 420px; }
+.box-spread li { display: grid; grid-template-columns: 6.5em 2.5em 1fr; align-items: center; gap: 8px; font-size: 14px; }
+.box-spread .box-name { color: var(--graphite); }
+.box-spread strong { text-align: right; font-variant-numeric: tabular-nums; }
+.box-spread .bar { height: 8px; background: var(--rule-soft); border-radius: 4px; overflow: hidden; }
+.box-spread .bar span { display: block; height: 100%; background: var(--ink); }
+.box-spread li.unseen .bar span { background: var(--graphite); }
+.mastery-details table { margin-bottom: 14px; }
+caption { text-align: left; font-weight: 700; padding: 10px 0 4px; }
+
 /* ----- syntax colours (VS Code Dark+) on the slab ----- */
 .token.comment, .token.prolog, .token.doctype, .token.cdata { color: #6a9955; }
 .token.keyword, .token.boolean, .token.constant, .token.tag, .token.important, .token.null, .token.nil { color: #569cd6; }
