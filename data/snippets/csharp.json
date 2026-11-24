@@ -335,5 +335,87 @@
       "filter"
     ],
     "code": "var filtre = Builders<BsonDocument>.Filter.And(\n    Builders<BsonDocument>.Filter.Eq(\"categorie\", \"livre\"),\n    Builders<BsonDocument>.Filter.Gte(\"prix\", 20)\n);\nvar documents = collection.Find(filtre).ToList();\nforeach (var doc in documents)\n{\n    Console.WriteLine(doc[\"titre\"].AsString);\n}"
+  },
+  {
+    "id": "csharp-raw-string-json",
+    "language": "csharp",
+    "title": "Raw string literal interpolee",
+    "difficulty": 1,
+    "tags": [
+      "raw-string",
+      "interpolation"
+    ],
+    "code": "var json = $$\"\"\"\n    { \"name\": \"{{user.Name}}\", \"age\": {{user.Age}} }\n    \"\"\";"
+  },
+  {
+    "id": "csharp-extension-method",
+    "language": "csharp",
+    "title": "Methode d'extension Truncate",
+    "difficulty": 2,
+    "tags": [
+      "extension",
+      "range",
+      "string"
+    ],
+    "code": "public static class StringExtensions\n{\n    public static string Truncate(this string value, int maxLength) =>\n        value.Length <= maxLength ? value : value[..maxLength] + \"...\";\n}"
+  },
+  {
+    "id": "csharp-linq-groupby-report",
+    "language": "csharp",
+    "title": "Rapport LINQ avec GroupBy",
+    "difficulty": 2,
+    "tags": [
+      "linq",
+      "groupby",
+      "anonymous"
+    ],
+    "code": "var report = orders\n    .GroupBy(o => o.CustomerId)\n    .Select(g => new { CustomerId = g.Key, Count = g.Count(), Total = g.Sum(o => o.Amount) })\n    .OrderByDescending(x => x.Total)\n    .Take(5)\n    .ToList();"
+  },
+  {
+    "id": "csharp-dictionary-trygetvalue",
+    "language": "csharp",
+    "title": "Dictionnaire et TryGetValue",
+    "difficulty": 2,
+    "tags": [
+      "dictionary",
+      "out"
+    ],
+    "code": "var stock = new Dictionary<string, int> { [\"apple\"] = 3, [\"pear\"] = 0 };\n\nif (stock.TryGetValue(\"apple\", out var qty) && qty > 0)\n{\n    Console.WriteLine($\"apple: {qty} left\");\n}\n\nstock[\"kiwi\"] = stock.GetValueOrDefault(\"kiwi\") + 5;"
+  },
+  {
+    "id": "csharp-streamreader-count-lines",
+    "language": "csharp",
+    "title": "Compter les lignes avec StreamReader",
+    "difficulty": 2,
+    "tags": [
+      "async",
+      "using",
+      "stream"
+    ],
+    "code": "public static async Task<int> CountLinesAsync(string path)\n{\n    using var reader = new StreamReader(path);\n    var count = 0;\n    while (await reader.ReadLineAsync() is not null)\n    {\n        count++;\n    }\n    return count;\n}"
+  },
+  {
+    "id": "csharp-exception-filter",
+    "language": "csharp",
+    "title": "Filtre d'exception avec when",
+    "difficulty": 2,
+    "tags": [
+      "exception",
+      "httpclient",
+      "when"
+    ],
+    "code": "public async Task<User?> FindUserAsync(int id)\n{\n    try\n    {\n        return await client.GetFromJsonAsync<User>($\"users/{id}\");\n    }\n    catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)\n    {\n        logger.LogWarning(\"User {Id} not found\", id);\n        return null;\n    }\n}"
+  },
+  {
+    "id": "csharp-async-enumerable",
+    "language": "csharp",
+    "title": "IAsyncEnumerable avec annulation",
+    "difficulty": 3,
+    "tags": [
+      "async",
+      "yield",
+      "cancellation"
+    ],
+    "code": "public static class Countdown\n{\n    public static async IAsyncEnumerable<int> RunAsync(\n        int from,\n        [EnumeratorCancellation] CancellationToken ct = default)\n    {\n        for (var i = from; i >= 0; i--)\n        {\n            await Task.Delay(1000, ct);\n            yield return i;\n        }\n    }\n}"
   }
 ]
