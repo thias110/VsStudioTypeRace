@@ -6,6 +6,8 @@ import {
   filterSessions,
   hasTypingLog,
   isExamSession,
+  isMultiSession,
+  multiLabel,
   masteryByCategory,
   movingAveragePoints,
   periodStart,
@@ -138,8 +140,21 @@ describe('statistics filters', () => {
     expect(isExamSession(plain)).toBe(false);
   });
 
+  it('leaves multiplayer races out unless asked, and labels them', () => {
+    const plain = typing('php', 40);
+    const race = { ...typing('php', 95), id: 'race-run', multi: { raceId: 'race-1', rank: 2, players: 4 } };
+    expect(filterSessions([plain, race], DEFAULT_STATS_FILTER, '2026-11-24', 0).map((s) => s.id)).toEqual([plain.id]);
+    expect(filterSessions([plain, race], { ...DEFAULT_STATS_FILTER, multi: true }, '2026-11-24', 0)).toHaveLength(2);
+    expect(isMultiSession(race)).toBe(true);
+    expect(isMultiSession(plain)).toBe(false);
+    expect(multiLabel(race.multi)).toBe('course multi, 2e sur 4');
+    expect(multiLabel({ rank: 1, players: 2 })).toBe('course multi, 1er sur 2');
+    expect(multiLabel({ rank: null, players: 3 })).toBe('course multi, 3 joueurs');
+  });
+
   it('repairs an inconsistent filter', () => {
-    expect(sanitizeStatsFilter({ scope: 'code', source: 'vscode', period: '7' })).toEqual({ scope: 'code', source: 'all', period: '7', exams: false });
+    expect(sanitizeStatsFilter({ scope: 'code', source: 'vscode', period: '7' })).toEqual({ scope: 'code', source: 'all', period: '7', exams: false, multi: false });
+    expect(sanitizeStatsFilter({ multi: true }).multi).toBe(true);
     expect(sanitizeStatsFilter({ exams: true }).exams).toBe(true);
     expect(sanitizeStatsFilter({ exams: 'yes' as unknown as boolean }).exams).toBe(false);
     expect(sanitizeStatsFilter({ scope: 'x' as StatsFilter['scope'], period: '3' as StatsFilter['period'] })).toEqual(DEFAULT_STATS_FILTER);

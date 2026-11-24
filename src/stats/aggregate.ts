@@ -197,9 +197,11 @@ export interface StatsFilter {
    * differently, and an exam would weigh on the averages and the records.
    */
   exams: boolean;
+  /** Include the LAN multiplayer races. Off by default, like the exams (racing others changes the pace). */
+  multi: boolean;
 }
 
-export const DEFAULT_STATS_FILTER: StatsFilter = { scope: 'all', source: 'all', period: 'all', exams: false };
+export const DEFAULT_STATS_FILTER: StatsFilter = { scope: 'all', source: 'all', period: 'all', exams: false, multi: false };
 export const STATS_SCOPES: readonly StatsScope[] = ['all', 'code', 'commands', 'shortcuts'];
 export const STATS_PERIODS: readonly StatsPeriod[] = ['7', '30', 'all'];
 
@@ -225,7 +227,7 @@ export function sanitizeStatsFilter(x: Partial<StatsFilter> | undefined): StatsF
   const scope = STATS_SCOPES.includes(x?.scope as StatsScope) ? (x!.scope as StatsScope) : 'all';
   const source = x?.source && scopeSources(scope).includes(x.source) ? x.source : 'all';
   const period = STATS_PERIODS.includes(x?.period as StatsPeriod) ? (x!.period as StatsPeriod) : 'all';
-  return { scope, source, period, exams: x?.exams === true };
+  return { scope, source, period, exams: x?.exams === true, multi: x?.multi === true };
 }
 
 /** First local day of the period, or null for the whole history. */
@@ -238,6 +240,7 @@ export function filterSessions(sessions: readonly SessionResult[], filter: Stats
   const from = periodStart(filter.period, today);
   return sessions.filter((s) => {
     if (!filter.exams && s.examId !== undefined) return false;
+    if (!filter.multi && isMultiSession(s)) return false;
     if (from !== null) {
       const day = sessionDay(s, offsetMinutes);
       if (day === null || day < from || day > today) return false;
@@ -251,6 +254,17 @@ export function filterSessions(sessions: readonly SessionResult[], filter: Stats
 /** True when the session was played in an exam. */
 export function isExamSession(s: SessionResult): boolean {
   return s.examId !== undefined;
+}
+
+/** True when the session was a LAN multiplayer race. */
+export function isMultiSession(s: SessionResult): boolean {
+  return s.kind === 'typing' && s.multi !== undefined;
+}
+
+/** History badge of a multiplayer run: "course multi, 2e sur 4". */
+export function multiLabel(m: { rank: number | null; players: number }): string {
+  if (m.rank === null) return `course multi, ${m.players} joueurs`;
+  return `course multi, ${m.rank === 1 ? '1er' : `${m.rank}e`} sur ${m.players}`;
 }
 
 /** Typing results of one family only (code snippets or command lines). */
