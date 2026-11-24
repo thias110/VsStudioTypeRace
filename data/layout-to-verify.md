@@ -43,3 +43,36 @@ Remplis la dernière colonne (par exemple `Ctrl+Shift+7`, ou « aucune »), puis
 | `Ctrl+.` | Actions rapides | `View.ShowSmartTag` | |
 | `Ctrl+\, Ctrl+E` | Liste d'erreurs | `View.ErrorList` | |
 | `Ctrl+;` | Rechercher dans l'Explorateur de solutions | `Window.SolutionExplorerSearch` | |
+
+## Candidats pas encore dans le catalogue
+
+Raccourcis relevés dans la documentation officielle (sources ci-dessous), **non ajoutés** aux fichiers `shortcuts/` tant que la touche suisse romande n'est pas confirmée. Une fois la dernière colonne remplie, ils pourront être ajoutés.
+
+### VS Code
+
+Source : <https://code.visualstudio.com/docs/reference/default-keybindings>
+
+| Doc US | Action | Commande VS Code | Touche réelle |
+|---|---|---|---|
+| `Ctrl+K Ctrl+[` | Replier toutes les sous-régions | `editor.foldRecursively` | |
+| `Ctrl+K Ctrl+]` | Déplier toutes les sous-régions | `editor.unfoldRecursively` | |
+| `Ctrl+Shift+.` | Remplacer par la valeur suivante | `editor.action.inPlaceReplace.down` | |
+| `Ctrl+Shift+,` | Remplacer par la valeur précédente | `editor.action.inPlaceReplace.up` | |
+| `Ctrl+Shift+;` | Focus sur le fil d'Ariane | `breadcrumbs.focus` | |
+| `Ctrl+=` | Zoom avant | `workbench.action.zoomIn` | |
+| `Ctrl+-` | Zoom arrière | `workbench.action.zoomOut` | |
+
+### Visual Studio
+
+Source : <https://learn.microsoft.com/en-us/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio>
+
+| Doc US | Action | Commande Visual Studio | Touche réelle |
+|---|---|---|---|
+| `Ctrl+Shift+.` | Zoom avant | `View.ZoomIn` | |
+| `Ctrl+Shift+,` | Zoom arrière | `View.ZoomOut` | |
+| `Ctrl+K, Ctrl+\` | Supprimer les espaces horizontaux | `Edit.DeleteHorizontalWhiteSpace` | |
+| `Ctrl+Alt+-` | Aperçu précédent (Peek) | `Edit.PeekBackward` | |
+| `Ctrl+Alt+=` | Aperçu suivant (Peek) | `Edit.PeekForward` | |
+| `Ctrl+=` | Sélectionner jusqu'au dernier retour arrière | `Edit.SelectToLastGoBack` | |
+| ``Alt+` `` | Recherche de fenêtre | `Window.WindowSearch` | |
+| `Ctrl+[, Ctrl+S` | Synchroniser l'Explorateur de solutions avec le document actif | `SolutionExplorer.SyncWithActiveDocument` | |
