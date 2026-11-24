@@ -31,8 +31,8 @@ export interface DrillOptions {
   /** Every shortcut of the IDE: distractors for recognition questions come from here. */
   pool: () => readonly Shortcut[];
   modeFor: (s: Shortcut) => ShortcutMode;
-  /** Saves the run and returns the buttons of the result screen. */
-  onFinish: (attempts: ShortcutAttempt[], queue: Shortcut[]) => Promise<DrillFinish>;
+  /** Saves the run and returns the buttons of the result screen (null: the caller shows its own result). */
+  onFinish: (attempts: ShortcutAttempt[], queue: Shortcut[]) => Promise<DrillFinish | null>;
   onQuit: () => void;
   /** Optional heading shown above each question (e.g. the lesson title). */
   heading?: string;
@@ -42,6 +42,8 @@ export interface DrillOptions {
   onAnswer?: (attempt: ShortcutAttempt, s: Shortcut) => string | null;
   /** What the session is, for the shared result ("frappe réelle", "leçon 3 : …"). */
   shareContext?: () => string;
+  /** Wrong answers also go on by themselves after this delay (exam: no pause). Default: wait for Enter. */
+  autoNextOnMistakeMs?: number;
 }
 
 export interface Drill {
@@ -64,6 +66,8 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
   let choiceButtons: ReturnType<typeof renderChoices> | null = null;
   let autoNext: number | undefined;
   let doneActions: DrillAction[] = [];
+  /** Mode of the current question, decided once when it is asked (modeFor may change meanwhile). */
+  let askedMode: ShortcutMode = 'recognition';
 
   const timerEl = h('span', {});
   // Live region: "Juste" / "Attendu : …" is read out after each answer.
@@ -74,7 +78,7 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
   }
 
   function currentMode(): ShortcutMode {
-    return opts.modeFor(current());
+    return askedMode;
   }
 
   function start(q: Shortcut[]): void {
@@ -90,6 +94,7 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
   function ask(): void {
     phase = 'asking';
     const s = current();
+    askedMode = opts.modeFor(s);
     prompt = new ShortcutPrompt(s, performance.now());
     clear(element);
     clear(status);
@@ -143,6 +148,7 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
       }
       if (extra) append(status, h('span', { class: 'note' }, extra));
       append(status, h('button', { type: 'button', class: 'primary', onclick: next }, 'Suivant (Entrée)'));
+      if (opts.autoNextOnMistakeMs !== undefined) autoNext = window.setTimeout(next, opts.autoNextOnMistakeMs);
     }
   }
 
@@ -168,6 +174,7 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
     // Read before onFinish, which may reset the state the context comes from.
     const context = opts.shareContext?.() ?? '';
     const done = await opts.onFinish(attempts, queue);
+    if (!done) return;
     doneActions = done.actions;
     const missed = attempts.filter((a) => !a.correct).map((a) => queue.find((s) => s.id === a.shortcutId)!);
     clear(element);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { missedSymbols, shortcutOverview, shortcutResults, typingOverview, typingResults } from '../src/stats/aggregate.ts';
-import { createLocalRepository, isSessionResult } from '../src/storage/repository.ts';
+import { createLocalRepository, isSessionResult, sanitizePreferences } from '../src/storage/repository.ts';
 import type { TypingSessionResult } from '../src/storage/repository.ts';
 import { MemoryStorage, QuotaStorage } from './storage-stubs.ts';
 
@@ -153,5 +153,22 @@ describe('typing log fields (optional)', () => {
     expect(isSessionResult({ ...result, slowBigrams: [] })).toBe(false);
     expect(isSessionResult({ ...result, paceCheckpointsMs: [1, 2, 3] })).toBe(false);
     expect(isSessionResult({ ...result, paceCheckpointsMs: [...pace.slice(0, 9), 50] })).toBe(false);
+  });
+});
+
+describe('exam fields (optional)', () => {
+  it('accepts an exam id on typing and shortcut sessions, rejects a wrong type', () => {
+    expect(isSessionResult({ ...result, examId: 'exam-abc' })).toBe(true);
+    expect(isSessionResult({ ...result, examId: 3 })).toBe(false);
+    expect(isSessionResult({ ...result, examId: '' })).toBe(false);
+    expect(isSessionResult({ kind: 'shortcuts', id: 's', date: result.date, ide: 'vscode', mode: 'mixed', attempts: [], examId: 'exam-abc' })).toBe(true);
+  });
+
+  it('keeps only valid exam settings', () => {
+    expect(sanitizePreferences({ exam: { kind: 'code', minutes: 5, source: 'php', schoolOnly: true, ide: 'vscode' } })).toEqual({
+      exam: { kind: 'code', minutes: 5, source: 'php', schoolOnly: true, ide: 'vscode' },
+    });
+    expect(sanitizePreferences({ exam: { kind: 'race', minutes: 4, ide: 'eclipse' } })).toEqual({ exam: {} });
+    expect(sanitizePreferences({ stats: { exams: true } })).toEqual({ stats: { exams: true } });
   });
 });

@@ -53,8 +53,8 @@ const TEXT_PAIRS: [string, string][] = [
   ['graphite', 'paper'],
   ['graphite', 'surface'],
   ['graphite', 'raised'],
-  ['red', 'paper'], // save error, wrong answer
-  ['red', 'surface'],
+  ['red', 'paper'], // save error, wrong answer, exam countdown (last 30 s)
+  ['red', 'surface'], // failed exam verdict
   ['green', 'paper'],
   ['green', 'surface'],
   ['green', 'green-wash'], // "Réussie" badge
@@ -66,6 +66,12 @@ const TEXT_PAIRS: [string, string][] = [
   ['chart-2', 'paper'],
 ];
 
+/** Graphical objects / track pairs (exam time bar: fill on its track). */
+const NON_TEXT_PAIRS: [string, string][] = [
+  ['ink', 'rule'],
+  ['red', 'rule'], // last 30 seconds
+];
+
 /** VS Code Dark+ token colours used on the slab (see styles.css). */
 const TOKENS = ['#6a9955', '#569cd6', '#ce9178', '#b5cea8', '#dcdcaa', '#4ec9b0', '#9cdcfe', '#d4d4d4', '#d7ba7d', '#c586c0'];
 
@@ -74,6 +80,13 @@ describe.each(Object.entries(themes))('thème %s', (_name, vars) => {
     expect(vars[fg], `--${fg}`).toBeDefined();
     expect(vars[bg], `--${bg}`).toBeDefined();
     expect(contrastRatio(vars[fg], vars[bg])).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+  });
+
+  // WCAG 1.4.11: graphical objects (exam time bar) need 3:1 against what is next to them.
+  it.each(NON_TEXT_PAIRS)('%s sur %s atteint 3:1 (composant graphique)', (fg, bg) => {
+    expect(vars[fg], `--${fg}`).toBeDefined();
+    expect(vars[bg], `--${bg}`).toBeDefined();
+    expect(contrastRatio(vars[fg], vars[bg])).toBeGreaterThanOrEqual(3);
   });
 
   it('le code encore à taper reste lisible (texte du code atténué)', () => {

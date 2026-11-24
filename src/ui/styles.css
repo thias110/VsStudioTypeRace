@@ -643,6 +643,29 @@ td .badge { margin-left: 8px; }
 .lesson-steps td:last-child { color: var(--graphite); }
 .section ul { margin: 0; padding-left: 20px; }
 
+/* ----- exam ----- */
+.exam-setup .toolbar + .toolbar { margin-top: 12px; }
+.exam-rules { margin: 22px 0 18px; padding: 16px 20px; background: var(--surface); border-left: 6px solid var(--ink); }
+.exam-rules h2 { margin: 0 0 8px; font-size: 20px; }
+.exam-rules li + li { margin-top: 6px; }
+.exam-board { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 30px; margin-top: 8px; }
+.exam-countdown { font-variant-numeric: tabular-nums; }
+.exam-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.exam-progress { margin: 0; color: var(--graphite); font-size: 15px; font-variant-numeric: tabular-nums; }
+.exam-timebar { height: 6px; margin: 14px 0 18px; background: var(--rule); border-radius: 3px; overflow: hidden; }
+.exam-timebar span { display: block; height: 100%; width: 100%; background: var(--ink); }
+.exam-run.last-seconds .exam-countdown { color: var(--red); }
+.exam-run.last-seconds .exam-timebar span { background: var(--red); }
+@media (prefers-reduced-motion: no-preference) {
+  .exam-timebar span { transition: width 0.2s linear; }
+}
+.exam-result.failed { border-left-color: var(--red); }
+.exam-result.failed h2 { color: var(--red); }
+.exam-result h2:focus { outline: none; }
+.exam-result h2:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+td.ok { color: var(--green); font-weight: 650; }
+td.bad { color: var(--red); font-weight: 650; }
+
 /* ----- small screens ----- */
 @media (max-width: 700px) {
   main { padding: 22px 16px 60px; }
@@ -659,4 +682,5 @@ td .badge { margin-left: 8px; }
   .lesson-card { grid-template-columns: 40px 1fr; }
   .lesson-card .badge { grid-column: 2; justify-self: start; }
   .lesson-num { font-size: 26px; }
+  .exam-side { align-items: flex-start; }
 }

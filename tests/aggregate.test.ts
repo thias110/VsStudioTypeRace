@@ -5,6 +5,7 @@ import {
   familyResults,
   filterSessions,
   hasTypingLog,
+  isExamSession,
   masteryByCategory,
   movingAveragePoints,
   periodStart,
@@ -127,8 +128,20 @@ describe('statistics filters', () => {
     expect(filterSessions(edge, { ...DEFAULT_STATS_FILTER, period: '7' }, '2026-11-24', -60)).toHaveLength(1);
   });
 
+  it('leaves exam runs out unless asked (they would weigh on the averages)', () => {
+    const plain = typing('php', 40);
+    const exam = { ...typing('php', 90), id: 'exam-run', examId: 'exam-1' };
+    const sc = { ...shortcuts([['a', true, 500]]), id: 'exam-sc', examId: 'exam-2' };
+    expect(filterSessions([plain, exam, sc], DEFAULT_STATS_FILTER, '2026-11-24', 0).map((s) => s.id)).toEqual([plain.id]);
+    expect(filterSessions([plain, exam, sc], { ...DEFAULT_STATS_FILTER, exams: true }, '2026-11-24', 0)).toHaveLength(3);
+    expect(isExamSession(exam)).toBe(true);
+    expect(isExamSession(plain)).toBe(false);
+  });
+
   it('repairs an inconsistent filter', () => {
-    expect(sanitizeStatsFilter({ scope: 'code', source: 'vscode', period: '7' })).toEqual({ scope: 'code', source: 'all', period: '7' });
+    expect(sanitizeStatsFilter({ scope: 'code', source: 'vscode', period: '7' })).toEqual({ scope: 'code', source: 'all', period: '7', exams: false });
+    expect(sanitizeStatsFilter({ exams: true }).exams).toBe(true);
+    expect(sanitizeStatsFilter({ exams: 'yes' as unknown as boolean }).exams).toBe(false);
     expect(sanitizeStatsFilter({ scope: 'x' as StatsFilter['scope'], period: '3' as StatsFilter['period'] })).toEqual(DEFAULT_STATS_FILTER);
     expect(sanitizeStatsFilter(undefined)).toEqual(DEFAULT_STATS_FILTER);
     expect(scopeSources('commands')).toEqual(['git', 'bash', 'powershell']);

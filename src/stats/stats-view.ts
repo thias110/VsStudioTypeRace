@@ -22,6 +22,7 @@ import {
   familyResults,
   filterSessions,
   hasTypingLog,
+  isExamSession,
   masteryByCategory,
   missedSymbols,
   mostMissedShortcuts,
@@ -253,6 +254,14 @@ export function renderStats(root: HTMLElement): Cleanup {
           : null,
         segmented<StatsPeriod>([['7', '7 jours'], ['30', '30 jours'], ['all', 'Tout l\'historique']], filter.period, (v) => setFilter({ period: v })),
       ),
+      sessions.some(isExamSession)
+        ? h(
+            'label',
+            { class: 'check' },
+            h('input', { type: 'checkbox', checked: filter.exams, onchange: (e: Event) => setFilter({ exams: (e.target as HTMLInputElement).checked }) }),
+            ' Inclure les examens (exclus par défaut pour ne pas fausser les moyennes et les records)',
+          )
+        : null,
       h('p', { class: 'note', 'aria-live': 'polite' }, `${shown} session${shown > 1 ? 's' : ''} sur ${sessions.length} pour ces filtres.`),
     );
   }
@@ -530,7 +539,7 @@ export function renderStats(root: HTMLElement): Cleanup {
                 if (s.kind === 'typing') {
                   return h('tr', {},
                     h('td', {}, formatDate(s.date)),
-                    h('td', {}, sourceLabel(s.language)),
+                    h('td', {}, s.examId ? `${sourceLabel(s.language)}, examen` : sourceLabel(s.language)),
                     h('td', {}, items.get(s.itemId)?.title ?? s.itemId),
                     h('td', { class: 'num' }, `${Math.round(s.wpm)} mots/min, ${formatPercent(s.accuracy)}`),
                     h('td', { class: 'replay' }, replayLink(s, items, shortcuts)),
@@ -540,7 +549,7 @@ export function renderStats(root: HTMLElement): Cleanup {
                 return h('tr', {},
                   h('td', {}, formatDate(s.date)),
                   h('td', {}, `Raccourcis ${IDE_LABELS[s.ide]}`),
-                  h('td', {}, s.mode === 'real' ? 'frappe réelle' : s.mode === 'recognition' ? 'reconnaissance' : s.review === 'srs' ? 'révision du jour' : s.dailyKey ? 'défi du jour' : s.tutorialId ? 'tutoriel' : 'tutoriel, révision des erreurs'),
+                  h('td', {}, s.examId ? 'examen' : s.mode === 'real' ? 'frappe réelle' : s.mode === 'recognition' ? 'reconnaissance' : s.review === 'srs' ? 'révision du jour' : s.dailyKey ? 'défi du jour' : s.tutorialId ? 'tutoriel' : 'tutoriel, révision des erreurs'),
                   h('td', { class: 'num' }, `${ok.length} / ${s.attempts.length}, ${ok.length ? formatSeconds(average(ok.map((a) => a.timeMs))) : '–'}`),
                   h('td', { class: 'replay' }, replayLink(s, items, shortcuts)),
                 );
