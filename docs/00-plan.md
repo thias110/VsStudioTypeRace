@@ -187,6 +187,18 @@ Demande : s'entraîner à écrire le code comme à l'école (projets du Drive, p
 - Mode sombre par défaut (préférence de l'utilisateur), mode clair au choix : mêmes rôles de couleur redéfinis sous `:root[data-theme='dark']`, choix enregistré par `repository.getTheme()` / `setTheme()`. Les graphiques prennent leurs couleurs dans les variables CSS.
 - Raccourcis : touches dessinées comme des touches de clavier ; libellés sans points médians ni flèches ; bouton « S'entraîner » aussi en haut d'une leçon ; statistiques séparées entre frappe et raccourcis.
 
+## Phase 7 : améliorations (2026-11-24)
+
+Accord de l'utilisateur sur le plan d'amélioration. Étape 1 :
+
+- Contrastes WCAG 2.1 AA dans les deux thèmes (texte à taper, fautes, rouge, marques de fin de ligne), vérifiés par `tests/contrast.test.ts` qui lit `src/ui/styles.css`. Le thème reste sombre par défaut (pas de `prefers-color-scheme`).
+- Accessibilité : lien d'évitement, `aria-current` sur l'onglet actif, tableaux défilants, message quand la saisie est bloquée après une faute, touche morte (`Dead`) envoyée à la zone de frappe, états vides avec « Réinitialiser les filtres ».
+- Export / import JSON de l'historique : enveloppe `{ version: 1, exportedAt, sessions, theme? }`, logique pure dans `src/storage/backup.ts`.
+- Filtres enrichis (tag, recherche, difficulté des raccourcis) mémorisés dans `vstr:prefs:v1` (`Repository.getPreferences` / `setPreferences`), « Rejouer » depuis les statistiques.
+- Mode « Mes points faibles » : `src/engine/weakness.ts`.
+
+À venir (étape suivante) : répétition espacée en 5 boîtes de Leitner (`vstr:srs:v1`) sur les raccourcis et les commandes.
+
 ## Questions ouvertes
 
 Points mineurs restants, avec la proposition par défaut si tu ne précises rien :
