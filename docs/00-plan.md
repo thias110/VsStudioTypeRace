@@ -187,6 +187,25 @@ Demande : s'entraîner à écrire le code comme à l'école (projets du Drive, p
 - Mode sombre par défaut (préférence de l'utilisateur), mode clair au choix : mêmes rôles de couleur redéfinis sous `:root[data-theme='dark']`, choix enregistré par `repository.getTheme()` / `setTheme()`. Les graphiques prennent leurs couleurs dans les variables CSS.
 - Raccourcis : touches dessinées comme des touches de clavier ; libellés sans points médians ni flèches ; bouton « S'entraîner » aussi en haut d'une leçon ; statistiques séparées entre frappe et raccourcis.
 
+## Phase 7 : améliorations (2026-11-24)
+
+Accord de l'utilisateur sur le plan d'amélioration. Étape 1 :
+
+- Contrastes WCAG 2.1 AA dans les deux thèmes (texte à taper, fautes, rouge, marques de fin de ligne), vérifiés par `tests/contrast.test.ts` qui lit `src/ui/styles.css`. Le thème reste sombre par défaut (pas de `prefers-color-scheme`).
+- Accessibilité : lien d'évitement, `aria-current` sur l'onglet actif, tableaux défilants, message quand la saisie est bloquée après une faute, touche morte (`Dead`) envoyée à la zone de frappe, états vides avec « Réinitialiser les filtres ».
+- Export / import JSON de l'historique : enveloppe `{ version: 1, exportedAt, sessions, theme? }`, logique pure dans `src/storage/backup.ts`.
+- Filtres enrichis (tag, recherche, difficulté des raccourcis) mémorisés dans `vstr:prefs:v1` (`Repository.getPreferences` / `setPreferences`), « Rejouer » depuis les statistiques.
+- Mode « Mes points faibles » : `src/engine/weakness.ts`.
+
+Étape 2 :
+
+- Répétition espacée en 5 boîtes de Leitner sur les raccourcis et les commandes (pas les extraits de code) : `src/engine/srs.ts` (intervalles 0/1/3/7/16 jours ; juste et rapide = boîte suivante, juste mais lent = même boîte, erreur = boîte 1 ; pas de promotion avant l'échéance ; file du jour de 20 cartes au plus, 10 nouvelles au plus). Rapide = moins de 3 s en frappe réelle, 5 s en reconnaissance ; une commande est juste à 90 % de précision et rapide à 25 mots/min. Stockage `vstr:srs:v1` via `Repository.getSrs` / `saveSrs`, reconstruit depuis l'historique quand il manque ou est illisible, oublié quand l'historique est effacé ou importé.
+- « Aujourd'hui » : `src/engine/daily.ts` (dates locales via `src/engine/day.ts`) ; objectif 5 extraits OU 20 raccourcis (bornes 1 à 50 et 5 à 200, `daily` dans `vstr:prefs:v1`) ; série de jours consécutifs, qui continue tant que la journée n'est pas finie ; défi du jour tiré par mulberry32 semé par la date locale ; champ optionnel `dailyKey` sur les sessions.
+- Statistiques : filtres (type, langage / module / éditeur, 7 j / 30 j / tout), extraits et commandes jamais moyennés ensemble, axe du temps, courbe de précision, infobulles souris et clavier, maîtrise par catégorie (boîtes 4 et 5) et leçons réussies.
+- Partage local du résultat (texte, image PNG) ; bandeau d'accueil fermable (`onboarding` dans `vstr:prefs:v1`).
+
+Hors étape 2 (à venir) : journal de frappe horodaté, mode examen, Keyboard Lock.
+
 ## Questions ouvertes
 
 Points mineurs restants, avec la proposition par défaut si tu ne précises rien :

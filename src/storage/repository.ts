@@ -2,8 +2,17 @@
 // `Repository`. Today: JSON bundled by Vite + the browser's localStorage. A future
 // backend only has to provide another implementation; the screens do not change.
 import { bundledShortcuts, bundledTutorials, bundledTypingItems } from '../data/catalog.ts';
+import { IDES } from '../data/schema.ts';
 import type { CommandModule, Ide, Shortcut, SnippetLanguage, Tutorial, TypingItem } from '../data/schema.ts';
+import { isDayKey } from '../engine/day.ts';
+import { boundedGoalValue } from '../engine/daily.ts';
+import type { DifficultyFilter } from '../engine/filters.ts';
 import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
+import type { StatsFilter } from '../stats/aggregate.ts';
+import { applyAnswers, parseSrs, sessionAnswers, srsFromHistory } from '../engine/srs.ts';
+import type { SrsState } from '../engine/srs.ts';
+import { buildBackup, mergeSessions } from './backup.ts';
+import type { ImportMode, SessionBackup } from './backup.ts';
 
 export type TypingSource = SnippetLanguage | CommandModule;
 
@@ -21,6 +30,8 @@ export interface TypingSessionResult {
   totalKeystrokes: number;
   correctKeystrokes: number;
   errorsByChar: Record<string, number>;
+  /** Local day ('YYYY-MM-DD') when the item was played as the challenge of that day. */
+  dailyKey?: string;
 }
 
 export interface ShortcutSessionResult {
@@ -33,38 +44,291 @@ export interface ShortcutSessionResult {
   attempts: ShortcutAttempt[];
   /** Set when the session was a tutorial lesson drill. */
   tutorialId?: string;
+  /** Set when the session was the daily spaced-repetition review ("Révision du jour"). */
+  review?: 'srs';
+  /** Local day ('YYYY-MM-DD') when the session was the challenge of that day. */
+  dailyKey?: string;
 }
 
 export type SessionResult = TypingSessionResult | ShortcutSessionResult;
 
 export type Theme = 'dark' | 'light';
 
+/** Last filters of the Code and Commandes screens. Every field is optional. */
+export interface TypingPreferences {
+  source?: string;
+  difficulty?: DifficultyFilter;
+  schoolOnly?: boolean;
+  tag?: string;
+  query?: string;
+  /** Favour snippets rich in the characters the user misses. */
+  weakFocus?: boolean;
+}
+
+/** Last settings of the Raccourcis screen. */
+export interface ShortcutPreferences {
+  ide?: Ide;
+  mode?: ShortcutMode;
+  category?: string;
+  difficulty?: DifficultyFilter;
+  length?: number;
+  recognitionAll?: boolean;
+  /** "Mes points faibles" mode. */
+  weakOnly?: boolean;
+}
+
+/** Goal of the day ("Aujourd'hui" card): snippets OR shortcut answers. */
+export interface DailyPreferences {
+  snippets?: number;
+  shortcuts?: number;
+}
+
+export interface Preferences {
+  code?: TypingPreferences;
+  commands?: TypingPreferences;
+  shortcuts?: ShortcutPreferences;
+  daily?: DailyPreferences;
+  /** Filters of the Statistiques page. */
+  stats?: Partial<StatsFilter>;
+  /** First-visit banner: closed for good once `dismissed` is true. */
+  onboarding?: { dismissed?: boolean };
+}
+
+export type ImportResult =
+  | { ok: true; added: number; duplicates: number; total: number }
+  | { ok: false; error: string };
+
 export interface Repository {
   listTypingItems(source: TypingSource): Promise<TypingItem[]>;
   listShortcuts(ide: Ide): Promise<Shortcut[]>;
   /** Lessons of an IDE, in learning order. */
   listTutorials(ide: Ide): Promise<Tutorial[]>;
-  saveSession(result: SessionResult): Promise<void>;
+  /**
+   * Saves a finished session. Never rejects: resolves to false when the storage is full or
+   * blocked, so the screen can say the result was not kept.
+   */
+  saveSession(result: SessionResult): Promise<boolean>;
   /** Oldest first. */
   listSessions(): Promise<SessionResult[]>;
   clearSessions(): Promise<void>;
+  /** The whole history in the versioned export format (see backup.ts). */
+  exportSessions(): Promise<SessionBackup>;
+  /**
+   * Adds the sessions of an already validated backup ("merge", duplicates by id skipped) or
+   * replaces the history with them ("replace"). Never rejects; on failure the history is unchanged.
+   */
+  importSessions(backup: SessionBackup, mode: ImportMode): Promise<ImportResult>;
   /** Display theme, dark by default. Synchronous: needed before the first paint. */
   getTheme(): Theme;
   setTheme(theme: Theme): void;
+  /** Last filters of each screen (empty object when nothing is saved). Synchronous, like the theme. */
+  getPreferences(): Preferences;
+  /** Replaces the given sections (`code`, `commands`, `shortcuts`, `daily`, `stats`, `onboarding`), keeps the others. */
+  setPreferences(patch: Preferences): void;
+  /**
+   * Leitner boxes of the shortcuts and commands. Built from the history the first time (so
+   * nothing already practised is lost), then kept up to date by `saveSession`.
+   */
+  getSrs(): Promise<SrsState>;
+  /** Stores the boxes (after each answer of a review). False when the storage is full or blocked. */
+  saveSrs(state: SrsState): Promise<boolean>;
+}
+
+// ----- validation of what localStorage gives back (edited by hand, older app, other tab…) -----
+
+type Obj = Record<string, unknown>;
+
+function isObject(x: unknown): x is Obj {
+  return typeof x === 'object' && x !== null && !Array.isArray(x);
+}
+
+function isString(x: unknown): x is string {
+  return typeof x === 'string' && x !== '';
+}
+
+function isNumber(x: unknown): x is number {
+  return typeof x === 'number' && Number.isFinite(x);
+}
+
+function isAttempt(x: unknown): x is ShortcutAttempt {
+  return (
+    isObject(x) &&
+    isString(x.shortcutId) &&
+    (x.mode === 'real' || x.mode === 'recognition') &&
+    typeof x.correct === 'boolean' &&
+    isNumber(x.timeMs) &&
+    typeof x.answer === 'string'
+  );
+}
+
+/**
+ * True when `x` has every field the statistics read, with the right type. The language is
+ * only required to be a string (a removed language must not erase its history); the IDE
+ * must be known because the screens look up its label.
+ */
+export function isSessionResult(x: unknown): x is SessionResult {
+  if (!isObject(x) || !isString(x.id) || !isString(x.date)) return false;
+  if (x.dailyKey !== undefined && !isDayKey(x.dailyKey)) return false;
+  if (x.kind === 'typing') {
+    return (
+      isString(x.itemId) &&
+      isString(x.language) &&
+      [x.chars, x.durationMs, x.wpm, x.accuracy, x.totalKeystrokes, x.correctKeystrokes].every(isNumber) &&
+      isObject(x.errorsByChar) &&
+      Object.values(x.errorsByChar).every(isNumber)
+    );
+  }
+  if (x.kind === 'shortcuts') {
+    return (
+      (IDES as readonly unknown[]).includes(x.ide) &&
+      (x.mode === 'real' || x.mode === 'recognition' || x.mode === 'mixed') &&
+      Array.isArray(x.attempts) &&
+      x.attempts.every(isAttempt) &&
+      (x.tutorialId === undefined || isString(x.tutorialId)) &&
+      (x.review === undefined || x.review === 'srs')
+    );
+  }
+  return false;
+}
+
+const DIFFICULTY_FILTERS: readonly unknown[] = ['all', '1', '2', '3'];
+
+function pick<T>(x: Obj, key: string, ok: (v: unknown) => boolean): Partial<Record<string, T>> {
+  return ok(x[key]) ? { [key]: x[key] as T } : {};
+}
+
+function typingPreferences(x: unknown): TypingPreferences | undefined {
+  if (!isObject(x)) return undefined;
+  return {
+    ...pick(x, 'source', isString),
+    ...pick(x, 'difficulty', (v) => DIFFICULTY_FILTERS.includes(v)),
+    ...pick(x, 'schoolOnly', (v) => typeof v === 'boolean'),
+    ...pick(x, 'tag', isString),
+    ...pick(x, 'query', (v) => typeof v === 'string' && v.length <= 100),
+    ...pick(x, 'weakFocus', (v) => typeof v === 'boolean'),
+  };
+}
+
+function shortcutPreferences(x: unknown): ShortcutPreferences | undefined {
+  if (!isObject(x)) return undefined;
+  return {
+    ...pick(x, 'ide', (v) => (IDES as readonly unknown[]).includes(v)),
+    ...pick(x, 'mode', (v) => v === 'real' || v === 'recognition'),
+    ...pick(x, 'category', isString),
+    ...pick(x, 'difficulty', (v) => DIFFICULTY_FILTERS.includes(v)),
+    ...pick(x, 'length', (v) => isNumber(v) && Number.isInteger(v) && v > 0 && v <= 100),
+    ...pick(x, 'recognitionAll', (v) => typeof v === 'boolean'),
+    ...pick(x, 'weakOnly', (v) => typeof v === 'boolean'),
+  };
+}
+
+function dailyPreferences(x: unknown): DailyPreferences | undefined {
+  if (!isObject(x)) return undefined;
+  return {
+    ...pick(x, 'snippets', (v) => boundedGoalValue('snippets', v) !== undefined),
+    ...pick(x, 'shortcuts', (v) => boundedGoalValue('shortcuts', v) !== undefined),
+  };
+}
+
+const STATS_SCOPES: readonly unknown[] = ['all', 'code', 'commands', 'shortcuts'];
+const STATS_PERIODS: readonly unknown[] = ['7', '30', 'all'];
+
+function statsPreferences(x: unknown): Partial<StatsFilter> | undefined {
+  if (!isObject(x)) return undefined;
+  return {
+    ...pick(x, 'scope', (v) => STATS_SCOPES.includes(v)),
+    ...pick(x, 'source', isString),
+    ...pick(x, 'period', (v) => STATS_PERIODS.includes(v)),
+  };
+}
+
+/** Keeps only the known fields with the right type (the stored value may be edited, or older). */
+export function sanitizePreferences(x: unknown): Preferences {
+  if (!isObject(x)) return {};
+  const out: Preferences = {};
+  const code = typingPreferences(x.code);
+  const commands = typingPreferences(x.commands);
+  const shortcuts = shortcutPreferences(x.shortcuts);
+  if (code) out.code = code;
+  if (commands) out.commands = commands;
+  if (shortcuts) out.shortcuts = shortcuts;
+  const daily = dailyPreferences(x.daily);
+  if (daily) out.daily = daily;
+  const stats = statsPreferences(x.stats);
+  if (stats) out.stats = stats;
+  if (isObject(x.onboarding)) out.onboarding = pick(x.onboarding, 'dismissed', (v) => typeof v === 'boolean');
+  return out;
 }
 
 const STORAGE_KEY = 'vstr:sessions:v1';
 const THEME_KEY = 'vstr:theme:v1';
+const PREFS_KEY = 'vstr:prefs:v1';
+const SRS_KEY = 'vstr:srs:v1';
 
 /** Bundled content + localStorage. `storage` is injectable for tests. */
 export function createLocalRepository(storage: Storage = window.localStorage): Repository {
+  /** Saved sessions; malformed entries are skipped (and dropped at the next save). */
   function read(): SessionResult[] {
     try {
       const raw = storage.getItem(STORAGE_KEY);
       const parsed: unknown = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? (parsed as SessionResult[]) : [];
+      return Array.isArray(parsed) ? parsed.filter(isSessionResult) : [];
     } catch {
       return [];
+    }
+  }
+
+  function write(sessions: SessionResult[]): boolean {
+    try {
+      storage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function readPreferences(): Preferences {
+    try {
+      const raw = storage.getItem(PREFS_KEY);
+      return raw ? sanitizePreferences(JSON.parse(raw)) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  /** Stored boxes, or null when absent or unreadable (then rebuilt from the history). */
+  function readSrs(): SrsState | null {
+    try {
+      const raw = storage.getItem(SRS_KEY);
+      return raw ? parseSrs(JSON.parse(raw)) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeSrs(state: SrsState): boolean {
+    try {
+      storage.setItem(SRS_KEY, JSON.stringify(state));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** The boxes are derived from the history: dropped when it is replaced, rebuilt on next read. */
+  function forgetSrs(): void {
+    try {
+      storage.removeItem(SRS_KEY);
+    } catch {
+      // Blocked storage: nothing was stored either.
+    }
+  }
+
+  function readTheme(): Theme {
+    try {
+      return storage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
     }
   }
 
@@ -79,19 +343,58 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
       return bundledTutorials(ide);
     },
     async saveSession(result) {
-      storage.setItem(STORAGE_KEY, JSON.stringify([...read(), result]));
+      const sessions = [...read(), result];
+      let ok = write(sessions);
+      if (!ok) {
+        // Full storage (QuotaExceededError): drop the oldest half of the history, retry once.
+        const kept = sessions.slice(Math.floor((sessions.length - 1) / 2));
+        ok = kept.length < sessions.length && write(kept);
+      }
+      // Boxes already built: apply this session (re-applying a review answer changes nothing).
+      // Not built yet: the next getSrs() replays the history, this session included.
+      const srs = readSrs();
+      if (srs) writeSrs(applyAnswers(srs, sessionAnswers(result)));
+      return ok;
     },
     async listSessions() {
       return read();
     },
     async clearSessions() {
       storage.removeItem(STORAGE_KEY);
+      forgetSrs();
     },
-    getTheme() {
+    async exportSessions() {
+      return buildBackup(read(), new Date(), readTheme());
+    },
+    async importSessions(backup, mode) {
+      if (!backup.sessions.every(isSessionResult)) {
+        return { ok: false, error: 'Fichier invalide : des sessions sont mal formées. L\'historique n\'a pas été modifié.' };
+      }
+      const merged = mergeSessions(read(), backup.sessions, mode);
+      // setItem either stores everything or throws and leaves the old value: no partial import.
+      if (!write(merged.sessions)) {
+        return { ok: false, error: 'Import impossible : stockage plein ou bloqué. L\'historique n\'a pas été modifié.' };
+      }
+      forgetSrs();
+      return { ok: true, added: merged.added, duplicates: merged.duplicates, total: merged.sessions.length };
+    },
+    async getSrs() {
+      const stored = readSrs();
+      if (stored) return stored;
+      const built = srsFromHistory(read());
+      writeSrs(built);
+      return built;
+    },
+    async saveSrs(state) {
+      return writeSrs(state);
+    },
+    getTheme: readTheme,
+    getPreferences: readPreferences,
+    setPreferences(patch) {
       try {
-        return storage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+        storage.setItem(PREFS_KEY, JSON.stringify(sanitizePreferences({ ...readPreferences(), ...patch })));
       } catch {
-        return 'dark';
+        // Storage blocked or full: the filters are simply not remembered.
       }
     },
     setTheme(theme) {

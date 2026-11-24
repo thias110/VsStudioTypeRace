@@ -412,5 +412,163 @@
     ],
     "code": "tar -czvf \"backup-$(date +%F).tar.gz\" ~/projects --exclude=node_modules",
     "source": "https://manpages.ubuntu.com/manpages/noble/man1/tar.1.html"
+  },
+  {
+    "id": "bash-ls-long-all",
+    "language": "bash",
+    "title": "Lister avec details, caches et tailles lisibles",
+    "difficulty": 1,
+    "tags": [
+      "ls",
+      "fichiers"
+    ],
+    "code": "ls -lah",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/ls.1.html"
+  },
+  {
+    "id": "bash-ss-listening",
+    "language": "bash",
+    "title": "Ports en ecoute et processus associes",
+    "difficulty": 1,
+    "tags": [
+      "ss",
+      "reseau",
+      "ports"
+    ],
+    "code": "sudo ss -tulpn",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man8/ss.8.html"
+  },
+  {
+    "id": "bash-lsof-port",
+    "language": "bash",
+    "title": "Quel processus utilise le port 3000",
+    "difficulty": 1,
+    "tags": [
+      "lsof",
+      "ports"
+    ],
+    "code": "sudo lsof -i :3000",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man8/lsof.8.html"
+  },
+  {
+    "id": "bash-systemctl-status",
+    "language": "bash",
+    "title": "Etat d'un service sans pager",
+    "difficulty": 2,
+    "tags": [
+      "systemctl",
+      "service"
+    ],
+    "code": "systemctl status nginx --no-pager",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/systemctl.1.html"
+  },
+  {
+    "id": "bash-journalctl-unit-follow",
+    "language": "bash",
+    "title": "Suivre les logs d'un service depuis ce matin",
+    "difficulty": 2,
+    "tags": [
+      "journalctl",
+      "logs",
+      "service"
+    ],
+    "code": "journalctl -u nginx -f --since today",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/journalctl.1.html"
+  },
+  {
+    "id": "bash-diff-unified",
+    "language": "bash",
+    "title": "Comparer deux fichiers au format unifie",
+    "difficulty": 2,
+    "tags": [
+      "diff",
+      "comparaison"
+    ],
+    "code": "diff -u nginx.conf.bak nginx.conf",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/diff.1.html"
+  },
+  {
+    "id": "bash-watch-interval",
+    "language": "bash",
+    "title": "Relancer une commande toutes les 2 secondes",
+    "difficulty": 1,
+    "tags": [
+      "watch",
+      "surveillance"
+    ],
+    "code": "watch -n 2 df -h",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/watch.1.html"
+  },
+  {
+    "id": "bash-pkill-full",
+    "language": "bash",
+    "title": "Arreter un processus par sa ligne de commande",
+    "difficulty": 1,
+    "tags": [
+      "pkill",
+      "processus"
+    ],
+    "code": "pkill -f \"node server.js\"",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/pkill.1.html"
+  },
+  {
+    "id": "bash-ssh-keygen-ed25519",
+    "language": "bash",
+    "title": "Generer une cle SSH ed25519",
+    "difficulty": 2,
+    "tags": [
+      "ssh",
+      "cle"
+    ],
+    "code": "ssh-keygen -t ed25519 -C \"alice@example.com\"",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/ssh-keygen.1.html"
+  },
+  {
+    "id": "bash-tee-append-sudo",
+    "language": "bash",
+    "title": "Ajouter une ligne a un fichier systeme",
+    "difficulty": 2,
+    "tags": [
+      "tee",
+      "sudo"
+    ],
+    "code": "echo \"127.0.0.1 app.local\" | sudo tee -a /etc/hosts",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/tee.1.html"
+  },
+  {
+    "id": "bash-cut-csv-fields",
+    "language": "bash",
+    "title": "Extraire des colonnes d'un CSV",
+    "difficulty": 1,
+    "tags": [
+      "cut",
+      "csv"
+    ],
+    "code": "cut -d, -f1,3 users.csv",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/cut.1.html"
+  },
+  {
+    "id": "bash-sort-csv-numeric",
+    "language": "bash",
+    "title": "Trier un CSV par la 2e colonne numerique",
+    "difficulty": 2,
+    "tags": [
+      "sort",
+      "csv"
+    ],
+    "code": "sort -t, -k2 -n -r scores.csv | head -n 5",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/sort.1.html"
+  },
+  {
+    "id": "bash-history-grep",
+    "language": "bash",
+    "title": "Retrouver une commande dans l'historique",
+    "difficulty": 1,
+    "tags": [
+      "history",
+      "grep"
+    ],
+    "code": "history | grep docker",
+    "source": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html"
   }
 ]

@@ -21,11 +21,21 @@ Le site s'ouvre sur http://localhost:5173 (Chrome ou Edge recommandés).
 | **Tutoriels** | Un parcours de 10 leçons par éditeur (VS Code, Visual Studio) : chaque leçon explique quelques raccourcis qui vont ensemble, puis les fait pratiquer. Une leçon est réussie à 80 % de bonnes réponses ; la suivante est proposée automatiquement. |
 | **Commandes** | Même moteur pour Git, bash (WSL Ubuntu) et PowerShell. Chaque commande renvoie à sa documentation officielle. |
 | **Raccourcis** | Frappe réelle : l'action s'affiche, on exécute le raccourci, le temps est mesuré. Reconnaissance : choisir la bonne combinaison parmi 4, pour les raccourcis que le navigateur intercepte (`Ctrl+W`, `Ctrl+Tab`…) ou dont la touche suisse n'est pas confirmée. |
-| **Statistiques** | WPM, précision, temps par raccourci, courbes de progression, symboles et raccourcis les plus ratés, historique. |
+| **Statistiques** | Filtres par type (Code, Commandes, Raccourcis), langage / module / éditeur et période (7 jours, 30 jours, tout). Vitesse et précision sur un axe du temps, extraits et commandes en courbes séparées ; infobulles à la souris et au clavier (flèches dans le graphique). Maîtrise par catégorie de raccourcis et leçons réussies par éditeur. Symboles et raccourcis les plus ratés, records, historique avec un lien « Rejouer ». Export / import de l'historique en JSON (fusion sans doublons ou remplacement). |
+
+**Aujourd'hui** (en haut de la page Code) : objectif du jour (5 extraits OU 20 raccourcis par défaut, réglable), série de jours consécutifs avec au moins une session, et défi du jour (1 extrait, 1 commande, 5 raccourcis), le même toute la journée (date locale).
+
+**Révision du jour** (Raccourcis et Commandes) : répétition espacée en 5 boîtes de Leitner (revues après 0, 1, 3, 7 et 16 jours). Juste et rapide : boîte suivante ; juste mais lent : même boîte ; erreur : boîte 1. Au plus 20 cartes par jour, dont 10 nouvelles au plus. La boîte de chaque raccourci et de chaque commande est affichée.
+
+**Partage** : en fin de session, « Copier le résultat » (texte : vitesse, précision, temps, langage ou éditeur, record) et « Enregistrer en image » (PNG créé dans le navigateur, sans réseau).
+
+Au premier passage, un bandeau présente les pages et le mode reconnaissance ; il se ferme pour de bon. Dans la zone de frappe, Maj+Tab permet d'en sortir au clavier.
+
+Filtres : difficulté, thème (tag) et recherche par titre en Code / Commandes, difficulté en Raccourcis ; les derniers filtres de chaque page sont retenus. « Mes points faibles » (Raccourcis) tire 70 % de raccourcis ratés ou lents et 30 % au hasard ; « Privilégier mes caractères ratés » (Code / Commandes) fait sortir plus souvent les extraits riches en caractères ratés ; après un exercice de tutoriel, « Revoir mes erreurs » reprend les raccourcis manqués.
 
 Le site s'ouvre en mode sombre ; le bouton en haut à droite passe en mode clair, et le choix est retenu.
 
-Les résultats sont enregistrés dans le navigateur (localStorage). Ils restent après un rechargement, mais sont propres à ce navigateur.
+Les résultats sont enregistrés dans le navigateur (localStorage : `vstr:sessions:v1`, `vstr:theme:v1`, `vstr:prefs:v1` pour les filtres, l'objectif du jour et le bandeau d'accueil, `vstr:srs:v1` pour les boîtes de Leitner, reconstruites depuis l'historique si elles manquent). Ils restent après un rechargement, mais sont propres à ce navigateur : l'export JSON de la page Statistiques sert à les sauvegarder ou à les reprendre ailleurs.
 
 Clavier : Tab insère l'indentation attendue, Retour arrière corrige, Ctrl+Retour arrière efface un mot, Échap recommence, Entrée passe à la suite.
 

@@ -310,5 +310,185 @@
     ],
     "code": "Get-Process -Name pwsh | Select-Object Id, ProcessName",
     "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/select-object"
+  },
+  {
+    "id": "powershell-get-help-examples",
+    "language": "powershell",
+    "title": "Exemples d'aide d'une cmdlet",
+    "difficulty": 2,
+    "tags": [
+      "aide",
+      "help"
+    ],
+    "code": "Get-Help Get-ChildItem -Examples",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-help"
+  },
+  {
+    "id": "powershell-test-path",
+    "language": "powershell",
+    "title": "Tester l'existence d'un fichier",
+    "difficulty": 2,
+    "tags": [
+      "test-path",
+      "fichiers"
+    ],
+    "code": "Test-Path -Path .\\package.json",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/test-path"
+  },
+  {
+    "id": "powershell-psversion",
+    "language": "powershell",
+    "title": "Version de PowerShell",
+    "difficulty": 1,
+    "tags": [
+      "version",
+      "variables"
+    ],
+    "code": "$PSVersionTable.PSVersion",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_automatic_variables"
+  },
+  {
+    "id": "powershell-execution-policy-user",
+    "language": "powershell",
+    "title": "Autoriser les scripts locaux pour l'utilisateur",
+    "difficulty": 3,
+    "tags": [
+      "securite",
+      "scripts"
+    ],
+    "code": "Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/set-executionpolicy"
+  },
+  {
+    "id": "powershell-select-string-context",
+    "language": "powershell",
+    "title": "Chercher une erreur avec contexte",
+    "difficulty": 2,
+    "tags": [
+      "select-string",
+      "logs"
+    ],
+    "code": "Select-String -Path .\\app.log -Pattern 'ERROR' -Context 2",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/select-string"
+  },
+  {
+    "id": "powershell-convertto-json",
+    "language": "powershell",
+    "title": "Convertir des objets en JSON",
+    "difficulty": 3,
+    "tags": [
+      "json",
+      "pipeline"
+    ],
+    "code": "Get-Process | Select-Object -First 3 Name, Id | ConvertTo-Json",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertto-json"
+  },
+  {
+    "id": "powershell-export-csv",
+    "language": "powershell",
+    "title": "Exporter des objets en CSV",
+    "difficulty": 3,
+    "tags": [
+      "csv",
+      "export"
+    ],
+    "code": "Get-Process | Export-Csv -Path .\\procs.csv -NoTypeInformation",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/export-csv"
+  },
+  {
+    "id": "powershell-import-csv-filter",
+    "language": "powershell",
+    "title": "Lire un CSV et filtrer les lignes",
+    "difficulty": 2,
+    "tags": [
+      "csv",
+      "filtre"
+    ],
+    "code": "Import-Csv -Path .\\users.csv | Where-Object Role -eq 'admin'",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/import-csv"
+  },
+  {
+    "id": "powershell-invoke-webrequest-outfile",
+    "language": "powershell",
+    "title": "Telecharger un fichier",
+    "difficulty": 3,
+    "tags": [
+      "web",
+      "telechargement"
+    ],
+    "code": "Invoke-WebRequest -Uri https://example.com/app.zip -OutFile .\\app.zip",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-webrequest"
+  },
+  {
+    "id": "powershell-expand-archive",
+    "language": "powershell",
+    "title": "Decompresser une archive zip",
+    "difficulty": 2,
+    "tags": [
+      "archive",
+      "zip"
+    ],
+    "code": "Expand-Archive -Path .\\app.zip -DestinationPath .\\app -Force",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.archive/expand-archive"
+  },
+  {
+    "id": "powershell-nettcp-listen-port",
+    "language": "powershell",
+    "title": "Qui ecoute sur le port 3000",
+    "difficulty": 2,
+    "tags": [
+      "reseau",
+      "ports"
+    ],
+    "code": "Get-NetTCPConnection -LocalPort 3000 -State Listen",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection"
+  },
+  {
+    "id": "powershell-measure-command",
+    "language": "powershell",
+    "title": "Mesurer la duree d'une commande",
+    "difficulty": 2,
+    "tags": [
+      "mesure",
+      "performance"
+    ],
+    "code": "Measure-Command { npm run build }",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/measure-command"
+  },
+  {
+    "id": "powershell-rename-item",
+    "language": "powershell",
+    "title": "Renommer un fichier",
+    "difficulty": 2,
+    "tags": [
+      "fichiers",
+      "renommer"
+    ],
+    "code": "Rename-Item -Path .\\notes.txt -NewName notes.md",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/rename-item"
+  },
+  {
+    "id": "powershell-group-extension",
+    "language": "powershell",
+    "title": "Compter les fichiers par extension",
+    "difficulty": 3,
+    "tags": [
+      "group-object",
+      "fichiers"
+    ],
+    "code": "Get-ChildItem -File | Group-Object -Property Extension -NoElement | Sort-Object Count -Descending",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/group-object"
+  },
+  {
+    "id": "powershell-env-list",
+    "language": "powershell",
+    "title": "Lister les variables d'environnement",
+    "difficulty": 1,
+    "tags": [
+      "environnement",
+      "variables"
+    ],
+    "code": "Get-ChildItem Env:",
+    "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_environment_variables"
   }
 ]

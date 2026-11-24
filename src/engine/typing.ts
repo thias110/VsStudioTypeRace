@@ -21,6 +21,8 @@ export interface TypingSnapshot {
   startedAt: number | null;
   finishedAt: number | null;
   finished: boolean;
+  /** True when MAX_ERROR_RUN characters follow the mistake: input is ignored until Backspace. */
+  blocked: boolean;
 }
 
 export class TypingSession {
@@ -47,9 +49,14 @@ export class TypingSession {
     for (const ch of text) this.typeChar(ch, now);
   }
 
+  /** Too many characters typed past the first mistake: the user has to erase. */
+  get blocked(): boolean {
+    return this.errorIndex !== -1 && this.typed.length - this.errorIndex >= MAX_ERROR_RUN;
+  }
+
   private typeChar(ch: string, now: number): void {
     if (this.finished) return;
-    if (this.errorIndex !== -1 && this.typed.length - this.errorIndex >= MAX_ERROR_RUN) return;
+    if (this.blocked) return;
     if (this.typed.length >= this.target.length) return;
 
     this.startedAt ??= now;
@@ -111,6 +118,7 @@ export class TypingSession {
       startedAt: this.startedAt,
       finishedAt: this.finishedAt,
       finished: this.finished,
+      blocked: this.blocked,
     };
   }
 

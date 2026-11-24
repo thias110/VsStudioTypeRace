@@ -3,8 +3,10 @@ import './ui/styles.css';
 import { SNIPPET_LANGUAGES, COMMAND_MODULES } from './data/schema.ts';
 import { renderTypingMode } from './modes/code-mode.ts';
 import { renderShortcutMode } from './modes/shortcut-mode.ts';
+import { renderTodayCard } from './modes/today-card.ts';
 import { renderTutorialMode } from './modes/tutorial-mode.ts';
 import { renderStats } from './stats/stats-view.ts';
+import { onboardingBanner } from './ui/onboarding.ts';
 import { COMMAND_LABELS, SNIPPET_LABELS } from './ui/labels.ts';
 import type { Cleanup } from './ui/dom.ts';
 import { repository } from './storage/repository.ts';
@@ -12,18 +14,25 @@ import type { Theme } from './storage/repository.ts';
 
 const app = document.getElementById('app') as HTMLElement;
 
-const routes: Record<string, (root: HTMLElement) => Cleanup> = {
-  code: (root) =>
+/** `params`: the query part of the hash (#/code?source=php&item=…), used to replay an item. */
+const routes: Record<string, (root: HTMLElement, params: URLSearchParams) => Cleanup> = {
+  code: (root, params) =>
     renderTypingMode(root, {
       title: 'Mode Code',
       intro: 'Tape l\'extrait exactement : casse, indentation et symboles compris.',
       sources: SNIPPET_LANGUAGES.map((l) => ({ value: l, label: SNIPPET_LABELS[l] })),
+      prefsKey: 'code',
+      params,
+      top: renderTodayCard,
     }),
-  commands: (root) =>
+  commands: (root, params) =>
     renderTypingMode(root, {
       title: 'Commandes',
       intro: 'Git, bash (WSL Ubuntu) et PowerShell : tape la commande, chacune renvoie à sa documentation officielle.',
       sources: COMMAND_MODULES.map((m) => ({ value: m, label: COMMAND_LABELS[m] })),
+      prefsKey: 'commands',
+      params,
+      spacedRepetition: true,
     }),
   tutorials: renderTutorialMode,
   shortcuts: renderShortcutMode,
@@ -33,14 +42,26 @@ const routes: Record<string, (root: HTMLElement) => Cleanup> = {
 let cleanup: Cleanup | null = null;
 
 function navigate(): void {
-  const name = location.hash.replace(/^#\/?/, '') || 'code';
+  const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
+  const name = path || 'code';
   const route = routes[name] ? name : 'code';
+  // The parameters are used once: a reload then shows the screen with its saved filters.
+  if (query) history.replaceState(null, '', `#/${route}`);
   cleanup?.();
-  cleanup = routes[route](app);
+  cleanup = routes[route](app, new URLSearchParams(query));
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-route]')) {
-    link.classList.toggle('active', link.dataset.route === route);
+    const active = link.dataset.route === route;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   }
 }
+
+// Skip link: the hash is used for routing, so focus the content instead of following "#app".
+document.getElementById('skip-link')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  app.focus();
+});
 
 // ----- theme: dark by default, the choice is kept by the repository -----
 const themeToggle = document.getElementById('theme-toggle') as HTMLButtonElement;
@@ -58,6 +79,10 @@ themeToggle.addEventListener('click', () => {
   repository().setTheme(next);
   applyTheme(next);
 });
+
+// First visit: a short guide above the page, closed for good with one button.
+const banner = onboardingBanner(() => app.focus());
+if (banner) app.before(banner);
 
 window.addEventListener('hashchange', navigate);
 navigate();

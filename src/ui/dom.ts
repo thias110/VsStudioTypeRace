@@ -31,6 +31,11 @@ export function clear(el: Element): void {
   el.replaceChildren();
 }
 
+/** Lets a wide table scroll sideways on a small screen instead of overflowing the page. */
+export function tableWrap(table: HTMLTableElement, className = 'table-wrap'): HTMLElement {
+  return h('div', { class: className }, table);
+}
+
 /** <kbd> sequence for a combination such as ["Ctrl", "Shift", "P"]. */
 export function kbd(keys: readonly string[], label: (k: string) => string = (k) => k): HTMLElement {
   const wrap = h('span', { class: 'combo' });

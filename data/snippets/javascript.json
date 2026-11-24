@@ -326,5 +326,74 @@
       "hashchange"
     ],
     "code": "import { View } from './View.js';\n\nconst routes = {\n    '#/livres': () => '<h1>Liste des livres</h1>',\n    '#/ajouter': () => '<h1>Ajouter un livre</h1>'\n};\nconst vue = new View('#app');\n\nfunction naviguer() {\n    const route = routes[window.location.hash] || routes['#/livres'];\n    vue.render(route());\n}\n\nwindow.addEventListener('hashchange', naviguer);\nnaviguer();"
+  },
+  {
+    "id": "javascript-url-searchparams",
+    "language": "javascript",
+    "title": "Modifier les parametres d'une URL",
+    "difficulty": 1,
+    "tags": [
+      "url",
+      "searchparams"
+    ],
+    "code": "const url = new URL(\"https://example.com/search?q=vite&page=2\");\nurl.searchParams.set(\"page\", String(Number(url.searchParams.get(\"page\")) + 1));\nconsole.log(url.toString());"
+  },
+  {
+    "id": "javascript-object-entries-filter",
+    "language": "javascript",
+    "title": "Filtrer un objet avec entries",
+    "difficulty": 1,
+    "tags": [
+      "object",
+      "entries",
+      "destructuring"
+    ],
+    "code": "const prices = { apple: 1.2, pear: 0.8, kiwi: 2.5 };\nconst cheap = Object.fromEntries(Object.entries(prices).filter(([, p]) => p < 2));"
+  },
+  {
+    "id": "javascript-debounce",
+    "language": "javascript",
+    "title": "Fonction debounce",
+    "difficulty": 2,
+    "tags": [
+      "closure",
+      "timer",
+      "rest"
+    ],
+    "code": "function debounce(fn, delay = 300) {\n    let timer;\n    return (...args) => {\n        clearTimeout(timer);\n        timer = setTimeout(() => fn(...args), delay);\n    };\n}\n\nconst onSearch = debounce((value) => console.log(`search: ${value}`), 250);"
+  },
+  {
+    "id": "javascript-fetch-timeout",
+    "language": "javascript",
+    "title": "Fetch avec delai maximal",
+    "difficulty": 2,
+    "tags": [
+      "fetch",
+      "abort",
+      "async"
+    ],
+    "code": "async function fetchWithTimeout(url, ms = 5000) {\n    const response = await fetch(url, { signal: AbortSignal.timeout(ms) });\n    if (!response.ok) {\n        throw new Error(`HTTP ${response.status}`);\n    }\n    return response.json();\n}"
+  },
+  {
+    "id": "javascript-localstorage-settings",
+    "language": "javascript",
+    "title": "Reglages en localStorage",
+    "difficulty": 2,
+    "tags": [
+      "localstorage",
+      "json"
+    ],
+    "code": "const STORAGE_KEY = \"settings\";\n\nfunction loadSettings() {\n    const raw = localStorage.getItem(STORAGE_KEY);\n    return raw ? JSON.parse(raw) : { theme: \"dark\", fontSize: 14 };\n}\n\nfunction saveSettings(settings) {\n    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));\n}"
+  },
+  {
+    "id": "javascript-intersection-observer",
+    "language": "javascript",
+    "title": "Apparition au defilement",
+    "difficulty": 3,
+    "tags": [
+      "dom",
+      "observer"
+    ],
+    "code": "const observer = new IntersectionObserver(\n    (entries) => {\n        for (const entry of entries) {\n            if (entry.isIntersecting) {\n                entry.target.classList.add(\"visible\");\n                observer.unobserve(entry.target);\n            }\n        }\n    },\n    { rootMargin: \"0px 0px -10% 0px\", threshold: 0.2 },\n);\n\ndocument.querySelectorAll(\".reveal\").forEach((el) => observer.observe(el));"
   }
 ]

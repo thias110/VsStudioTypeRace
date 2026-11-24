@@ -1,27 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { missedSymbols, shortcutOverview, shortcutResults, typingOverview, typingResults } from '../src/stats/aggregate.ts';
 import { createLocalRepository } from '../src/storage/repository.ts';
 import type { TypingSessionResult } from '../src/storage/repository.ts';
+import { MemoryStorage, QuotaStorage } from './storage-stubs.ts';
 
-/** In-memory stand-in for window.localStorage. */
-class MemoryStorage implements Storage {
-  private data = new Map<string, string>();
-  get length() {
-    return this.data.size;
+/** Storage blocked by the browser (cookies disabled, some private modes). */
+class BlockedStorage extends MemoryStorage {
+  getItem(): string | null {
+    throw new DOMException('blocked', 'SecurityError');
   }
-  clear() {
-    this.data.clear();
-  }
-  getItem(key: string) {
-    return this.data.get(key) ?? null;
-  }
-  key(index: number) {
-    return [...this.data.keys()][index] ?? null;
-  }
-  removeItem(key: string) {
-    this.data.delete(key);
-  }
-  setItem(key: string, value: string) {
-    this.data.set(key, value);
+  setItem() {
+    throw new DOMException('blocked', 'SecurityError');
   }
 }
 
@@ -39,6 +28,36 @@ describe('local repository', () => {
     expect(sessions.map((s) => s.id)).toEqual(['1', '2']);
   });
 
+  it('reports a successful save', async () => {
+    expect(await createLocalRepository(new MemoryStorage()).saveSession(result)).toBe(true);
+  });
+
+  it('purges the oldest sessions and retries once when the storage is full', async () => {
+    const old = Array.from({ length: 6 }, (_, i) => ({ ...result, id: `old${i}` }));
+    // Full: the 6 old sessions fit, one more does not.
+    const quota = new QuotaStorage(JSON.stringify(old).length);
+    quota.setItem('vstr:sessions:v1', JSON.stringify(old));
+    const repo = createLocalRepository(quota);
+    expect(await repo.saveSession({ ...result, id: 'new' })).toBe(true);
+    const ids = (await repo.listSessions()).map((s) => s.id);
+    expect(ids.at(-1)).toBe('new');
+    expect(ids).not.toContain('old0');
+    expect(ids).toContain('old5');
+  });
+
+  it('reports the failure without throwing when even the purge does not help', async () => {
+    const quota = new QuotaStorage(10);
+    const repo = createLocalRepository(quota);
+    expect(await repo.saveSession(result)).toBe(false);
+    expect(await repo.listSessions()).toEqual([]);
+  });
+
+  it('reports the failure without throwing when the storage is blocked', async () => {
+    const repo = createLocalRepository(new BlockedStorage());
+    expect(await repo.saveSession(result)).toBe(false);
+    expect(await repo.listSessions()).toEqual([]);
+  });
+
   it('clears sessions', async () => {
     const storage = new MemoryStorage();
     const repo = createLocalRepository(storage);
@@ -50,6 +69,49 @@ describe('local repository', () => {
   it('survives corrupted storage', async () => {
     const storage = new MemoryStorage();
     storage.setItem('vstr:sessions:v1', '{not json');
+    expect(await createLocalRepository(storage).listSessions()).toEqual([]);
+  });
+
+  it('ignores malformed or old-format entries instead of passing them to the statistics', async () => {
+    const storage = new MemoryStorage();
+    const shortcutRun = {
+      kind: 'shortcuts', id: 's1', date: '2026-11-22T11:00:00Z', ide: 'vscode', mode: 'real',
+      attempts: [{ shortcutId: 'vscode-x', mode: 'real', correct: true, timeMs: 900, answer: 'Ctrl+X' }],
+    };
+    const tutorialRun = { ...shortcutRun, id: 's2', mode: 'mixed', tutorialId: 'vscode-01' };
+    storage.setItem('vstr:sessions:v1', JSON.stringify([
+      result,
+      null,
+      42,
+      'typing',
+      [],
+      // Old format: no "kind", other field names.
+      { id: 'old', wpm: 50, snippet: 'php-x', time: 1000 },
+      { ...result, id: 'no-wpm', wpm: undefined },
+      { ...result, id: 'text-wpm', wpm: '120' },
+      { ...result, id: 'no-errors', errorsByChar: null },
+      { ...result, id: 'bad-errors', errorsByChar: { a: 'x' } },
+      { ...result, id: 'unknown-kind', kind: 'race' },
+      { ...result, id: 3 },
+      { ...shortcutRun, id: 'no-attempts', attempts: undefined },
+      { ...shortcutRun, id: 'bad-attempt', attempts: [{ shortcutId: 'vscode-x', correct: 'yes', timeMs: 1 }] },
+      { ...shortcutRun, id: 'bad-ide', ide: 'eclipse' },
+      { ...shortcutRun, id: 'bad-mode', mode: 'speed' },
+      { ...tutorialRun, id: 'bad-tutorial', tutorialId: 7 },
+      shortcutRun,
+      tutorialRun,
+    ]));
+    const sessions = await createLocalRepository(storage).listSessions();
+    expect(sessions.map((s) => s.id)).toEqual(['1', 's1', 's2']);
+    // The statistics run on what is left without throwing.
+    expect(typingOverview(typingResults(sessions)).bestWpm).toBe(120);
+    expect(missedSymbols(typingResults(sessions))).toEqual([]);
+    expect(shortcutOverview(shortcutResults(sessions)).attempts).toBe(2);
+  });
+
+  it('reads a non-array value as an empty history', async () => {
+    const storage = new MemoryStorage();
+    storage.setItem('vstr:sessions:v1', JSON.stringify({ sessions: [result] }));
     expect(await createLocalRepository(storage).listSessions()).toEqual([]);
   });
 

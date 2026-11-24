@@ -1588,5 +1588,349 @@
     "difficulty": 3,
     "browserCapturable": true,
     "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_display"
+  },
+  {
+    "id": "vscode-paste",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "V"
+    ],
+    "action": "Coller",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-undo",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Z"
+    ],
+    "action": "Annuler",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-redo",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Y"
+    ],
+    "action": "Rétablir",
+    "category": "édition",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-scroll-line-down",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "ArrowDown"
+    ],
+    "action": "Faire défiler d'une ligne vers le bas",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-scroll-line-up",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "ArrowUp"
+    ],
+    "action": "Faire défiler d'une ligne vers le haut",
+    "category": "navigation",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-scroll-page-down",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "PageDown"
+    ],
+    "action": "Faire défiler d'une page vers le bas",
+    "category": "navigation",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-scroll-page-up",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Alt",
+      "PageUp"
+    ],
+    "action": "Faire défiler d'une page vers le haut",
+    "category": "navigation",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_basic-editing"
+  },
+  {
+    "id": "vscode-focus-second-group",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "2"
+    ],
+    "action": "Aller au deuxième groupe d'éditeurs",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_editorwindow-management"
+  },
+  {
+    "id": "vscode-focus-left-group",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "ArrowLeft"
+    ],
+    "action": "Aller au groupe d'éditeurs de gauche",
+    "category": "fichiers/fenêtres",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_editorwindow-management"
+  },
+  {
+    "id": "vscode-focus-right-group",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "ArrowRight"
+    ],
+    "action": "Aller au groupe d'éditeurs de droite",
+    "category": "fichiers/fenêtres",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_editorwindow-management"
+  },
+  {
+    "id": "vscode-move-editor-next-group",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Alt",
+      "ArrowRight"
+    ],
+    "action": "Déplacer l'éditeur dans le groupe suivant",
+    "category": "fichiers/fenêtres",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_editorwindow-management"
+  },
+  {
+    "id": "vscode-move-editor-previous-group",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Alt",
+      "ArrowLeft"
+    ],
+    "action": "Déplacer l'éditeur dans le groupe précédent",
+    "category": "fichiers/fenêtres",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_editorwindow-management"
+  },
+  {
+    "id": "vscode-close-group",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "W"
+    ],
+    "action": "Fermer tous les éditeurs du groupe",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_file-management"
+  },
+  {
+    "id": "vscode-keep-editor-open",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Enter"
+    ],
+    "action": "Garder l'éditeur ouvert (quitter le mode aperçu)",
+    "category": "fichiers/fenêtres",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_file-management"
+  },
+  {
+    "id": "vscode-markdown-preview",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "V"
+    ],
+    "action": "Afficher / masquer l'aperçu Markdown",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_display"
+  },
+  {
+    "id": "vscode-markdown-preview-side",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "V"
+    ],
+    "action": "Ouvrir l'aperçu Markdown sur le côté",
+    "category": "fichiers/fenêtres",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_display"
+  },
+  {
+    "id": "vscode-show-all-commands-f1",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "F1"
+    ],
+    "action": "Afficher toutes les commandes (palette)",
+    "category": "navigation",
+    "difficulty": 1,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_navigation"
+  },
+  {
+    "id": "vscode-debug-run-without-debugging",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "F5"
+    ],
+    "action": "Lancer sans débogage",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_debug"
+  },
+  {
+    "id": "vscode-debug-pause",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "F6"
+    ],
+    "action": "Mettre l'exécution en pause",
+    "category": "refactoring/debug",
+    "difficulty": 3,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_debug"
+  },
+  {
+    "id": "vscode-run-build-task",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "Shift",
+      "B"
+    ],
+    "action": "Lancer la tâche de build",
+    "category": "refactoring/debug",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_tasks"
+  },
+  {
+    "id": "vscode-focus-next-search-result",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "F4"
+    ],
+    "action": "Aller au résultat de recherche suivant",
+    "category": "recherche/remplacement",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_search"
+  },
+  {
+    "id": "vscode-focus-previous-search-result",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Shift",
+      "F4"
+    ],
+    "action": "Aller au résultat de recherche précédent",
+    "category": "recherche/remplacement",
+    "difficulty": 2,
+    "browserCapturable": true,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_search"
+  },
+  {
+    "id": "vscode-select-color-theme",
+    "ide": "vscode",
+    "os": "windows",
+    "keys": [
+      "Ctrl",
+      "K"
+    ],
+    "chord": [
+      "Ctrl",
+      "T"
+    ],
+    "action": "Choisir le thème de couleurs",
+    "category": "fichiers/fenêtres",
+    "difficulty": 3,
+    "browserCapturable": false,
+    "source": "https://code.visualstudio.com/docs/reference/default-keybindings#_preferences"
   }
 ]

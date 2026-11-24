@@ -201,5 +201,156 @@
       "sorting"
     ],
     "code": "from dataclasses import dataclass, field\n\n@dataclass(order=True)\nclass Task:\n    priority: int\n    name: str = field(compare=False)\n    done: bool = field(default=False, compare=False)\n\n    def complete(self) -> \"Task\":\n        self.done = True\n        return self\n\nqueue = sorted([Task(2, \"write\"), Task(1, \"plan\"), Task(3, \"ship\")])\npending = [t.name for t in queue if not t.done]\nprint(f\"{len(pending)} pending: {pending}\")"
+  },
+  {
+    "id": "python-enumerate-zip",
+    "language": "python",
+    "title": "enumerate et zip avec start",
+    "difficulty": 1,
+    "tags": [
+      "enumerate",
+      "zip",
+      "fstring"
+    ],
+    "code": "for rank, (name, score) in enumerate(zip(names, scores), start=1):\n    print(f\"{rank:>2}. {name:<12} {score:>5}\")"
+  },
+  {
+    "id": "python-counter-most-common",
+    "language": "python",
+    "title": "Mots les plus frequents avec Counter",
+    "difficulty": 1,
+    "tags": [
+      "counter",
+      "collections"
+    ],
+    "code": "from collections import Counter\n\ntop = Counter(word.strip(\".,!?\").lower() for word in text.split()).most_common(3)"
+  },
+  {
+    "id": "python-zip-dict-rows",
+    "language": "python",
+    "title": "Lignes CSV en dictionnaires",
+    "difficulty": 1,
+    "tags": [
+      "zip",
+      "dict",
+      "comprehension"
+    ],
+    "code": "headers = [\"id\", \"name\", \"email\"]\nrows = [dict(zip(headers, line.split(\";\"))) for line in lines if line.strip()]"
+  },
+  {
+    "id": "python-datetime-timezone",
+    "language": "python",
+    "title": "Date UTC et timedelta",
+    "difficulty": 1,
+    "tags": [
+      "datetime",
+      "timezone"
+    ],
+    "code": "from datetime import datetime, timedelta, timezone\n\ndeadline = datetime.now(timezone.utc) + timedelta(days=7, hours=2)\nprint(deadline.strftime(\"%Y-%m-%d %H:%M %Z\"))"
+  },
+  {
+    "id": "python-json-config-toggle",
+    "language": "python",
+    "title": "Lire et reecrire un fichier JSON",
+    "difficulty": 2,
+    "tags": [
+      "json",
+      "pathlib"
+    ],
+    "code": "import json\nfrom pathlib import Path\n\nconfig_path = Path(\"config.json\")\nconfig = json.loads(config_path.read_text(encoding=\"utf-8\"))\nconfig[\"debug\"] = not config.get(\"debug\", False)\nconfig_path.write_text(json.dumps(config, indent=2), encoding=\"utf-8\")"
+  },
+  {
+    "id": "python-csv-dictreader",
+    "language": "python",
+    "title": "Filtrer un CSV avec DictReader",
+    "difficulty": 2,
+    "tags": [
+      "csv",
+      "comprehension",
+      "with"
+    ],
+    "code": "import csv\n\nwith open(\"users.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    reader = csv.DictReader(f)\n    admins = [row[\"email\"] for row in reader if row[\"role\"] == \"admin\"]\n\nprint(f\"{len(admins)} admin(s): {', '.join(admins)}\")"
+  },
+  {
+    "id": "python-enum-status",
+    "language": "python",
+    "title": "Enum avec methode",
+    "difficulty": 2,
+    "tags": [
+      "enum",
+      "class"
+    ],
+    "code": "from enum import Enum\n\n\nclass Status(Enum):\n    DRAFT = \"draft\"\n    PUBLISHED = \"published\"\n    ARCHIVED = \"archived\"\n\n    def is_visible(self) -> bool:\n        return self is Status.PUBLISHED"
+  },
+  {
+    "id": "python-lru-cache",
+    "language": "python",
+    "title": "Memoisation avec lru_cache",
+    "difficulty": 2,
+    "tags": [
+      "functools",
+      "cache",
+      "recursion"
+    ],
+    "code": "from functools import lru_cache\n\n\n@lru_cache(maxsize=None)\ndef ways(n: int) -> int:\n    if n < 0:\n        return 0\n    if n == 0:\n        return 1\n    return ways(n - 1) + ways(n - 2) + ways(n - 3)"
+  },
+  {
+    "id": "python-logging-basic-config",
+    "language": "python",
+    "title": "Configuration du module logging",
+    "difficulty": 2,
+    "tags": [
+      "logging",
+      "format"
+    ],
+    "code": "import logging\n\nlogging.basicConfig(\n    level=logging.INFO,\n    format=\"%(asctime)s %(levelname)-8s %(name)s: %(message)s\",\n)\nlogger = logging.getLogger(__name__)\nlogger.info(\"Server started on port %d\", 8000)"
+  },
+  {
+    "id": "python-sqlite-params",
+    "language": "python",
+    "title": "sqlite3 avec requetes parametrees",
+    "difficulty": 2,
+    "tags": [
+      "sqlite",
+      "sql",
+      "with"
+    ],
+    "code": "import sqlite3\n\nwith sqlite3.connect(\"app.db\") as conn:\n    conn.row_factory = sqlite3.Row\n    conn.execute(\n        \"CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, email TEXT UNIQUE)\"\n    )\n    conn.execute(\"INSERT OR IGNORE INTO users (email) VALUES (?)\", (\"alice@example.com\",))\n    rows = conn.execute(\"SELECT id, email FROM users WHERE email LIKE ?\", (\"%@example.com\",))\n    for row in rows:\n        print(row[\"id\"], row[\"email\"])"
+  },
+  {
+    "id": "python-pytest-parametrize",
+    "language": "python",
+    "title": "Test pytest parametre",
+    "difficulty": 2,
+    "tags": [
+      "pytest",
+      "tests",
+      "decorator"
+    ],
+    "code": "import pytest\n\nfrom text_utils import slugify\n\n\n@pytest.mark.parametrize(\n    (\"raw\", \"expected\"),\n    [(\"Hello World\", \"hello-world\"), (\"  Trim me \", \"trim-me\"), (\"A--B\", \"a-b\")],\n)\ndef test_slugify(raw: str, expected: str) -> None:\n    assert slugify(raw) == expected"
+  },
+  {
+    "id": "python-argparse-cli",
+    "language": "python",
+    "title": "Interface en ligne de commande avec argparse",
+    "difficulty": 3,
+    "tags": [
+      "argparse",
+      "cli",
+      "main"
+    ],
+    "code": "import argparse\n\n\ndef build_parser() -> argparse.ArgumentParser:\n    parser = argparse.ArgumentParser(description=\"Resize images in a folder\")\n    parser.add_argument(\"folder\", help=\"source folder\")\n    parser.add_argument(\"-w\", \"--width\", type=int, default=800)\n    parser.add_argument(\"--dry-run\", action=\"store_true\")\n    return parser\n\n\nif __name__ == \"__main__\":\n    args = build_parser().parse_args()\n    mode = \"simulation\" if args.dry_run else \"execution\"\n    print(f\"{mode}: {args.folder} -> {args.width}px\")"
+  },
+  {
+    "id": "python-property-setter",
+    "language": "python",
+    "title": "Proprietes avec validation",
+    "difficulty": 3,
+    "tags": [
+      "property",
+      "class",
+      "exception"
+    ],
+    "code": "class Temperature:\n    def __init__(self, celsius: float = 0.0) -> None:\n        self.celsius = celsius\n\n    @property\n    def celsius(self) -> float:\n        return self._celsius\n\n    @celsius.setter\n    def celsius(self, value: float) -> None:\n        if value < -273.15:\n            raise ValueError(\"below absolute zero\")\n        self._celsius = value\n\n    @property\n    def fahrenheit(self) -> float:\n        return self._celsius * 9 / 5 + 32"
   }
 ]

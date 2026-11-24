@@ -314,5 +314,83 @@
       "aggregation"
     ],
     "code": "SELECT author, COUNT(*) AS nb_books, ROUND(AVG(price), 2) AS avg_price\nFROM books\nGROUP BY author\nHAVING COUNT(*) > 1\nORDER BY nb_books DESC;"
+  },
+  {
+    "id": "sql-delete-expired-sessions",
+    "language": "sql",
+    "title": "Supprimer les sessions expirees",
+    "difficulty": 1,
+    "tags": [
+      "delete",
+      "date"
+    ],
+    "code": "DELETE FROM sessions\nWHERE expires_at < NOW() - INTERVAL 30 DAY;"
+  },
+  {
+    "id": "sql-anti-join-unsold",
+    "language": "sql",
+    "title": "Produits jamais commandes",
+    "difficulty": 1,
+    "tags": [
+      "left-join",
+      "null"
+    ],
+    "code": "SELECT p.id, p.name\nFROM products AS p\nLEFT JOIN order_items AS oi ON oi.product_id = p.id\nWHERE oi.id IS NULL;"
+  },
+  {
+    "id": "sql-window-running-total",
+    "language": "sql",
+    "title": "Cumul par client avec SUM OVER",
+    "difficulty": 1,
+    "tags": [
+      "window",
+      "sum"
+    ],
+    "code": "SELECT user_id, created_at, total,\n    SUM(total) OVER (PARTITION BY user_id ORDER BY created_at) AS running_total\nFROM orders\nORDER BY user_id, created_at;"
+  },
+  {
+    "id": "sql-union-all-sources",
+    "language": "sql",
+    "title": "Fusionner deux listes avec UNION ALL",
+    "difficulty": 2,
+    "tags": [
+      "union",
+      "order-by"
+    ],
+    "code": "SELECT 'customer' AS source, email, created_at FROM customers\nUNION ALL\nSELECT 'newsletter' AS source, email, subscribed_at FROM newsletter_subscribers\nORDER BY created_at DESC\nLIMIT 20;"
+  },
+  {
+    "id": "sql-case-when-tier",
+    "language": "sql",
+    "title": "Classement avec CASE WHEN",
+    "difficulty": 2,
+    "tags": [
+      "case",
+      "select"
+    ],
+    "code": "SELECT id, total,\n    CASE\n        WHEN total >= 500 THEN 'gold'\n        WHEN total >= 100 THEN 'silver'\n        ELSE 'bronze'\n    END AS tier\nFROM orders\nWHERE created_at >= '2026-01-01';"
+  },
+  {
+    "id": "sql-fulltext-search",
+    "language": "sql",
+    "title": "Recherche plein texte MATCH AGAINST",
+    "difficulty": 2,
+    "tags": [
+      "fulltext",
+      "index",
+      "search"
+    ],
+    "code": "ALTER TABLE posts ADD FULLTEXT INDEX ft_posts_title_body (title, body);\n\nSELECT id, title, MATCH(title, body) AGAINST ('docker compose') AS score\nFROM posts\nWHERE MATCH(title, body) AGAINST ('docker compose' IN NATURAL LANGUAGE MODE)\nORDER BY score DESC\nLIMIT 10;"
+  },
+  {
+    "id": "sql-recursive-cte-tree",
+    "language": "sql",
+    "title": "Arborescence avec CTE recursive",
+    "difficulty": 2,
+    "tags": [
+      "cte",
+      "recursive"
+    ],
+    "code": "WITH RECURSIVE category_tree AS (\n    SELECT id, parent_id, name, 0 AS depth\n    FROM categories\n    WHERE parent_id IS NULL\n    UNION ALL\n    SELECT c.id, c.parent_id, c.name, t.depth + 1\n    FROM categories AS c\n    JOIN category_tree AS t ON c.parent_id = t.id\n)\nSELECT CONCAT(REPEAT('  ', depth), name) AS label\nFROM category_tree\nORDER BY depth, name;"
   }
 ]
