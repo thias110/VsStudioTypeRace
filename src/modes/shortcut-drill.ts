@@ -50,6 +50,8 @@ export interface Drill {
   element: HTMLElement;
   start(queue: Shortcut[]): void;
   stop(): void;
+  /** Asks the current question again (fresh timer, mode decided again) when `when` says so. */
+  reask(when: (s: Shortcut) => boolean): void;
   destroy(): void;
 }
 
@@ -298,6 +300,11 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
     element,
     start,
     stop,
+    reask(when) {
+      if (phase !== 'asking' || !queue[index] || !when(queue[index])) return;
+      window.clearTimeout(autoNext);
+      ask();
+    },
     destroy() {
       window.clearTimeout(autoNext);
       window.clearInterval(ticker);

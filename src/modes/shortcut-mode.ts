@@ -4,6 +4,8 @@ import { CATEGORIES, IDES } from '../data/schema.ts';
 import type { Category, Ide, Shortcut } from '../data/schema.ts';
 import { filterShortcutsByDifficulty } from '../engine/filters.ts';
 import type { DifficultyFilter } from '../engine/filters.ts';
+import { canPracticeWithLock, lockMessage, practiceMode } from '../engine/keyboard-lock.ts';
+import type { LockStatus } from '../engine/keyboard-lock.ts';
 import { canPracticeForReal, shuffle } from '../engine/session.ts';
 import { localDayKey } from '../engine/day.ts';
 import { pickDailyShortcuts } from '../engine/daily.ts';
@@ -15,6 +17,7 @@ import type { ShortcutWeakness } from '../engine/weakness.ts';
 import type { ShortcutMode } from '../engine/session.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
 import { append, clear, h, tableWrap } from '../ui/dom.ts';
+import { createKeyboardLock, detectLockSupport } from '../ui/keyboard-lock.ts';
 import type { Cleanup } from '../ui/dom.ts';
 import { IDE_LABELS, SAVE_FAILED_MESSAGE } from '../ui/labels.ts';
 import { boxMove, boxPips, boxSpread } from '../ui/srs-view.ts';
@@ -62,6 +65,23 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
   let reviewing = false;
   /** Day of the challenge being played (#/shortcuts?daily=1), null otherwise. */
   let dailyDay: string | null = null;
+  /**
+   * Keyboard Lock (experimental, Chromium): off by default and never saved, so the page never
+   * goes full screen by surprise. While the lock holds, Ctrl+W, Ctrl+T, Ctrl+Tab… are pressed
+   * for real; without it (refused, full screen left) they fall back to recognition.
+   */
+  let lockWanted = false;
+  const lockSupport = detectLockSupport();
+  let lockStatus: LockStatus = lockSupport === 'supported' ? 'off' : lockSupport;
+  const lockLive = h('p', { class: 'note lock-live', role: 'status', 'aria-live': 'polite' });
+  const kbLock = createKeyboardLock((status) => {
+    lockStatus = status;
+    // During a session the message goes above the question; in the setup, next to the switch.
+    lockLive.textContent = setup.hidden && status !== 'off' ? lockMessage(status) : '';
+    // Lost in the middle of a question that needed it: ask it again, in recognition.
+    if (!kbLock.active) drill.reask((s) => !canPracticeForReal(s));
+    if (!setup.hidden) renderSetup();
+  });
 
   /** Review keys of the IDE's shortcuts, easiest first: the order in which new cards come. */
   function srsKeys(): string[] {
@@ -90,7 +110,7 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
       if (dailyDay) return 'Défi du jour';
       return reviewing ? 'Révision du jour : boîte actuelle à côté de la catégorie' : undefined;
     },
-    modeFor: (s) => (reviewing || dailyDay ? lessonMode(s) : mode),
+    modeFor: (s) => (reviewing || dailyDay ? lessonMode(s) : practiceMode(s, mode, kbLock.active)),
     shareContext: () => (dailyDay ? 'défi du jour' : reviewing ? 'révision du jour' : mode === 'real' ? 'frappe réelle' : 'reconnaissance'),
     badge: (s) => (reviewing ? boxPips(boxOf(s)) : null),
     onAnswer: (attempt, s) => {
@@ -102,6 +122,7 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
       return boxMove(before, srs.cards[key].box);
     },
     onFinish: async (attempts) => {
+      kbLock.release();
       const review = reviewing;
       const daily = dailyDay;
       const saved = await repository().saveSession({
@@ -152,18 +173,19 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
       h('p', { class: 'intro' }, 'L\'action s\'affiche : exécute le raccourci au clavier, ou choisis la bonne combinaison en mode reconnaissance.'),
     ),
     setup,
+    lockLive,
     drill.element,
   );
 
   function pool(): Shortcut[] {
     const inCategory = filterShortcutsByDifficulty(shortcuts, difficulty).filter((s) => category === 'all' || s.category === category);
-    if (mode === 'real') return inCategory.filter(canPracticeForReal);
+    if (mode === 'real') return inCategory.filter((s) => canPracticeForReal(s) || (lockWanted && canPracticeWithLock(s)));
     return recognitionAll ? inCategory : inCategory.filter((s) => !canPracticeForReal(s));
   }
 
   function renderSetup(): void {
     const available = pool();
-    const notReal = filterShortcutsByDifficulty(shortcuts, difficulty).filter((s) => (category === 'all' || s.category === category) && !canPracticeForReal(s));
+    const notReal = filterShortcutsByDifficulty(shortcuts, difficulty).filter((s) => (category === 'all' || s.category === category) && !available.includes(s));
     const categorySelect = h(
       'select',
       { 'aria-label': 'Catégorie', onchange: (e: Event) => { category = (e.target as HTMLSelectElement).value as Category | 'all'; savePrefs(); renderSetup(); } },
@@ -216,6 +238,7 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
       mode === 'real'
         ? h('p', { class: 'note' }, 'Attention : une fausse manœuvre sur Ctrl+W ou Ctrl+T agit sur le navigateur, la page ne peut pas l\'empêcher.')
         : null,
+      mode === 'real' ? lockBlock() : null,
       h(
         'label',
         { class: 'note' },
@@ -234,6 +257,40 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
         : null,
       h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'primary', disabled: available.length === 0, onclick: startSession }, 'Commencer')),
       masteryDetails(),
+    );
+  }
+
+  /** Experimental switch: capture the browser's shortcuts in full screen (Keyboard Lock). */
+  function lockBlock(): HTMLElement {
+    const supported = lockSupport === 'supported';
+    return h(
+      'div',
+      { class: 'lock-option' },
+      h(
+        'label',
+        { class: 'check' },
+        h('input', {
+          type: 'checkbox',
+          checked: lockWanted && supported,
+          disabled: !supported,
+          'aria-describedby': 'lock-message',
+          onchange: (e: Event) => {
+            lockWanted = (e.target as HTMLInputElement).checked;
+            if (!lockWanted) kbLock.release();
+            lockStatus = lockWanted ? 'supported' : 'off';
+            renderSetup();
+          },
+        }),
+        ' Capturer les raccourcis du navigateur en plein écran ',
+        h('span', { class: 'badge' }, 'expérimental'),
+      ),
+      h(
+        'p',
+        { class: 'note', id: 'lock-message' },
+        lockWanted && supported && (lockStatus === 'supported' || lockStatus === 'off' || lockStatus === 'released')
+          ? 'Au démarrage, la page passe en plein écran et demande la capture du clavier (Chrome, Edge). Ctrl+W, Ctrl+T, Ctrl+Tab… se tapent alors pour de vrai ; Alt+Tab, Alt+F4 et Ctrl+Maj+Échap restent au système. Échap quitte le plein écran. En cas de refus, ces raccourcis passent en reconnaissance.'
+          : lockMessage(lockStatus),
+      ),
     );
   }
 
@@ -340,19 +397,36 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
   }
 
   function startSession(): void {
+    // From a click: the full screen request must come from the user's gesture.
+    if (mode === 'real' && lockWanted && !kbLock.active) {
+      const pending = kbLock.acquire();
+      void pending.then(() => startQueue());
+      return;
+    }
+    startQueue();
+  }
+
+  function startQueue(): void {
     const queue = replayQueue
       ? shuffle(replayQueue)
       : weakOnly
         ? buildWeakQueue(pool(), weak, length).queue
         : shuffle(pool()).slice(0, length);
-    if (queue.length === 0) return;
+    if (queue.length === 0) {
+      kbLock.release();
+      return;
+    }
     reviewing = false;
     dailyDay = null;
     setup.hidden = true;
+    // Says whether the browser's shortcuts are captured (or why not) above the first question.
+    lockLive.textContent = mode === 'real' && lockWanted ? lockMessage(lockStatus) : '';
     drill.start(queue);
   }
 
   function backToSetup(): void {
+    kbLock.release();
+    lockLive.textContent = '';
     replayQueue = null;
     reviewing = false;
     dailyDay = null;
@@ -384,5 +458,9 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
     void load();
   }
 
-  return () => drill.destroy();
+  return () => {
+    // Leaving the page gives the keyboard back and leaves full screen.
+    kbLock.destroy();
+    drill.destroy();
+  };
 }
