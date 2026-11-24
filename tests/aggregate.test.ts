@@ -4,6 +4,8 @@ import {
   byLanguage,
   familyResults,
   filterSessions,
+  hasTypingLog,
+  isExamSession,
   masteryByCategory,
   movingAveragePoints,
   periodStart,
@@ -18,6 +20,7 @@ import {
   perShortcut,
   shortcutOverview,
   slowestShortcuts,
+  slowTransitions,
   typingOverview,
 } from '../src/stats/aggregate.ts';
 import type { StatsFilter } from '../src/stats/aggregate.ts';
@@ -125,8 +128,20 @@ describe('statistics filters', () => {
     expect(filterSessions(edge, { ...DEFAULT_STATS_FILTER, period: '7' }, '2026-11-24', -60)).toHaveLength(1);
   });
 
+  it('leaves exam runs out unless asked (they would weigh on the averages)', () => {
+    const plain = typing('php', 40);
+    const exam = { ...typing('php', 90), id: 'exam-run', examId: 'exam-1' };
+    const sc = { ...shortcuts([['a', true, 500]]), id: 'exam-sc', examId: 'exam-2' };
+    expect(filterSessions([plain, exam, sc], DEFAULT_STATS_FILTER, '2026-11-24', 0).map((s) => s.id)).toEqual([plain.id]);
+    expect(filterSessions([plain, exam, sc], { ...DEFAULT_STATS_FILTER, exams: true }, '2026-11-24', 0)).toHaveLength(3);
+    expect(isExamSession(exam)).toBe(true);
+    expect(isExamSession(plain)).toBe(false);
+  });
+
   it('repairs an inconsistent filter', () => {
-    expect(sanitizeStatsFilter({ scope: 'code', source: 'vscode', period: '7' })).toEqual({ scope: 'code', source: 'all', period: '7' });
+    expect(sanitizeStatsFilter({ scope: 'code', source: 'vscode', period: '7' })).toEqual({ scope: 'code', source: 'all', period: '7', exams: false });
+    expect(sanitizeStatsFilter({ exams: true }).exams).toBe(true);
+    expect(sanitizeStatsFilter({ exams: 'yes' as unknown as boolean }).exams).toBe(false);
     expect(sanitizeStatsFilter({ scope: 'x' as StatsFilter['scope'], period: '3' as StatsFilter['period'] })).toEqual(DEFAULT_STATS_FILTER);
     expect(sanitizeStatsFilter(undefined)).toEqual(DEFAULT_STATS_FILTER);
     expect(scopeSources('commands')).toEqual(['git', 'bash', 'powershell']);
@@ -181,5 +196,33 @@ describe('masteryByCategory', () => {
       { category: 'édition', total: 2, seen: 2, mastered: 2, score: (1 + 0.75) / 2 },
       { category: 'navigation', total: 2, seen: 1, mastered: 0, score: 0 },
     ]);
+  });
+});
+
+describe('slow transitions', () => {
+  const withLog = (bigrams: TypingSessionResult['slowBigrams']): TypingSessionResult => ({ ...typing('php', 50), slowBigrams: bigrams });
+
+  it('adds up the bigrams of every session and sorts by average time', () => {
+    const rows = slowTransitions([
+      withLog({ '->': { totalMs: 1200, count: 3 }, ab: { totalMs: 300, count: 3 } }),
+      withLog({ '->': { totalMs: 400, count: 1 }, ' {': { totalMs: 2000, count: 4 } }),
+    ]);
+    expect(rows).toEqual([
+      { bigram: ' {', averageMs: 500, count: 4 },
+      { bigram: '->', averageMs: 400, count: 4 },
+      { bigram: 'ab', averageMs: 100, count: 3 },
+    ]);
+  });
+
+  it('leaves out rare bigrams and respects the limit', () => {
+    const rows = slowTransitions([withLog({ '::': { totalMs: 5000, count: 2 }, '=>': { totalMs: 900, count: 3 }, ab: { totalMs: 30, count: 3 } })], 1);
+    expect(rows).toEqual([{ bigram: '=>', averageMs: 300, count: 3 }]);
+  });
+
+  it('works with older sessions that have no typing log', () => {
+    const old = typing('php', 40);
+    expect(slowTransitions([old])).toEqual([]);
+    expect(hasTypingLog([old])).toBe(false);
+    expect(hasTypingLog([old, withLog({})])).toBe(true);
   });
 });

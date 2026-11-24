@@ -47,6 +47,37 @@ export function missedSymbols(results: readonly TypingSessionResult[], limit = 1
     .slice(0, limit);
 }
 
+export interface TransitionRow {
+  /** Two characters: the transition from the first to the second. */
+  bigram: string;
+  averageMs: number;
+  count: number;
+}
+
+/**
+ * Slowest transitions between two characters, all sessions with a typing log together.
+ * Bigrams seen fewer than `minCount` times are left out (one slow key is not a habit).
+ */
+export function slowTransitions(results: readonly TypingSessionResult[], limit = 12, minCount = 3): TransitionRow[] {
+  const totals = new Map<string, { totalMs: number; count: number }>();
+  for (const r of results) {
+    for (const [bigram, t] of Object.entries(r.slowBigrams ?? {})) {
+      const row = totals.get(bigram) ?? { totalMs: 0, count: 0 };
+      totals.set(bigram, { totalMs: row.totalMs + t.totalMs, count: row.count + t.count });
+    }
+  }
+  return [...totals.entries()]
+    .filter(([, r]) => r.count >= minCount)
+    .map(([bigram, r]) => ({ bigram, averageMs: r.totalMs / r.count, count: r.count }))
+    .sort((a, b) => b.averageMs - a.averageMs || b.count - a.count || a.bigram.localeCompare(b.bigram))
+    .slice(0, limit);
+}
+
+/** True when at least one of the results has a typing log (sessions saved since it exists). */
+export function hasTypingLog(results: readonly TypingSessionResult[]): boolean {
+  return results.some((r) => r.slowBigrams !== undefined);
+}
+
 export interface LanguageRow {
   language: string;
   sessions: number;
@@ -161,9 +192,14 @@ export interface StatsFilter {
   /** 'all', or within the scope: a snippet language, a command module or an IDE. */
   source: string;
   period: StatsPeriod;
+  /**
+   * Include the runs played in an exam. Off by default: under the clock the user types
+   * differently, and an exam would weigh on the averages and the records.
+   */
+  exams: boolean;
 }
 
-export const DEFAULT_STATS_FILTER: StatsFilter = { scope: 'all', source: 'all', period: 'all' };
+export const DEFAULT_STATS_FILTER: StatsFilter = { scope: 'all', source: 'all', period: 'all', exams: false };
 export const STATS_SCOPES: readonly StatsScope[] = ['all', 'code', 'commands', 'shortcuts'];
 export const STATS_PERIODS: readonly StatsPeriod[] = ['7', '30', 'all'];
 
@@ -189,7 +225,7 @@ export function sanitizeStatsFilter(x: Partial<StatsFilter> | undefined): StatsF
   const scope = STATS_SCOPES.includes(x?.scope as StatsScope) ? (x!.scope as StatsScope) : 'all';
   const source = x?.source && scopeSources(scope).includes(x.source) ? x.source : 'all';
   const period = STATS_PERIODS.includes(x?.period as StatsPeriod) ? (x!.period as StatsPeriod) : 'all';
-  return { scope, source, period };
+  return { scope, source, period, exams: x?.exams === true };
 }
 
 /** First local day of the period, or null for the whole history. */
@@ -201,6 +237,7 @@ export function periodStart(period: StatsPeriod, today: string): string | null {
 export function filterSessions(sessions: readonly SessionResult[], filter: StatsFilter, today: string, offsetMinutes?: number): SessionResult[] {
   const from = periodStart(filter.period, today);
   return sessions.filter((s) => {
+    if (!filter.exams && s.examId !== undefined) return false;
     if (from !== null) {
       const day = sessionDay(s, offsetMinutes);
       if (day === null || day < from || day > today) return false;
@@ -209,6 +246,11 @@ export function filterSessions(sessions: readonly SessionResult[], filter: Stats
     if (filter.scope === 'shortcuts') return s.kind === 'shortcuts' && (filter.source === 'all' || s.ide === filter.source);
     return s.kind === 'typing' && typingFamily(s.language) === filter.scope && (filter.source === 'all' || s.language === filter.source);
   });
+}
+
+/** True when the session was played in an exam. */
+export function isExamSession(s: SessionResult): boolean {
+  return s.examId !== undefined;
 }
 
 /** Typing results of one family only (code snippets or command lines). */

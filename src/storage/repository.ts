@@ -8,6 +8,10 @@ import { isDayKey } from '../engine/day.ts';
 import { boundedGoalValue } from '../engine/daily.ts';
 import type { DifficultyFilter } from '../engine/filters.ts';
 import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
+import { EXAM_MINUTES } from '../engine/exam.ts';
+import type { ExamKind, ExamMinutes } from '../engine/exam.ts';
+import { MAX_STORED_BIGRAMS, PACE_CHECKPOINTS } from '../engine/typing.ts';
+import type { BigramLog } from '../engine/typing.ts';
 import type { StatsFilter } from '../stats/aggregate.ts';
 import { applyAnswers, parseSrs, sessionAnswers, srsFromHistory } from '../engine/srs.ts';
 import type { SrsState } from '../engine/srs.ts';
@@ -32,6 +36,15 @@ export interface TypingSessionResult {
   errorsByChar: Record<string, number>;
   /** Local day ('YYYY-MM-DD') when the item was played as the challenge of that day. */
   dailyKey?: string;
+  /**
+   * Transitions between two characters ('->', ' {'…): total time and count, the slowest
+   * MAX_STORED_BIGRAMS only. Absent from sessions saved before the typing log existed.
+   */
+  slowBigrams?: BigramLog;
+  /** Elapsed time at 10 %, 20 %… 100 % of the text (ghost at the real pace). Absent from older sessions. */
+  paceCheckpointsMs?: number[];
+  /** Set when the run was part of an exam (same id for every run of that exam). */
+  examId?: string;
 }
 
 export interface ShortcutSessionResult {
@@ -48,6 +61,8 @@ export interface ShortcutSessionResult {
   review?: 'srs';
   /** Local day ('YYYY-MM-DD') when the session was the challenge of that day. */
   dailyKey?: string;
+  /** Set when the session was a shortcut exam. */
+  examId?: string;
 }
 
 export type SessionResult = TypingSessionResult | ShortcutSessionResult;
@@ -77,6 +92,16 @@ export interface ShortcutPreferences {
   weakOnly?: boolean;
 }
 
+/** Last settings of the Examen screen. */
+export interface ExamPreferences {
+  kind?: ExamKind;
+  minutes?: ExamMinutes;
+  /** Language (code exam) or module (commands exam). */
+  source?: string;
+  schoolOnly?: boolean;
+  ide?: Ide;
+}
+
 /** Goal of the day ("Aujourd'hui" card): snippets OR shortcut answers. */
 export interface DailyPreferences {
   snippets?: number;
@@ -88,6 +113,7 @@ export interface Preferences {
   commands?: TypingPreferences;
   shortcuts?: ShortcutPreferences;
   daily?: DailyPreferences;
+  exam?: ExamPreferences;
   /** Filters of the Statistiques page. */
   stats?: Partial<StatsFilter>;
   /** First-visit banner: closed for good once `dismissed` is true. */
@@ -123,7 +149,7 @@ export interface Repository {
   setTheme(theme: Theme): void;
   /** Last filters of each screen (empty object when nothing is saved). Synchronous, like the theme. */
   getPreferences(): Preferences;
-  /** Replaces the given sections (`code`, `commands`, `shortcuts`, `daily`, `stats`, `onboarding`), keeps the others. */
+  /** Replaces the given sections (`code`, `commands`, `shortcuts`, `daily`, `exam`, `stats`, `onboarding`), keeps the others. */
   setPreferences(patch: Preferences): void;
   /**
    * Leitner boxes of the shortcuts and commands. Built from the history the first time (so
@@ -161,6 +187,23 @@ function isAttempt(x: unknown): x is ShortcutAttempt {
   );
 }
 
+function isBigramLog(x: unknown): x is BigramLog {
+  if (!isObject(x)) return false;
+  const rows = Object.entries(x);
+  return (
+    rows.length <= MAX_STORED_BIGRAMS &&
+    rows.every(([k, r]) => k.length === 2 && isObject(r) && isNumber(r.totalMs) && r.totalMs >= 0 && isNumber(r.count) && Number.isInteger(r.count) && r.count > 0)
+  );
+}
+
+function isPaceCheckpoints(x: unknown): x is number[] {
+  return (
+    Array.isArray(x) &&
+    x.length === PACE_CHECKPOINTS &&
+    x.every((v, i) => isNumber(v) && v >= 0 && (i === 0 || v >= (x[i - 1] as number)))
+  );
+}
+
 /**
  * True when `x` has every field the statistics read, with the right type. The language is
  * only required to be a string (a removed language must not erase its history); the IDE
@@ -169,13 +212,16 @@ function isAttempt(x: unknown): x is ShortcutAttempt {
 export function isSessionResult(x: unknown): x is SessionResult {
   if (!isObject(x) || !isString(x.id) || !isString(x.date)) return false;
   if (x.dailyKey !== undefined && !isDayKey(x.dailyKey)) return false;
+  if (x.examId !== undefined && !isString(x.examId)) return false;
   if (x.kind === 'typing') {
     return (
       isString(x.itemId) &&
       isString(x.language) &&
       [x.chars, x.durationMs, x.wpm, x.accuracy, x.totalKeystrokes, x.correctKeystrokes].every(isNumber) &&
       isObject(x.errorsByChar) &&
-      Object.values(x.errorsByChar).every(isNumber)
+      Object.values(x.errorsByChar).every(isNumber) &&
+      (x.slowBigrams === undefined || isBigramLog(x.slowBigrams)) &&
+      (x.paceCheckpointsMs === undefined || isPaceCheckpoints(x.paceCheckpointsMs))
     );
   }
   if (x.kind === 'shortcuts') {
@@ -230,6 +276,19 @@ function dailyPreferences(x: unknown): DailyPreferences | undefined {
   };
 }
 
+const EXAM_KINDS: readonly unknown[] = ['code', 'commands', 'shortcuts'];
+
+function examPreferences(x: unknown): ExamPreferences | undefined {
+  if (!isObject(x)) return undefined;
+  return {
+    ...pick(x, 'kind', (v) => EXAM_KINDS.includes(v)),
+    ...pick(x, 'minutes', (v) => (EXAM_MINUTES as readonly unknown[]).includes(v)),
+    ...pick(x, 'source', isString),
+    ...pick(x, 'schoolOnly', (v) => typeof v === 'boolean'),
+    ...pick(x, 'ide', (v) => (IDES as readonly unknown[]).includes(v)),
+  };
+}
+
 const STATS_SCOPES: readonly unknown[] = ['all', 'code', 'commands', 'shortcuts'];
 const STATS_PERIODS: readonly unknown[] = ['7', '30', 'all'];
 
@@ -239,6 +298,7 @@ function statsPreferences(x: unknown): Partial<StatsFilter> | undefined {
     ...pick(x, 'scope', (v) => STATS_SCOPES.includes(v)),
     ...pick(x, 'source', isString),
     ...pick(x, 'period', (v) => STATS_PERIODS.includes(v)),
+    ...pick(x, 'exams', (v) => typeof v === 'boolean'),
   };
 }
 
@@ -254,6 +314,8 @@ export function sanitizePreferences(x: unknown): Preferences {
   if (shortcuts) out.shortcuts = shortcuts;
   const daily = dailyPreferences(x.daily);
   if (daily) out.daily = daily;
+  const exam = examPreferences(x.exam);
+  if (exam) out.exam = exam;
   const stats = statsPreferences(x.stats);
   if (stats) out.stats = stats;
   if (isObject(x.onboarding)) out.onboarding = pick(x.onboarding, 'dismissed', (v) => typeof v === 'boolean');

@@ -5,20 +5,18 @@ import { DEFAULT_TYPING_FILTER, filterTypingItems, isSchoolStyle, tagCounts } fr
 import type { DifficultyFilter, TypingFilter } from '../engine/filters.ts';
 import { localDayKey } from '../engine/day.ts';
 import { compareToBest, ghostProgress, personalBest } from '../engine/ghost.ts';
-import { producesText } from '../engine/keys.ts';
-import { round } from '../engine/metrics.ts';
 import { boxCounts, cardKey, dailyQueue, emptySrs, gradeCommand, nextCard } from '../engine/srs.ts';
 import type { DailyQueue, SrsState } from '../engine/srs.ts';
 import { itemWeights, missedCharWeights, weightedPick } from '../engine/weakness.ts';
-import { TypingSession } from '../engine/typing.ts';
-import { newSessionId, repository } from '../storage/repository.ts';
+import type { TypingSession } from '../engine/typing.ts';
+import { repository } from '../storage/repository.ts';
 import type { TypingSessionResult, TypingSource } from '../storage/repository.ts';
-import { charClasses } from '../ui/highlight.ts';
 import { append, clear, formatPercent, formatSeconds, h } from '../ui/dom.ts';
 import { SAVE_FAILED_MESSAGE, sourceLabel } from '../ui/labels.ts';
 import { shareActions } from '../ui/share.ts';
 import { boxMove, boxPips, boxSpread } from '../ui/srs-view.ts';
 import type { Cleanup } from '../ui/dom.ts';
+import { createTypingEditor, typingResult } from './typing-editor.ts';
 
 export interface TypingModeOptions {
   title: string;
@@ -63,9 +61,6 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   let items: TypingItem[] = [];
   let item: TypingItem | null = null;
   let session: TypingSession | null = null;
-  let spans: HTMLSpanElement[] = [];
-  let baseClasses: string[] = [];
-  let shownClasses: string[] = [];
   let saved = false;
   /** Leitner boxes and every item of every source (the review mixes Git, bash and PowerShell). */
   let srs: SrsState = emptySrs();
@@ -114,18 +109,12 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   const ghostLabel = h('p', { class: 'track-legend' });
   /** Best earlier run on the current item, loaded when the item starts. */
   let best: TypingSessionResult | null = null;
-  const code = h('pre', { class: 'code' });
-  const input = h('textarea', {
-    class: 'hidden-input',
-    autocomplete: 'off',
-    autocorrect: 'off',
-    autocapitalize: 'off',
-    spellcheck: 'false',
-    'aria-label': 'Zone de frappe',
+  const editor = createTypingEditor({
+    onChange: refresh,
+    onFinish: () => void finish(),
+    onEscape: () => start(item),
+    onEnterAfterFinish: goNext,
   });
-  const editor = h('div', { class: 'editor', tabindex: '-1' }, code, input, h('div', { class: 'focus-hint' }, 'Clique ici ou tape une touche pour commencer'));
-  // Said once when input stops after too many characters past a mistake (MAX_ERROR_RUN).
-  const blockedNote = h('p', { class: 'blocked-note', role: 'status', 'aria-live': 'polite' });
   // Live region: the verdict (and a failed save) is read out when the snippet is finished.
   const result = h('div', { class: 'result', hidden: true, 'aria-live': 'polite' });
 
@@ -152,49 +141,18 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
       h('div', { class: 'track', 'aria-hidden': 'true' }, trackFill, ghost, needle),
       ghostLabel,
     ),
-    editor,
-    blockedNote,
+    editor.element,
+    editor.blockedNote,
     h('p', { class: 'hint' }, 'Tab insère l\'indentation attendue (4 espaces max), Maj+Tab sort de la zone de frappe. Retour arrière corrige, Ctrl+Retour arrière efface un mot. Échap recommence.'),
     result,
   );
 
   // ----- rendering -----
-  function buildCode(): void {
-    if (!item) return;
-    clear(code);
-    baseClasses = charClasses(item.code, item.language);
-    spans = [];
-    shownClasses = [];
-    for (let i = 0; i < item.code.length; i++) {
-      const ch = item.code[i];
-      const span = h('span', {}, ch === '\n' ? '↵' : ch);
-      spans.push(span);
-      shownClasses.push('');
-      code.appendChild(span);
-      if (ch === '\n') code.appendChild(document.createTextNode('\n'));
-    }
-  }
-
   function refresh(): void {
     if (!session || !item) return;
+    editor.render();
     const s = session.snapshot();
     const now = performance.now();
-    for (let i = 0; i < spans.length; i++) {
-      let state = 'todo';
-      if (i < s.correctLength) state = 'ok';
-      else if (s.errorIndex !== -1 && i < s.typed.length) state = 'bad';
-      if (i === s.typed.length && !s.finished) state += ' cursor';
-      if (item.code[i] === '\n') state += ' nl';
-      const cls = `${baseClasses[i]} ${state}`;
-      if (shownClasses[i] !== cls) {
-        spans[i].className = cls;
-        shownClasses[i] = cls;
-      }
-    }
-    // Follow the cursor once typing started; not before, so the top of the page (the
-    // "Aujourd'hui" card, the filters) stays in view when a snippet is loaded.
-    if (s.typed.length > 0) spans[Math.min(s.typed.length, spans.length - 1)]?.scrollIntoView({ block: 'nearest' });
-    else editor.scrollTop = 0;
     // Live speed is meaningless on the first keystrokes: wait one second before showing it.
     const speedKnown = s.finished || session.elapsedMs(now) >= 1000;
     stats.wpm.textContent = speedKnown ? String(Math.round(session.wpm(now))) : '0';
@@ -211,19 +169,14 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
       ghost.classList.toggle('ahead', s.startedAt !== null && g > progress && !s.finished);
     }
     stats.time.textContent = formatSeconds(elapsed);
-    editor.classList.toggle('has-error', s.errorIndex !== -1);
-    const blockedText = s.blocked ? 'Trop de caractères après la faute : efface avec Retour arrière pour continuer.' : '';
-    if (blockedNote.textContent !== blockedText) blockedNote.textContent = blockedText;
   }
 
   function start(next: TypingItem | null): void {
     item = next;
     saved = false;
     result.hidden = true;
+    session = editor.load(item);
     if (!item) {
-      session = null;
-      clear(code);
-      blockedNote.textContent = '';
       clear(itemTitle);
       append(
         itemTitle,
@@ -232,7 +185,6 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
       );
       return;
     }
-    session = new TypingSession(item.code);
     clear(itemTitle);
     append(
       itemTitle,
@@ -246,12 +198,9 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
         opts.spacedRepetition ? boxPips(srs.cards[cardKey('command', item.id)]?.box ?? null) : null,
       ),
     );
-    buildCode();
     best = null;
     ghostLabel.textContent = '';
     refresh();
-    input.value = '';
-    input.focus({ preventScroll: true });
     void loadBest(item.id);
   }
 
@@ -260,7 +209,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     if (item?.id !== itemId) return;
     best = personalBest(runs, itemId);
     ghostLabel.textContent = best
-      ? `Ton record ici : ${Math.round(best.wpm)} mots/min en ${formatSeconds(best.durationMs)}. L'anneau avance à ce rythme.`
+      ? `Ton record ici : ${Math.round(best.wpm)} mots/min en ${formatSeconds(best.durationMs)}. ${best.paceCheckpointsMs ? 'L\'anneau reprend ton rythme réel, ralentissements compris.' : 'L\'anneau avance à ce rythme, régulièrement (record enregistré avant le journal de frappe).'}`
       : 'Premier passage sur cet extrait : ton temps deviendra le record à battre.';
     refresh();
   }
@@ -429,23 +378,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   async function finish(): Promise<void> {
     if (!session || !item || saved) return;
     saved = true;
-    const s = session.snapshot();
-    const now = performance.now();
-    const res: TypingSessionResult = {
-      kind: 'typing',
-      id: newSessionId(),
-      date: new Date().toISOString(),
-      itemId: item.id,
-      language: item.language,
-      chars: s.target.length,
-      durationMs: Math.round(session.elapsedMs(now)),
-      wpm: round(session.wpm(now), 1),
-      accuracy: round(session.accuracy(), 4),
-      totalKeystrokes: s.totalKeystrokes,
-      correctKeystrokes: s.correctKeystrokes,
-      errorsByChar: s.errorsByChar,
-      ...(item.id === dailyItemId ? { dailyKey: localDayKey(new Date()) } : {}),
-    };
+    const res = typingResult(session, item, performance.now(), item.id === dailyItemId ? { dailyKey: localDayKey(new Date()) } : {});
     refresh();
     showResult(res);
     if (!(await repository().saveSession(res)) && item?.id === res.itemId && !result.hidden) {
@@ -528,61 +461,6 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     );
   }
 
-  // ----- input -----
-  function feed(): void {
-    if (!session) return;
-    const text = input.value;
-    input.value = '';
-    if (!text || session.finished) return;
-    session.type(text, performance.now());
-    refresh();
-    if (session.finished) void finish();
-  }
-
-  function onKeyDown(e: KeyboardEvent): void {
-    if (!session) return;
-    // Shift+Tab is never typed: it leaves the typing area, so the keyboard is never trapped in it.
-    if (e.key === 'Tab' && e.shiftKey) return;
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      start(item);
-      return;
-    }
-    if (session.finished) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        goNext();
-      }
-      return;
-    }
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      session.tab(performance.now());
-    } else if (e.key === 'Backspace') {
-      e.preventDefault();
-      if (e.ctrlKey) session.backspaceWord();
-      else session.backspace();
-    } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'Delete'].includes(e.key)) {
-      e.preventDefault();
-      return;
-    } else {
-      return;
-    }
-    refresh();
-    if (session.finished) void finish();
-  }
-
-  input.addEventListener('keydown', onKeyDown);
-  input.addEventListener('input', (e) => {
-    if (!(e as InputEvent).isComposing) feed();
-  });
-  input.addEventListener('compositionend', feed);
-  input.addEventListener('paste', (e) => e.preventDefault());
-  input.addEventListener('drop', (e) => e.preventDefault());
-  editor.addEventListener('mousedown', (e) => {
-    e.preventDefault();
-    input.focus({ preventScroll: true });
-  });
   sourceSelect.addEventListener('change', () => {
     source = sourceSelect.value as TypingSource;
     review = null;
@@ -620,27 +498,6 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   });
   nextButton.addEventListener('click', goNext);
 
-  // Typing anywhere on the page goes to the snippet (the key itself is not lost).
-  function onWindowKeyDown(e: KeyboardEvent): void {
-    const target = e.target as HTMLElement | null;
-    if (target === input || target?.closest('select, button, a, input, textarea')) return;
-    if (e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.key === 'Tab' && e.shiftKey) return;
-    // A dead key (Swiss French ^ ` ~) only focuses the field: the next key composes the character there.
-    if (producesText(e.key) || ['Enter', 'Tab', 'Backspace', 'Escape'].includes(e.key)) {
-      input.focus({ preventScroll: true });
-      if (e.key === 'Enter' && session && !session.finished) {
-        e.preventDefault();
-        session.type('\n', performance.now());
-        refresh();
-        if (session.finished) void finish();
-      } else if (!producesText(e.key)) {
-        onKeyDown(e);
-      }
-    }
-  }
-  window.addEventListener('keydown', onWindowKeyDown);
-
   const timer = window.setInterval(() => {
     if (session && !session.finished && session.snapshot().startedAt !== null) refresh();
   }, 250);
@@ -649,6 +506,6 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
 
   return () => {
     window.clearInterval(timer);
-    window.removeEventListener('keydown', onWindowKeyDown);
+    editor.destroy();
   };
 }

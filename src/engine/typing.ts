@@ -7,6 +7,60 @@ import { accuracy, wpm } from './metrics.ts';
 export const MAX_ERROR_RUN = 8;
 export const TAB_WIDTH = 4;
 
+// ----- typing log (TypeRacer's timed keystroke log, kept as compact aggregates) -----
+
+/** A gap longer than this between two keys is a pause (thinking, another tab): not a transition. */
+export const MAX_TRANSITION_MS = 3000;
+/** At most this many bigrams are stored per session: the slowest ones are kept. */
+export const MAX_STORED_BIGRAMS = 200;
+/** Number of pace checkpoints: elapsed time at 10 %, 20 %… 100 % of the text. */
+export const PACE_CHECKPOINTS = 10;
+
+/** Total time and count of the transitions into the second character of a bigram ('->', '=>'…). */
+export interface BigramTiming {
+  totalMs: number;
+  count: number;
+}
+
+export type BigramLog = Record<string, BigramTiming>;
+
+/** Adds one measured transition; pauses longer than MAX_TRANSITION_MS (or negative gaps) are ignored. */
+export function addTransition(log: BigramLog, bigram: string, ms: number): boolean {
+  if (!Number.isFinite(ms) || ms < 0 || ms > MAX_TRANSITION_MS) return false;
+  const row = log[bigram] ?? { totalMs: 0, count: 0 };
+  log[bigram] = { totalMs: row.totalMs + ms, count: row.count + 1 };
+  return true;
+}
+
+/** Keeps the `max` slowest bigrams (by average time), times rounded to the millisecond. */
+export function limitBigrams(log: BigramLog, max = MAX_STORED_BIGRAMS): BigramLog {
+  const rows = Object.entries(log)
+    .filter(([, r]) => r.count > 0)
+    .sort((a, b) => b[1].totalMs / b[1].count - a[1].totalMs / a[1].count || a[0].localeCompare(b[0]))
+    .slice(0, max);
+  return Object.fromEntries(rows.map(([k, r]) => [k, { totalMs: Math.round(r.totalMs), count: r.count }]));
+}
+
+/** Length of the correct prefix reached at checkpoint `i` (1 to `count`) of a text of `length` characters. */
+export function checkpointLength(i: number, length: number, count = PACE_CHECKPOINTS): number {
+  return Math.max(1, Math.min(length, Math.ceil((i * length) / count)));
+}
+
+/**
+ * Elapsed time at each checkpoint, from `reachedAt` (moment each correct-prefix length was first
+ * reached, index 1 to length). Null when a checkpoint was never reached.
+ */
+export function paceCheckpoints(reachedAt: readonly (number | undefined)[], length: number, startedAt: number, count = PACE_CHECKPOINTS): number[] | null {
+  const out: number[] = [];
+  for (let i = 1; i <= count; i++) {
+    const t = reachedAt[checkpointLength(i, length, count)];
+    if (t === undefined) return null;
+    // Never decreasing, even if a prefix was erased and retyped.
+    out.push(Math.max(out.at(-1) ?? 0, Math.round(t - startedAt)));
+  }
+  return out;
+}
+
 export interface TypingSnapshot {
   target: string;
   typed: string;
@@ -25,6 +79,13 @@ export interface TypingSnapshot {
   blocked: boolean;
 }
 
+/** What is stored of the keystroke log: aggregates only, never every key. */
+export interface TypingLog {
+  slowBigrams: BigramLog;
+  /** Null until the whole text is typed. */
+  paceCheckpointsMs: number[] | null;
+}
+
 export class TypingSession {
   readonly target: string;
   private typed = '';
@@ -34,6 +95,11 @@ export class TypingSession {
   private errorsByChar: Record<string, number> = {};
   private startedAt: number | null = null;
   private finishedAt: number | null = null;
+  /** Last correct key, when nothing (mistake, Backspace) happened since: the start of the next transition. */
+  private lastCorrect: { pos: number; at: number } | null = null;
+  private bigrams: BigramLog = {};
+  /** reachedAt[n]: when the correct prefix first reached n characters. */
+  private reachedAt: (number | undefined)[] = [];
 
   constructor(target: string) {
     if (target === '') throw new Error('Le texte à taper est vide');
@@ -46,7 +112,12 @@ export class TypingSession {
 
   /** Feeds one or more typed characters (a paste is never routed here). */
   type(text: string, now: number): void {
-    for (const ch of text) this.typeChar(ch, now);
+    // Only the first character of a batch (Tab, a composed character) has a measurable gap.
+    let first = true;
+    for (const ch of text) {
+      this.typeChar(ch, now, first);
+      first = false;
+    }
   }
 
   /** Too many characters typed past the first mistake: the user has to erase. */
@@ -54,7 +125,7 @@ export class TypingSession {
     return this.errorIndex !== -1 && this.typed.length - this.errorIndex >= MAX_ERROR_RUN;
   }
 
-  private typeChar(ch: string, now: number): void {
+  private typeChar(ch: string, now: number, measured: boolean): void {
     if (this.finished) return;
     if (this.blocked) return;
     if (this.typed.length >= this.target.length) return;
@@ -66,9 +137,16 @@ export class TypingSession {
 
     if (this.errorIndex === -1 && ch === expected) {
       this.correctKeystrokes++;
-    } else if (this.errorIndex === -1) {
-      this.errorIndex = pos;
-      this.errorsByChar[expected] = (this.errorsByChar[expected] ?? 0) + 1;
+      const prev = this.lastCorrect;
+      if (measured && prev && prev.pos === pos - 1) addTransition(this.bigrams, this.target[pos - 1] + expected, now - prev.at);
+      this.lastCorrect = { pos, at: now };
+      this.reachedAt[pos + 1] ??= now;
+    } else {
+      this.lastCorrect = null;
+      if (this.errorIndex === -1) {
+        this.errorIndex = pos;
+        this.errorsByChar[expected] = (this.errorsByChar[expected] ?? 0) + 1;
+      }
     }
     this.typed += ch;
 
@@ -93,6 +171,7 @@ export class TypingSession {
   backspace(): void {
     if (this.finished || this.typed.length === 0) return;
     this.typed = this.typed.slice(0, -1);
+    this.lastCorrect = null;
     if (this.errorIndex !== -1 && this.typed.length <= this.errorIndex) this.errorIndex = -1;
   }
 
@@ -119,6 +198,14 @@ export class TypingSession {
       finishedAt: this.finishedAt,
       finished: this.finished,
       blocked: this.blocked,
+    };
+  }
+
+  /** Slowest transitions and pace checkpoints of the run, ready to be stored. */
+  log(): TypingLog {
+    return {
+      slowBigrams: limitBigrams(this.bigrams),
+      paceCheckpointsMs: this.finished && this.startedAt !== null ? paceCheckpoints(this.reachedAt, this.target.length, this.startedAt) : null,
     };
   }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { missedSymbols, shortcutOverview, shortcutResults, typingOverview, typingResults } from '../src/stats/aggregate.ts';
-import { createLocalRepository } from '../src/storage/repository.ts';
+import { createLocalRepository, isSessionResult, sanitizePreferences } from '../src/storage/repository.ts';
 import type { TypingSessionResult } from '../src/storage/repository.ts';
 import { MemoryStorage, QuotaStorage } from './storage-stubs.ts';
 
@@ -129,5 +129,46 @@ describe('local repository', () => {
     expect(createLocalRepository(storage).getTheme()).toBe('light');
     storage.setItem('vstr:theme:v1', 'neon');
     expect(createLocalRepository(storage).getTheme()).toBe('dark');
+  });
+});
+
+describe('typing log fields (optional)', () => {
+  const pace = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
+
+  it('accepts older sessions without them and newer sessions with them', async () => {
+    expect(isSessionResult(result)).toBe(true);
+    const logged = { ...result, id: 'log', slowBigrams: { '->': { totalMs: 420, count: 2 } }, paceCheckpointsMs: pace };
+    expect(isSessionResult(logged)).toBe(true);
+    const storage = new MemoryStorage();
+    await createLocalRepository(storage).saveSession(result);
+    await createLocalRepository(storage).saveSession(logged);
+    const back = await createLocalRepository(storage).listSessions();
+    expect(back).toEqual([result, logged]);
+  });
+
+  it('rejects malformed values', () => {
+    expect(isSessionResult({ ...result, slowBigrams: { '->': { totalMs: -1, count: 1 } } })).toBe(false);
+    expect(isSessionResult({ ...result, slowBigrams: { abc: { totalMs: 1, count: 1 } } })).toBe(false);
+    expect(isSessionResult({ ...result, slowBigrams: { ab: { totalMs: 1, count: 0 } } })).toBe(false);
+    expect(isSessionResult({ ...result, slowBigrams: [] })).toBe(false);
+    expect(isSessionResult({ ...result, paceCheckpointsMs: [1, 2, 3] })).toBe(false);
+    expect(isSessionResult({ ...result, paceCheckpointsMs: [...pace.slice(0, 9), 50] })).toBe(false);
+  });
+});
+
+describe('exam fields (optional)', () => {
+  it('accepts an exam id on typing and shortcut sessions, rejects a wrong type', () => {
+    expect(isSessionResult({ ...result, examId: 'exam-abc' })).toBe(true);
+    expect(isSessionResult({ ...result, examId: 3 })).toBe(false);
+    expect(isSessionResult({ ...result, examId: '' })).toBe(false);
+    expect(isSessionResult({ kind: 'shortcuts', id: 's', date: result.date, ide: 'vscode', mode: 'mixed', attempts: [], examId: 'exam-abc' })).toBe(true);
+  });
+
+  it('keeps only valid exam settings', () => {
+    expect(sanitizePreferences({ exam: { kind: 'code', minutes: 5, source: 'php', schoolOnly: true, ide: 'vscode' } })).toEqual({
+      exam: { kind: 'code', minutes: 5, source: 'php', schoolOnly: true, ide: 'vscode' },
+    });
+    expect(sanitizePreferences({ exam: { kind: 'race', minutes: 4, ide: 'eclipse' } })).toEqual({ exam: {} });
+    expect(sanitizePreferences({ stats: { exams: true } })).toEqual({ stats: { exams: true } });
   });
 });
