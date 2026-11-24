@@ -241,12 +241,18 @@ export function timeChart(series: Series[], opts: ChartOptions): HTMLElement {
 
   draw();
   if (typeof ResizeObserver !== 'undefined') {
+    // Redrawn on the next frame: redrawing inside the callback changes the observed height
+    // and makes the browser report a "ResizeObserver loop" error.
+    let pending = 0;
     new ResizeObserver(() => {
-      const w = Math.round(plot.clientWidth);
-      if (w > 0 && Math.abs(w - width) > 4) {
-        width = Math.max(280, w);
-        draw();
-      }
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => {
+        const w = Math.round(plot.clientWidth);
+        if (w > 0 && Math.abs(w - width) > 4) {
+          width = Math.max(280, w);
+          draw();
+        }
+      });
     }).observe(plot);
   }
   return wrap;
