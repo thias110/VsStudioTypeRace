@@ -417,5 +417,580 @@
       "cancellation"
     ],
     "code": "public static class Countdown\n{\n    public static async IAsyncEnumerable<int> RunAsync(\n        int from,\n        [EnumeratorCancellation] CancellationToken ct = default)\n    {\n        for (var i = from; i >= 0; i--)\n        {\n            await Task.Delay(1000, ct);\n            yield return i;\n        }\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-assert-equal",
+    "language": "csharp",
+    "title": "Assert.AreEqual avec message",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "tests",
+      "mstest",
+      "assert"
+    ],
+    "code": "Assert.AreEqual(3, bibliotheque.Livres.Count, \"La bibliotheque doit contenir 3 livres\");"
+  },
+  {
+    "id": "csharp-ecole-propriete-auto",
+    "language": "csharp",
+    "title": "Proprietes automatiques d un livre",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "property",
+      "classe"
+    ],
+    "code": "public string Auteur { get; set; }\npublic int NombreDePages { get; private set; }\npublic bool EstEmprunte { get; set; } = false;"
+  },
+  {
+    "id": "csharp-ecole-test-initialize",
+    "language": "csharp",
+    "title": "TestInitialize pour preparer les donnees",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "tests",
+      "mstest",
+      "testinitialize"
+    ],
+    "code": "private Bibliotheque _bibliotheque;\n\n[TestInitialize]\npublic void Initialiser()\n{\n    _bibliotheque = new Bibliotheque();\n    _bibliotheque.AjouterUnLivre(new Livre(\"Dune\", \"Herbert\", \"9780441013593\"));\n}"
+  },
+  {
+    "id": "csharp-ecole-test-datarow",
+    "language": "csharp",
+    "title": "Test parametre avec DataRow",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "tests",
+      "mstest",
+      "datarow"
+    ],
+    "code": "[TestMethod]\n[DataRow(-1)]\n[DataRow(16)]\n[DataRow(100)]\npublic void Chien_SetAge_AgeHorsLimites_DeclencheException(int age)\n{\n    // Arrange\n    Chien chien = new Chien(\"Rex\", 3);\n\n    // Act & Assert\n    Assert.ThrowsException<ArgumentException>(() => chien.Age = age);\n}"
+  },
+  {
+    "id": "csharp-ecole-test-emprunter",
+    "language": "csharp",
+    "title": "Test : emprunter un livre deja emprunte",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "tests",
+      "mstest",
+      "assert"
+    ],
+    "code": "[TestMethod]\npublic void Bibliotheque_EmprunterUnLivre_LivreDejaEmprunte_RetourneFalse()\n{\n    // Arrange\n    Bibliotheque bibliotheque = new Bibliotheque();\n    Livre livre = new Livre(\"1984\", \"Orwell\", \"9780451524935\");\n    bibliotheque.AjouterUnLivre(livre);\n    bibliotheque.EmprunterUnLivre(livre.Isbn);\n\n    // Act\n    bool resultat = bibliotheque.EmprunterUnLivre(livre.Isbn);\n\n    // Assert\n    Assert.IsFalse(resultat);\n    Assert.IsTrue(livre.EstEmprunte);\n}"
+  },
+  {
+    "id": "csharp-ecole-emprunter-methode",
+    "language": "csharp",
+    "title": "Methode EmprunterUnLivre",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "linq",
+      "firstordefault",
+      "methode"
+    ],
+    "code": "public bool EmprunterUnLivre(string isbn)\n{\n    Livre livre = Livres.FirstOrDefault(l => l.Isbn == isbn);\n    if (livre == null || livre.EstEmprunte)\n    {\n        return false;\n    }\n\n    livre.EstEmprunte = true;\n    return true;\n}"
+  },
+  {
+    "id": "csharp-ecole-interface",
+    "language": "csharp",
+    "title": "Interface IAnimal implementee",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "interface",
+      "heritage"
+    ],
+    "code": "public interface IAnimal\n{\n    string Nom { get; }\n    string Parler();\n}\n\npublic class Chat : IAnimal\n{\n    public string Nom { get; }\n\n    public Chat(string nom)\n    {\n        Nom = nom;\n    }\n\n    public string Parler()\n    {\n        return $\"{Nom} dit : Miaou !\";\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-abstract-classe",
+    "language": "csharp",
+    "title": "Classe abstraite Forme",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "abstract",
+      "heritage",
+      "override"
+    ],
+    "code": "public abstract class Forme\n{\n    public abstract double CalculerAire();\n\n    public override string ToString()\n    {\n        return $\"{GetType().Name} : {CalculerAire():F2}\";\n    }\n}\n\npublic class Rectangle : Forme\n{\n    public double Largeur { get; set; }\n    public double Hauteur { get; set; }\n\n    public override double CalculerAire()\n    {\n        return Largeur * Hauteur;\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-saisie-entier",
+    "language": "csharp",
+    "title": "Saisie d un entier avec int.TryParse",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "console",
+      "tryparse",
+      "boucle"
+    ],
+    "code": "int age;\nConsole.Write(\"Entrez votre age : \");\nwhile (!int.TryParse(Console.ReadLine(), out age) || age < 0)\n{\n    Console.Write(\"Age invalide, recommencez : \");\n}\nConsole.WriteLine($\"Vous avez {age} ans.\");"
+  },
+  {
+    "id": "csharp-ecole-mongo-insert",
+    "language": "csharp",
+    "title": "Insertion d un document MongoDB",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "nosql",
+      "mongodb",
+      "insert"
+    ],
+    "code": "var client = new MongoClient(\"mongodb://localhost:27017\");\nvar database = client.GetDatabase(\"boutique\");\nvar collection = database.GetCollection<BsonDocument>(\"produits\");\n\nvar produit = new BsonDocument\n{\n    { \"titre\", \"Clavier mecanique\" },\n    { \"categorie\", \"informatique\" },\n    { \"prix\", 89.90 },\n    { \"tags\", new BsonArray { \"clavier\", \"usb\" } }\n};\ncollection.InsertOne(produit);"
+  },
+  {
+    "id": "csharp-ecole-mongo-update",
+    "language": "csharp",
+    "title": "Mise a jour MongoDB avec Builders",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "nosql",
+      "mongodb",
+      "update"
+    ],
+    "code": "var filtre = Builders<BsonDocument>.Filter.Eq(\"titre\", \"Clavier mecanique\");\nvar miseAJour = Builders<BsonDocument>.Update\n    .Set(\"prix\", 79.90)\n    .Inc(\"stock\", -1);\n\nUpdateResult resultat = collection.UpdateOne(filtre, miseAJour);\nConsole.WriteLine($\"Documents modifies : {resultat.ModifiedCount}\");"
+  },
+  {
+    "id": "csharp-ecole-liste-voitures",
+    "language": "csharp",
+    "title": "Liste privee de voitures",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "liste"
+    ],
+    "code": "private readonly List<Voiture> _voitures = new List<Voiture>();\npublic int NombreDeVoitures => _voitures.Count;"
+  },
+  {
+    "id": "csharp-ecole-tostring-voiture",
+    "language": "csharp",
+    "title": "ToString d une voiture",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "heritage"
+    ],
+    "code": "public override string ToString()\n{\n    return $\"{_marque} {_modele} ({_annee})\";\n}"
+  },
+  {
+    "id": "csharp-ecole-mongo-prix-intervalle",
+    "language": "csharp",
+    "title": "Filtre MongoDB sur un intervalle",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "mongodb",
+      "nosql"
+    ],
+    "code": "var builder = Builders<BsonDocument>.Filter;\nvar filtre = builder.Gte(\"prix\", 10) & builder.Lt(\"prix\", 50);\nvar produits = collection.Find(filtre).ToList();"
+  },
+  {
+    "id": "csharp-ecole-test-etudiant-nom-vide",
+    "language": "csharp",
+    "title": "Test d un nom d etudiant vide",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "tests",
+      "mstest"
+    ],
+    "code": "[TestMethod]\npublic void Etudiant_Constructeur_NomVide_LeveException()\n{\n    Assert.ThrowsException<ArgumentException>(() => new Etudiant(\"\", 20));\n}"
+  },
+  {
+    "id": "csharp-ecole-test-datarow-depot",
+    "language": "csharp",
+    "title": "Test DataRow sur un depot",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "tests",
+      "mstest"
+    ],
+    "code": "[TestMethod]\n[DataRow(100.0, 50.0, 150.0)]\n[DataRow(0.0, 25.5, 25.5)]\n[DataRow(10.0, 0.01, 10.01)]\npublic void CompteBancaire_Deposer_Valide_AugmenteLeSolde(double d, double m, double a)\n{\n    // Arrange\n    var compte = new CompteBancaire(\"Alice\", d);\n    // Act\n    compte.Deposer(m);\n    // Assert\n    Assert.AreEqual(a, compte.Solde, 0.001);\n}"
+  },
+  {
+    "id": "csharp-ecole-menu-calculatrice",
+    "language": "csharp",
+    "title": "Menu de calculatrice avec switch",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "console"
+    ],
+    "code": "Console.WriteLine(\"1. Additionner  2. Multiplier  3. Quitter\");\nstring choix = Console.ReadLine();\nswitch (choix)\n{\n    case \"1\":\n        Console.WriteLine(calculatrice.Additionner(a, b));\n        break;\n    case \"2\":\n        Console.WriteLine(calculatrice.Multiplier(a, b));\n        break;\n    default:\n        Console.WriteLine(\"Choix invalide !\");\n        break;\n}"
+  },
+  {
+    "id": "csharp-ecole-saisie-prix",
+    "language": "csharp",
+    "title": "Saisie d un prix avec boucle",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "console"
+    ],
+    "code": "double prix;\nConsole.Write(\"Prix de l'article : \");\nwhile (!double.TryParse(Console.ReadLine(), out prix) || prix <= 0)\n{\n    Console.WriteLine(\"Valeur invalide, recommencez.\");\n    Console.Write(\"Prix de l'article : \");\n}\nConsole.WriteLine($\"Prix retenu : {prix:F2} CHF\");"
+  },
+  {
+    "id": "csharp-ecole-interface-paiement",
+    "language": "csharp",
+    "title": "Interface IPaiement et carte",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "interface"
+    ],
+    "code": "public interface IPaiement\n{\n    bool Payer(decimal montant);\n}\n\npublic class PaiementCarte : IPaiement\n{\n    public bool Payer(decimal montant)\n    {\n        return montant > 0 && montant <= 500m;\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-mongo-tri-limite",
+    "language": "csharp",
+    "title": "Tri et limite MongoDB",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "mongodb",
+      "nosql"
+    ],
+    "code": "var tri = Builders<BsonDocument>.Sort.Descending(\"note\");\nvar meilleures = collection.Find(new BsonDocument())\n    .Sort(tri)\n    .Limit(3)\n    .ToList();\nforeach (var recette in meilleures)\n{\n    Console.WriteLine($\"{recette[\"nom\"]} : {recette[\"note\"]}\");\n}"
+  },
+  {
+    "id": "csharp-ecole-test-panier-total",
+    "language": "csharp",
+    "title": "Test du total d un panier",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "tests",
+      "mstest"
+    ],
+    "code": "[TestMethod]\npublic void Panier_Total_DeuxArticles_RetourneLaSomme()\n{\n    // Arrange\n    var panier = new Panier();\n    panier.Ajouter(new Article(\"Stylo\", 2.5m));\n    panier.Ajouter(new Article(\"Cahier\", 4.0m));\n    // Act\n    decimal resultat = panier.Total();\n    // Assert\n    Assert.AreEqual(6.5m, resultat);\n}"
+  },
+  {
+    "id": "csharp-ecole-classe-compte",
+    "language": "csharp",
+    "title": "Classe CompteBancaire avec validation",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "classe"
+    ],
+    "code": "public class CompteBancaire\n{\n    private string _titulaire;\n    private double _solde;\n\n    public string Titulaire\n    {\n        get { return _titulaire; }\n        set\n        {\n            if (string.IsNullOrWhiteSpace(value))\n                throw new ArgumentException(\"Le titulaire est obligatoire.\");\n            _titulaire = value;\n        }\n    }\n\n    public double Solde => _solde;\n\n    public void Retirer(double montant)\n    {\n        if (montant <= 0 || montant > _solde)\n            throw new ArgumentException(\"Montant invalide.\");\n        _solde -= montant;\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-heritage-vehicule",
+    "language": "csharp",
+    "title": "Heritage Vehicule et Voiture",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "heritage"
+    ],
+    "code": "public class Vehicule\n{\n    protected int _vitesse;\n    public string Marque { get; set; }\n\n    public virtual string Decrire()\n    {\n        return $\"Vehicule {Marque} a {_vitesse} km/h\";\n    }\n}\n\npublic class Voiture : Vehicule\n{\n    public int NombrePortes { get; set; }\n\n    public override string Decrire()\n    {\n        return base.Decrire() + $\", {NombrePortes} portes\";\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-test-class-etudiant",
+    "language": "csharp",
+    "title": "Classe de tests sur un etudiant",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "tests",
+      "mstest"
+    ],
+    "code": "[TestClass]\npublic class EtudiantTests\n{\n    private Etudiant _etudiant;\n\n    [TestInitialize]\n    public void Initialiser()\n    {\n        _etudiant = new Etudiant(\"Lea\", 19);\n    }\n\n    [TestMethod]\n    public void Etudiant_AjouterNote_NoteValide_ModifieLaMoyenne()\n    {\n        _etudiant.AjouterNote(5.5);\n        _etudiant.AjouterNote(4.5);\n        Assert.AreEqual(5.0, _etudiant.Moyenne());\n    }\n\n    [TestMethod]\n    public void Etudiant_AjouterNote_NoteTropHaute_LeveException()\n    {\n        Assert.ThrowsException<ArgumentException>(() => _etudiant.AjouterNote(7.5));\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-abstract-employe",
+    "language": "csharp",
+    "title": "Classe abstraite Employe",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "heritage",
+      "abstract"
+    ],
+    "code": "public abstract class Employe\n{\n    private string _nom;\n\n    protected Employe(string nom)\n    {\n        _nom = nom;\n    }\n\n    public string Nom => _nom;\n\n    public abstract decimal CalculerSalaire();\n}\n\npublic class Vendeur : Employe\n{\n    private decimal _ventes;\n\n    public Vendeur(string nom, decimal ventes) : base(nom)\n    {\n        _ventes = ventes;\n    }\n\n    public override decimal CalculerSalaire() => 3000m + _ventes * 0.05m;\n}"
+  },
+  {
+    "id": "csharp-ecole-inventaire-linq",
+    "language": "csharp",
+    "title": "Methodes LINQ sur un inventaire",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "linq",
+      "liste"
+    ],
+    "code": "public class Inventaire\n{\n    private List<Produit> _produits = new List<Produit>();\n\n    public void Ajouter(Produit produit) => _produits.Add(produit);\n\n    public List<Produit> EnRupture()\n    {\n        return _produits.Where(p => p.Quantite == 0).ToList();\n    }\n\n    public decimal ValeurTotale()\n    {\n        return _produits.Sum(p => p.Prix * p.Quantite);\n    }\n\n    public Produit LePlusCher()\n    {\n        return _produits.OrderByDescending(p => p.Prix).FirstOrDefault();\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-mongo-update-delete",
+    "language": "csharp",
+    "title": "Modifier puis supprimer une recette",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "mongodb",
+      "nosql"
+    ],
+    "code": "var collection = database.GetCollection<BsonDocument>(\"recettes\");\n\nvar filtre = Builders<BsonDocument>.Filter.Eq(\"nom\", \"Gratin\");\nvar miseAJour = Builders<BsonDocument>.Update\n    .Set(\"duree\", 45)\n    .Inc(\"vues\", 1)\n    .Push(\"tags\", \"four\");\nvar resultat = collection.UpdateOne(filtre, miseAJour);\nConsole.WriteLine($\"{resultat.ModifiedCount} recette modifiee\");\n\nvar aSupprimer = Builders<BsonDocument>.Filter.Lt(\"vues\", 2);\ncollection.DeleteMany(aSupprimer);"
+  },
+  {
+    "id": "csharp-ecole-bibliotheque-recherche",
+    "language": "csharp",
+    "title": "Recherche dans une bibliotheque",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "liste",
+      "linq"
+    ],
+    "code": "public class Bibliotheque\n{\n    private readonly List<Livre> _livres = new List<Livre>();\n\n    public void AjouterUnLivre(Livre livre)\n    {\n        if (livre == null)\n            throw new ArgumentNullException(nameof(livre));\n        _livres.Add(livre);\n    }\n\n    public IEnumerable<Livre> RechercherParAuteur(string auteur)\n    {\n        return _livres\n            .Where(l => l.Auteur.Contains(auteur, StringComparison.OrdinalIgnoreCase))\n            .OrderBy(l => l.Titre);\n    }\n}"
+  },
+  {
+    "id": "csharp-is-pattern-majuscule",
+    "language": "csharp",
+    "title": "Pattern is avec relations",
+    "difficulty": 1,
+    "tags": [
+      "pattern",
+      "string"
+    ],
+    "code": "if (obj is string { Length: > 0 } s && s[0] is >= 'A' and <= 'Z')\n{\n    Console.WriteLine($\"Majuscule : {s}\");\n}"
+  },
+  {
+    "id": "csharp-join-linq-noms",
+    "language": "csharp",
+    "title": "Join et Select sur une liste",
+    "difficulty": 1,
+    "tags": [
+      "linq",
+      "string"
+    ],
+    "code": "var adultes = personnes.Where(p => p.Age >= 18);\nstring csv = string.Join(\";\", adultes.Select(p => p.Nom.ToUpper()));\nConsole.WriteLine(csv);"
+  },
+  {
+    "id": "csharp-index-range",
+    "language": "csharp",
+    "title": "Index et plages avec ^ et ..",
+    "difficulty": 1,
+    "tags": [
+      "range",
+      "liste"
+    ],
+    "code": "int[] notes = { 4, 5, 3, 6, 5, 2 };\nvar derniers = notes[^3..];\nvar milieu = notes[1..^1];\nConsole.WriteLine($\"{notes[^1]} {derniers.Length} {milieu.Sum()}\");"
+  },
+  {
+    "id": "csharp-tuple-deconstruct",
+    "language": "csharp",
+    "title": "Tuple et deconstruction",
+    "difficulty": 1,
+    "tags": [
+      "tuple",
+      "linq"
+    ],
+    "code": "static (int Min, int Max) Bornes(IEnumerable<int> valeurs) =>\n    (valeurs.Min(), valeurs.Max());\n\nvar (min, max) = Bornes(new[] { 8, 3, 11 });"
+  },
+  {
+    "id": "csharp-using-declaration",
+    "language": "csharp",
+    "title": "Using declaration et StreamReader",
+    "difficulty": 2,
+    "tags": [
+      "fichier",
+      "using"
+    ],
+    "code": "using var lecteur = new StreamReader(\"journal.log\");\nstring ligne;\nwhile ((ligne = lecteur.ReadLine()) is not null)\n{\n    if (ligne.StartsWith(\"ERREUR\")) Console.WriteLine(ligne);\n}"
+  },
+  {
+    "id": "csharp-yield-pairs",
+    "language": "csharp",
+    "title": "Iterateur avec yield return",
+    "difficulty": 2,
+    "tags": [
+      "yield",
+      "ienumerable"
+    ],
+    "code": "static IEnumerable<int> Pairs(int limite)\n{\n    for (int i = 0; i <= limite; i += 2)\n    {\n        yield return i;\n    }\n}\n\nforeach (var n in Pairs(10)) Console.Write($\"{n} \");"
+  },
+  {
+    "id": "csharp-flags-enum",
+    "language": "csharp",
+    "title": "Enum Flags et operateurs binaires",
+    "difficulty": 2,
+    "tags": [
+      "enum",
+      "flags"
+    ],
+    "code": "var droits = Droit.Lecture | Droit.Ecriture;\nbool peutEcrire = droits.HasFlag(Droit.Ecriture);\n\n[Flags]\npublic enum Droit\n{\n    Aucun = 0,\n    Lecture = 1 << 0,\n    Ecriture = 1 << 1,\n    Admin = Lecture | Ecriture | (1 << 2)\n}"
+  },
+  {
+    "id": "csharp-stringbuilder-table",
+    "language": "csharp",
+    "title": "StringBuilder pour un tableau",
+    "difficulty": 2,
+    "tags": [
+      "stringbuilder",
+      "string"
+    ],
+    "code": "var sb = new StringBuilder();\nsb.AppendLine(\"Nom      | Prix\");\nsb.AppendLine(new string('-', 18));\nforeach (var (nom, prix) in articles)\n{\n    sb.AppendLine($\"{nom,-8} | {prix,7:F2}\");\n}\nConsole.WriteLine(sb.ToString());"
+  },
+  {
+    "id": "csharp-regex-matches",
+    "language": "csharp",
+    "title": "Extraire des nombres avec Regex",
+    "difficulty": 2,
+    "tags": [
+      "regex",
+      "string"
+    ],
+    "code": "var motif = new Regex(@\"(?<cle>\\w+)=(?<val>\\d+)\");\nvar valeurs = new Dictionary<string, int>();\nforeach (Match m in motif.Matches(\"x=10;y=25;z=7\"))\n{\n    valeurs[m.Groups[\"cle\"].Value] = int.Parse(m.Groups[\"val\"].Value);\n}"
+  },
+  {
+    "id": "csharp-func-delegate",
+    "language": "csharp",
+    "title": "Func et delegues",
+    "difficulty": 2,
+    "tags": [
+      "delegate",
+      "generics"
+    ],
+    "code": "Func<int, int, int> additionner = (a, b) => a + b;\nAction<string> afficher = msg => Console.WriteLine($\"[LOG] {msg}\");\n\nstatic int Appliquer(Func<int, int> f, int x) => f(f(x));\n\nafficher($\"{Appliquer(n => n * 3, 2)} {additionner(4, 5)}\");"
+  },
+  {
+    "id": "csharp-idisposable-timer",
+    "language": "csharp",
+    "title": "IDisposable pour chronometrer",
+    "difficulty": 2,
+    "tags": [
+      "idisposable",
+      "using"
+    ],
+    "code": "public sealed class Chrono : IDisposable\n{\n    private readonly Stopwatch _sw = Stopwatch.StartNew();\n    private readonly string _nom;\n\n    public Chrono(string nom) => _nom = nom;\n\n    public void Dispose()\n    {\n        Console.WriteLine($\"{_nom} : {_sw.ElapsedMilliseconds} ms\");\n    }\n}"
+  },
+  {
+    "id": "csharp-result-generic",
+    "language": "csharp",
+    "title": "Type Result generique",
+    "difficulty": 2,
+    "tags": [
+      "generics",
+      "record"
+    ],
+    "code": "var r = Result<int>.Succes(42);\nConsole.WriteLine(r.Match(v => $\"ok {v}\", e => $\"ko {e}\"));\n\npublic readonly record struct Result<T>(bool Ok, T? Valeur, string? Erreur)\n{\n    public static Result<T> Succes(T valeur) => new(true, valeur, null);\n    public static Result<T> Echec(string erreur) => new(false, default, erreur);\n\n    public TOut Match<TOut>(Func<T, TOut> ok, Func<string, TOut> ko) =>\n        Ok ? ok(Valeur!) : ko(Erreur!);\n}"
+  },
+  {
+    "id": "csharp-event-publisher",
+    "language": "csharp",
+    "title": "Evenement avec EventHandler",
+    "difficulty": 3,
+    "tags": [
+      "event",
+      "delegate"
+    ],
+    "code": "var minuteur = new Minuteur();\nminuteur.Tic += (s, n) => Console.WriteLine($\"Tic numero {n}\");\nminuteur.Demarrer(3);\n\npublic class Minuteur\n{\n    public event EventHandler<int>? Tic;\n\n    public void Demarrer(int fois)\n    {\n        for (int i = 1; i <= fois; i++)\n        {\n            Tic?.Invoke(this, i);\n        }\n    }\n}"
+  },
+  {
+    "id": "csharp-http-retry",
+    "language": "csharp",
+    "title": "Appel HTTP avec nouvelle tentative",
+    "difficulty": 3,
+    "tags": [
+      "async",
+      "httpclient",
+      "json"
+    ],
+    "code": "static async Task<T?> GetAvecRetryAsync<T>(HttpClient http, string url, int essais = 3)\n{\n    for (int i = 1; i <= essais; i++)\n    {\n        try\n        {\n            var reponse = await http.GetAsync(url);\n            reponse.EnsureSuccessStatusCode();\n            return await reponse.Content.ReadFromJsonAsync<T>();\n        }\n        catch (HttpRequestException) when (i < essais)\n        {\n            await Task.Delay(TimeSpan.FromMilliseconds(200 * i));\n        }\n    }\n    return default;\n}"
+  },
+  {
+    "id": "csharp-minimal-api-crud",
+    "language": "csharp",
+    "title": "Minimal API CRUD en memoire",
+    "difficulty": 3,
+    "tags": [
+      "minimal-api",
+      "record",
+      "linq"
+    ],
+    "code": "var taches = new List<Tache>();\nvar app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/taches\", () => taches);\n\napp.MapPost(\"/taches\", (Tache t) =>\n{\n    taches.Add(t);\n    return Results.Created($\"/taches/{t.Id}\", t);\n});\n\napp.MapDelete(\"/taches/{id:int}\", (int id) =>\n    taches.RemoveAll(t => t.Id == id) > 0 ? Results.NoContent() : Results.NotFound());\n\napp.Run();\n\nrecord Tache(int Id, string Titre, bool Faite = false);"
+  },
+  {
+    "id": "csharp-linq-join-report",
+    "language": "csharp",
+    "title": "Jointure LINQ entre deux listes",
+    "difficulty": 3,
+    "tags": [
+      "linq",
+      "join"
+    ],
+    "code": "var rapport = commandes\n    .Join(clients, c => c.ClientId, cl => cl.Id,\n        (c, cl) => new { cl.Nom, c.Montant })\n    .GroupBy(x => x.Nom)\n    .Select(g => new\n    {\n        Client = g.Key,\n        Total = g.Sum(x => x.Montant),\n        Nombre = g.Count()\n    })\n    .OrderByDescending(x => x.Total);\n\nforeach (var ligne in rapport)\n{\n    Console.WriteLine($\"{ligne.Client}: {ligne.Total:C} ({ligne.Nombre})\");\n}"
+  },
+  {
+    "id": "csharp-lru-cache",
+    "language": "csharp",
+    "title": "Cache LRU generique",
+    "difficulty": 3,
+    "tags": [
+      "generics",
+      "dictionary",
+      "cache"
+    ],
+    "code": "public class CacheLru<TCle, TVal> where TCle : notnull\n{\n    private readonly int _capacite;\n    private readonly Dictionary<TCle, LinkedListNode<(TCle Cle, TVal Val)>> _index = new();\n    private readonly LinkedList<(TCle Cle, TVal Val)> _ordre = new();\n\n    public CacheLru(int capacite) => _capacite = capacite;\n\n    public void Mettre(TCle cle, TVal val)\n    {\n        if (_index.TryGetValue(cle, out var noeud)) _ordre.Remove(noeud);\n        else if (_index.Count >= _capacite)\n        {\n            _index.Remove(_ordre.Last!.Value.Cle);\n            _ordre.RemoveLast();\n        }\n        _index[cle] = _ordre.AddFirst((cle, val));\n    }\n}"
+  },
+  {
+    "id": "csharp-channel-producer",
+    "language": "csharp",
+    "title": "Producteur consommateur avec Channel",
+    "difficulty": 3,
+    "tags": [
+      "async",
+      "channel",
+      "task"
+    ],
+    "code": "var canal = Channel.CreateBounded<int>(5);\n\nvar producteur = Task.Run(async () =>\n{\n    for (int i = 0; i < 10; i++)\n    {\n        await canal.Writer.WriteAsync(i);\n    }\n    canal.Writer.Complete();\n});\n\nawait foreach (var n in canal.Reader.ReadAllAsync())\n{\n    Console.WriteLine($\"Recu : {n * n}\");\n}\nawait producteur;"
+  },
+  {
+    "id": "csharp-state-machine-switch",
+    "language": "csharp",
+    "title": "Machine a etats avec switch",
+    "difficulty": 2,
+    "tags": [
+      "enum",
+      "switch",
+      "pattern"
+    ],
+    "code": "Console.WriteLine(Suivant(Etat.EnCours, false));\n\nstatic Etat Suivant(Etat actuel, bool succes) => (actuel, succes) switch\n{\n    (Etat.Attente, _) => Etat.EnCours,\n    (Etat.EnCours, true) => Etat.Termine,\n    (Etat.EnCours, false) => Etat.Echec,\n    (Etat.Termine or Etat.Echec, _) => actuel,\n    _ => throw new InvalidOperationException()\n};\n\npublic enum Etat { Attente, EnCours, Termine, Echec }"
+  },
+  {
+    "id": "csharp-extension-chunks",
+    "language": "csharp",
+    "title": "Extension pour decouper en lots",
+    "difficulty": 3,
+    "tags": [
+      "extension",
+      "generics",
+      "yield"
+    ],
+    "code": "public static class Extensions\n{\n    public static IEnumerable<List<T>> Lots<T>(this IEnumerable<T> source, int taille)\n    {\n        var lot = new List<T>(taille);\n        foreach (var element in source)\n        {\n            lot.Add(element);\n            if (lot.Count == taille)\n            {\n                yield return lot;\n                lot = new List<T>(taille);\n            }\n        }\n        if (lot.Count > 0) yield return lot;\n    }\n}"
+  },
+  {
+    "id": "csharp-file-write-json",
+    "language": "csharp",
+    "title": "Ecrire et relire un fichier JSON",
+    "difficulty": 2,
+    "tags": [
+      "fichier",
+      "json"
+    ],
+    "code": "var options = new JsonSerializerOptions { WriteIndented = true };\nvar scores = new Dictionary<string, int> { [\"Ana\"] = 12, [\"Bob\"] = 9 };\n\nawait File.WriteAllTextAsync(\"scores.json\", JsonSerializer.Serialize(scores, options));\n\nstring contenu = await File.ReadAllTextAsync(\"scores.json\");\nvar relu = JsonSerializer.Deserialize<Dictionary<string, int>>(contenu);\nConsole.WriteLine(relu?[\"Ana\"]);"
   }
 ]

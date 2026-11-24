@@ -352,5 +352,447 @@
       "exception"
     ],
     "code": "class Temperature:\n    def __init__(self, celsius: float = 0.0) -> None:\n        self.celsius = celsius\n\n    @property\n    def celsius(self) -> float:\n        return self._celsius\n\n    @celsius.setter\n    def celsius(self, value: float) -> None:\n        if value < -273.15:\n            raise ValueError(\"below absolute zero\")\n        self._celsius = value\n\n    @property\n    def fahrenheit(self) -> float:\n        return self._celsius * 9 / 5 + 32"
+  },
+  {
+    "id": "python-merge-dicts",
+    "language": "python",
+    "title": "Fusion de dictionnaires",
+    "difficulty": 1,
+    "tags": [
+      "dict"
+    ],
+    "code": "defaults = {\"theme\": \"dark\", \"lang\": \"fr\"}\nconfig = {**defaults, **{\"lang\": \"en\"}}\nprint(config | {\"debug\": True})"
+  },
+  {
+    "id": "python-sort-multi-key",
+    "language": "python",
+    "title": "Tri sur plusieurs cles",
+    "difficulty": 1,
+    "tags": [
+      "tri",
+      "lambda"
+    ],
+    "code": "users = [(\"Ana\", 31), (\"Bob\", 25), (\"Cid\", 31)]\nusers.sort(key=lambda u: (-u[1], u[0]))\nprint([name for name, _ in users])"
+  },
+  {
+    "id": "python-any-all",
+    "language": "python",
+    "title": "any et all avec generateurs",
+    "difficulty": 1,
+    "tags": [
+      "generateur",
+      "builtins"
+    ],
+    "code": "nums = [4, 8, 15, 16]\nhas_odd = any(n % 2 for n in nums)\nall_pos = all(n > 0 for n in nums)\nprint(f\"{has_odd=} {all_pos=}\")"
+  },
+  {
+    "id": "python-star-unpack",
+    "language": "python",
+    "title": "Depaquetage avec etoile",
+    "difficulty": 1,
+    "tags": [
+      "unpacking"
+    ],
+    "code": "first, *middle, last = [10, 20, 30, 40, 50]\nhead, (x, y) = \"a\", (3, 4)\nprint(first, middle, last, head, x + y)"
+  },
+  {
+    "id": "python-chain-flatten",
+    "language": "python",
+    "title": "Aplatir avec itertools.chain",
+    "difficulty": 2,
+    "tags": [
+      "itertools"
+    ],
+    "code": "from itertools import chain\n\nrows = [[1, 2], [3], [4, 5, 6]]\nflat = list(chain.from_iterable(rows))\nprint(flat, sum(flat))"
+  },
+  {
+    "id": "python-slicing-reverse",
+    "language": "python",
+    "title": "Slices et inversion",
+    "difficulty": 1,
+    "tags": [
+      "slicing"
+    ],
+    "code": "word = \"typeracer\"\nprint(word[::-1], word[1:6:2], word[-3:])\nprint(\" \".join(reversed(\"un deux trois\".split())))"
+  },
+  {
+    "id": "python-ternary-comp",
+    "language": "python",
+    "title": "Comprehension avec condition ternaire",
+    "difficulty": 1,
+    "tags": [
+      "comprehension"
+    ],
+    "code": "scores = [12, 7, 18, 9]\nlabels = [\"ok\" if s >= 10 else \"ko\" for s in scores]\nprint(dict(zip(scores, labels)))"
+  },
+  {
+    "id": "python-set-ops",
+    "language": "python",
+    "title": "Operations sur des ensembles",
+    "difficulty": 1,
+    "tags": [
+      "set"
+    ],
+    "code": "a = {1, 2, 3, 4}\nb = {3, 4, 5}\nprint(a & b, a | b, a - b, a ^ b)\nprint(a.issubset(a | b))"
+  },
+  {
+    "id": "python-dataclass-factory",
+    "language": "python",
+    "title": "Dataclass avec default_factory",
+    "difficulty": 2,
+    "tags": [
+      "dataclass",
+      "typing"
+    ],
+    "code": "from dataclasses import dataclass, field\n\n\n@dataclass\nclass Panier:\n    client: str\n    articles: list[str] = field(default_factory=list)\n\n    def ajouter(self, nom: str) -> None:\n        self.articles.append(nom)"
+  },
+  {
+    "id": "python-typeddict",
+    "language": "python",
+    "title": "TypedDict pour un utilisateur",
+    "difficulty": 2,
+    "tags": [
+      "typing"
+    ],
+    "code": "from typing import TypedDict\n\n\nclass User(TypedDict):\n    id: int\n    name: str\n    tags: list[str]\n\n\ndef summary(user: User) -> str:\n    return f\"#{user['id']} {user['name']} ({len(user['tags'])} tags)\""
+  },
+  {
+    "id": "python-pathlib-write",
+    "language": "python",
+    "title": "Ecrire et lire avec pathlib",
+    "difficulty": 2,
+    "tags": [
+      "pathlib",
+      "fichier"
+    ],
+    "code": "from pathlib import Path\n\ndossier = Path(\"sortie\")\ndossier.mkdir(parents=True, exist_ok=True)\nfichier = dossier / \"notes.txt\"\nfichier.write_text(\"ligne 1\\nligne 2\\n\", encoding=\"utf-8\")\nfor ligne in fichier.read_text(encoding=\"utf-8\").splitlines():\n    print(ligne.upper())"
+  },
+  {
+    "id": "python-json-dumps",
+    "language": "python",
+    "title": "Serialiser en JSON",
+    "difficulty": 2,
+    "tags": [
+      "json"
+    ],
+    "code": "import json\n\ndata = {\"nom\": \"Lea\", \"notes\": [5.5, 4.0], \"actif\": True, \"adresse\": None}\ntexte = json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True)\nprint(texte)\ncopie = json.loads(texte)\nprint(copie[\"notes\"][0])"
+  },
+  {
+    "id": "python-groupby-sorted",
+    "language": "python",
+    "title": "itertools.groupby sur donnees triees",
+    "difficulty": 2,
+    "tags": [
+      "itertools"
+    ],
+    "code": "from itertools import groupby\nfrom operator import itemgetter\n\nventes = [(\"lun\", 5), (\"mar\", 3), (\"lun\", 7), (\"mar\", 1)]\nventes.sort(key=itemgetter(0))\nfor jour, lignes in groupby(ventes, key=itemgetter(0)):\n    total = sum(v for _, v in lignes)\n    print(f\"{jour}: {total}\")"
+  },
+  {
+    "id": "python-batched-generator",
+    "language": "python",
+    "title": "Generateur de lots",
+    "difficulty": 2,
+    "tags": [
+      "generateur",
+      "itertools"
+    ],
+    "code": "from itertools import islice\n\n\ndef lots(iterable, taille):\n    it = iter(iterable)\n    while batch := list(islice(it, taille)):\n        yield batch\n\n\nprint(list(lots(range(7), 3)))"
+  },
+  {
+    "id": "python-bfs-graph",
+    "language": "python",
+    "title": "Parcours en largeur avec deque",
+    "difficulty": 3,
+    "tags": [
+      "graphe",
+      "deque"
+    ],
+    "code": "from collections import deque\n\n\ndef bfs(graph: dict[str, list[str]], start: str) -> list[str]:\n    seen, order = {start}, []\n    queue = deque([start])\n    while queue:\n        node = queue.popleft()\n        order.append(node)\n        for nxt in graph.get(node, []):\n            if nxt not in seen:\n                seen.add(nxt)\n                queue.append(nxt)\n    return order"
+  },
+  {
+    "id": "python-binary-search",
+    "language": "python",
+    "title": "Recherche dichotomique",
+    "difficulty": 2,
+    "tags": [
+      "algorithme"
+    ],
+    "code": "def binary_search(items: list[int], target: int) -> int:\n    low, high = 0, len(items) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1"
+  },
+  {
+    "id": "python-repr-eq-class",
+    "language": "python",
+    "title": "Classe avec repr et eq",
+    "difficulty": 2,
+    "tags": [
+      "classe"
+    ],
+    "code": "class Point:\n    def __init__(self, x: float, y: float) -> None:\n        self.x, self.y = x, y\n\n    def __repr__(self) -> str:\n        return f\"Point(x={self.x!r}, y={self.y!r})\"\n\n    def __eq__(self, other: object) -> bool:\n        return isinstance(other, Point) and (self.x, self.y) == (other.x, other.y)\n\n    def __hash__(self) -> int:\n        return hash((self.x, self.y))"
+  },
+  {
+    "id": "python-context-class",
+    "language": "python",
+    "title": "Gestionnaire de contexte en classe",
+    "difficulty": 2,
+    "tags": [
+      "contexte",
+      "classe"
+    ],
+    "code": "import time\n\n\nclass Chrono:\n    def __enter__(self):\n        self.debut = time.perf_counter()\n        return self\n\n    def __exit__(self, exc_type, exc, tb):\n        self.duree = time.perf_counter() - self.debut\n        print(f\"Duree : {self.duree:.3f} s\")\n        return False"
+  },
+  {
+    "id": "python-retry-decorator",
+    "language": "python",
+    "title": "Decorateur de nouvelle tentative",
+    "difficulty": 3,
+    "tags": [
+      "decorateur"
+    ],
+    "code": "import functools\n\n\ndef retry(times: int = 3):\n    def decorator(func):\n        @functools.wraps(func)\n        def wrapper(*args, **kwargs):\n            for attempt in range(1, times + 1):\n                try:\n                    return func(*args, **kwargs)\n                except OSError:\n                    if attempt == times:\n                        raise\n        return wrapper\n    return decorator"
+  },
+  {
+    "id": "python-requests-get",
+    "language": "python",
+    "title": "Appel d API avec requests",
+    "difficulty": 2,
+    "tags": [
+      "requests",
+      "api",
+      "json"
+    ],
+    "code": "import requests\n\n\ndef get_user(user_id: int) -> dict:\n    response = requests.get(\n        f\"https://api.example.com/users/{user_id}\",\n        headers={\"Accept\": \"application/json\"},\n        timeout=5,\n    )\n    response.raise_for_status()\n    return response.json()"
+  },
+  {
+    "id": "python-pytest-fixture",
+    "language": "python",
+    "title": "Test pytest avec fixture",
+    "difficulty": 3,
+    "tags": [
+      "pytest",
+      "tests"
+    ],
+    "code": "import pytest\n\n\n@pytest.fixture\ndef stack():\n    return [1, 2, 3]\n\n\ndef test_pop_returns_last(stack):\n    assert stack.pop() == 3\n    assert stack == [1, 2]\n\n\ndef test_pop_empty_raises():\n    with pytest.raises(IndexError):\n        [].pop()"
+  },
+  {
+    "id": "python-regex-finditer",
+    "language": "python",
+    "title": "Extraire des dates avec re",
+    "difficulty": 2,
+    "tags": [
+      "regex"
+    ],
+    "code": "import re\n\ntexte = \"Rendu le 2026-03-14, relance le 2026-04-01.\"\nmotif = re.compile(r\"(?P<annee>\\d{4})-(?P<mois>\\d{2})-(?P<jour>\\d{2})\")\nfor m in motif.finditer(texte):\n    print(m.group(\"jour\"), m[\"mois\"], m.start())\nprint(motif.sub(r\"\\3/\\2/\\1\", texte))"
+  },
+  {
+    "id": "python-heapq-top",
+    "language": "python",
+    "title": "Les plus grands avec heapq",
+    "difficulty": 2,
+    "tags": [
+      "heapq",
+      "algorithme"
+    ],
+    "code": "import heapq\n\nscores = {\"ana\": 82, \"bob\": 91, \"cid\": 67, \"dan\": 91}\ntop = heapq.nlargest(2, scores.items(), key=lambda kv: kv[1])\nprint(top)\ntas: list[int] = []\nfor s in scores.values():\n    heapq.heappush(tas, s)\nprint(heapq.heappop(tas))"
+  },
+  {
+    "id": "python-namedtuple-reduce",
+    "language": "python",
+    "title": "namedtuple et reduce",
+    "difficulty": 2,
+    "tags": [
+      "namedtuple",
+      "functools"
+    ],
+    "code": "from collections import namedtuple\nfrom functools import reduce\n\nItem = namedtuple(\"Item\", [\"nom\", \"prix\", \"qte\"])\nitems = [Item(\"pain\", 1.5, 2), Item(\"lait\", 1.2, 3)]\ntotal = reduce(lambda acc, i: acc + i.prix * i.qte, items, 0.0)\nprint(f\"{total:.2f}\")"
+  },
+  {
+    "id": "python-flask-post",
+    "language": "python",
+    "title": "Route Flask POST",
+    "difficulty": 3,
+    "tags": [
+      "flask",
+      "api",
+      "json"
+    ],
+    "code": "from flask import Flask, jsonify, request\n\napp = Flask(__name__)\nnotes: list[dict] = []\n\n\n@app.post(\"/notes\")\ndef add_note():\n    payload = request.get_json(silent=True) or {}\n    if \"texte\" not in payload:\n        return jsonify(error=\"texte requis\"), 400\n    note = {\"id\": len(notes) + 1, \"texte\": payload[\"texte\"]}\n    notes.append(note)\n    return jsonify(note), 201\n\n\n@app.get(\"/notes\")\ndef list_notes():\n    return jsonify(notes)"
+  },
+  {
+    "id": "python-argparse-subcommands",
+    "language": "python",
+    "title": "argparse avec sous-commandes",
+    "difficulty": 3,
+    "tags": [
+      "argparse",
+      "cli"
+    ],
+    "code": "import argparse\n\nparser = argparse.ArgumentParser(prog=\"todo\")\nsub = parser.add_subparsers(dest=\"cmd\", required=True)\n\nadd = sub.add_parser(\"add\", help=\"ajouter une tache\")\nadd.add_argument(\"titre\")\nadd.add_argument(\"-p\", \"--priorite\", type=int, default=1)\n\ndone = sub.add_parser(\"done\", help=\"terminer une tache\")\ndone.add_argument(\"id\", type=int)\n\nargs = parser.parse_args()\nprint(args.cmd, vars(args))"
+  },
+  {
+    "id": "python-inventory-class",
+    "language": "python",
+    "title": "Classe Inventaire avec exceptions",
+    "difficulty": 3,
+    "tags": [
+      "classe",
+      "exceptions"
+    ],
+    "code": "class StockInsuffisant(Exception):\n    pass\n\n\nclass Inventaire:\n    def __init__(self) -> None:\n        self._stock: dict[str, int] = {}\n\n    def ajouter(self, nom: str, qte: int) -> None:\n        self._stock[nom] = self._stock.get(nom, 0) + qte\n\n    def retirer(self, nom: str, qte: int) -> None:\n        if self._stock.get(nom, 0) < qte:\n            raise StockInsuffisant(f\"{nom}: reste {self._stock.get(nom, 0)}\")\n        self._stock[nom] -= qte"
+  },
+  {
+    "id": "python-lru-class",
+    "language": "python",
+    "title": "Cache LRU avec OrderedDict",
+    "difficulty": 3,
+    "tags": [
+      "classe",
+      "ordereddict"
+    ],
+    "code": "from collections import OrderedDict\n\n\nclass LRU:\n    def __init__(self, capacity: int) -> None:\n        self.capacity = capacity\n        self.data: OrderedDict[str, int] = OrderedDict()\n\n    def get(self, key: str) -> int | None:\n        if key not in self.data:\n            return None\n        self.data.move_to_end(key)\n        return self.data[key]\n\n    def put(self, key: str, value: int) -> None:\n        self.data[key] = value\n        self.data.move_to_end(key)\n        if len(self.data) > self.capacity:\n            self.data.popitem(last=False)"
+  },
+  {
+    "id": "python-dijkstra",
+    "language": "python",
+    "title": "Plus court chemin de Dijkstra",
+    "difficulty": 3,
+    "tags": [
+      "graphe",
+      "heapq",
+      "algorithme"
+    ],
+    "code": "import heapq\n\n\ndef dijkstra(graph: dict[str, dict[str, int]], start: str) -> dict[str, int]:\n    dist = {start: 0}\n    heap = [(0, start)]\n    while heap:\n        d, node = heapq.heappop(heap)\n        if d > dist.get(node, float(\"inf\")):\n            continue\n        for nxt, w in graph[node].items():\n            nd = d + w\n            if nd < dist.get(nxt, float(\"inf\")):\n                dist[nxt] = nd\n                heapq.heappush(heap, (nd, nxt))\n    return dist"
+  },
+  {
+    "id": "python-merge-sort",
+    "language": "python",
+    "title": "Tri fusion recursif",
+    "difficulty": 3,
+    "tags": [
+      "algorithme",
+      "recursion"
+    ],
+    "code": "def merge_sort(items: list[int]) -> list[int]:\n    if len(items) <= 1:\n        return items\n    mid = len(items) // 2\n    left, right = merge_sort(items[:mid]), merge_sort(items[mid:])\n    out: list[int] = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i])\n            i += 1\n        else:\n            out.append(right[j])\n            j += 1\n    return out + left[i:] + right[j:]"
+  },
+  {
+    "id": "python-csv-report",
+    "language": "python",
+    "title": "Rapport CSV par categorie",
+    "difficulty": 3,
+    "tags": [
+      "csv",
+      "defaultdict"
+    ],
+    "code": "import csv\nfrom collections import defaultdict\n\ntotaux: defaultdict[str, float] = defaultdict(float)\nwith open(\"ventes.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        totaux[row[\"categorie\"]] += float(row[\"montant\"])\n\nwith open(\"rapport.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    writer = csv.writer(f)\n    writer.writerow([\"categorie\", \"total\"])\n    for cat, total in sorted(totaux.items()):\n        writer.writerow([cat, f\"{total:.2f}\"])"
+  },
+  {
+    "id": "python-asyncio-fetch",
+    "language": "python",
+    "title": "asyncio avec semaphore",
+    "difficulty": 3,
+    "tags": [
+      "asyncio",
+      "async"
+    ],
+    "code": "import asyncio\n\n\nasync def fetch(i: int, sem: asyncio.Semaphore) -> str:\n    async with sem:\n        await asyncio.sleep(0.1 * i)\n        return f\"page-{i}\"\n\n\nasync def main() -> None:\n    sem = asyncio.Semaphore(2)\n    pages = await asyncio.gather(*(fetch(i, sem) for i in range(5)))\n    print(pages)\n\n\nasyncio.run(main())"
+  },
+  {
+    "id": "python-tokenizer",
+    "language": "python",
+    "title": "Analyseur lexical simple",
+    "difficulty": 3,
+    "tags": [
+      "regex",
+      "generateur"
+    ],
+    "code": "import re\n\nTOKEN = re.compile(r\"\\s*(?:(\\d+\\.?\\d*)|(.))\")\n\n\ndef tokenize(expr: str):\n    for number, symbol in TOKEN.findall(expr):\n        if number:\n            yield (\"NUM\", float(number))\n        elif symbol:\n            yield (\"OP\", symbol)\n\n\nprint(list(tokenize(\"3 + 4.5 * (2 - 1)\")))"
+  },
+  {
+    "id": "python-event-emitter",
+    "language": "python",
+    "title": "Emetteur d evenements",
+    "difficulty": 3,
+    "tags": [
+      "classe",
+      "callbacks"
+    ],
+    "code": "from collections import defaultdict\nfrom typing import Callable\n\n\nclass Emitter:\n    def __init__(self) -> None:\n        self._handlers: defaultdict[str, list[Callable]] = defaultdict(list)\n\n    def on(self, event: str, handler: Callable) -> None:\n        self._handlers[event].append(handler)\n\n    def emit(self, event: str, *args, **kwargs) -> int:\n        for handler in self._handlers[event]:\n            handler(*args, **kwargs)\n        return len(self._handlers[event])"
+  },
+  {
+    "id": "python-linked-list",
+    "language": "python",
+    "title": "Liste chainee iterable",
+    "difficulty": 3,
+    "tags": [
+      "classe",
+      "generateur",
+      "structure"
+    ],
+    "code": "from dataclasses import dataclass\nfrom typing import Optional\n\n\n@dataclass\nclass Node:\n    value: int\n    next: Optional[\"Node\"] = None\n\n\nclass LinkedList:\n    def __init__(self) -> None:\n        self.head: Optional[Node] = None\n\n    def push(self, value: int) -> None:\n        self.head = Node(value, self.head)\n\n    def __iter__(self):\n        node = self.head\n        while node:\n            yield node.value\n            node = node.next"
+  },
+  {
+    "id": "python-log-parser",
+    "language": "python",
+    "title": "Analyse d un fichier de logs",
+    "difficulty": 3,
+    "tags": [
+      "regex",
+      "counter"
+    ],
+    "code": "import re\nfrom collections import Counter\nfrom pathlib import Path\n\nLINE = re.compile(r\"^\\[(?P<level>[A-Z]+)\\] (?P<msg>.+)$\")\n\ncounts: Counter[str] = Counter()\nfor line in Path(\"app.log\").read_text(encoding=\"utf-8\").splitlines():\n    if m := LINE.match(line):\n        counts[m[\"level\"]] += 1\n\nfor level, n in counts.most_common():\n    print(f\"{level:<8}{n:>5}\")"
+  },
+  {
+    "id": "python-sqlite-repo",
+    "language": "python",
+    "title": "Depot sqlite3 pour des taches",
+    "difficulty": 3,
+    "tags": [
+      "sqlite3",
+      "classe"
+    ],
+    "code": "import sqlite3\n\n\nclass TaskRepo:\n    def __init__(self, path: str = \":memory:\") -> None:\n        self.db = sqlite3.connect(path)\n        self.db.execute(\"CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY, title TEXT)\")\n\n    def add(self, title: str) -> int:\n        cur = self.db.execute(\"INSERT INTO tasks (title) VALUES (?)\", (title,))\n        self.db.commit()\n        return cur.lastrowid\n\n    def all(self) -> list[str]:\n        return [row[0] for row in self.db.execute(\"SELECT title FROM tasks\")]"
+  },
+  {
+    "id": "python-sieve-primes",
+    "language": "python",
+    "title": "Crible d Eratosthene",
+    "difficulty": 3,
+    "tags": [
+      "algorithme"
+    ],
+    "code": "def primes_up_to(n: int) -> list[int]:\n    if n < 2:\n        return []\n    sieve = [True] * (n + 1)\n    sieve[0] = sieve[1] = False\n    for i in range(2, int(n ** 0.5) + 1):\n        if sieve[i]:\n            for j in range(i * i, n + 1, i):\n                sieve[j] = False\n    return [i for i, ok in enumerate(sieve) if ok]\n\n\nprint(primes_up_to(30))"
+  },
+  {
+    "id": "python-caesar-cipher",
+    "language": "python",
+    "title": "Chiffre de Cesar",
+    "difficulty": 2,
+    "tags": [
+      "string",
+      "algorithme"
+    ],
+    "code": "def caesar(text: str, shift: int) -> str:\n    out = []\n    for ch in text:\n        if ch.isalpha():\n            base = ord(\"A\") if ch.isupper() else ord(\"a\")\n            out.append(chr((ord(ch) - base + shift) % 26 + base))\n        else:\n            out.append(ch)\n    return \"\".join(out)\n\n\nassert caesar(caesar(\"Hello, World!\", 3), -3) == \"Hello, World!\""
+  },
+  {
+    "id": "python-pytest-class",
+    "language": "python",
+    "title": "Tests pytest d un compte",
+    "difficulty": 3,
+    "tags": [
+      "pytest",
+      "tests",
+      "classe"
+    ],
+    "code": "import pytest\n\n\nclass Account:\n    def __init__(self, balance: float = 0) -> None:\n        self.balance = balance\n\n    def withdraw(self, amount: float) -> None:\n        if amount > self.balance:\n            raise ValueError(\"fonds insuffisants\")\n        self.balance -= amount\n\n\n@pytest.mark.parametrize(\"start, amount, left\", [(100, 30, 70), (50, 50, 0)])\ndef test_withdraw(start, amount, left):\n    acc = Account(start)\n    acc.withdraw(amount)\n    assert acc.balance == left"
+  },
+  {
+    "id": "python-text-wrap-stats",
+    "language": "python",
+    "title": "Statistiques sur un texte",
+    "difficulty": 3,
+    "tags": [
+      "string",
+      "counter"
+    ],
+    "code": "from collections import Counter\nimport textwrap\n\n\ndef stats(text: str) -> dict[str, object]:\n    words = [w.strip(\".,;:!?\").lower() for w in text.split()]\n    freq = Counter(w for w in words if len(w) > 3)\n    return {\n        \"mots\": len(words),\n        \"uniques\": len(set(words)),\n        \"top\": freq.most_common(3),\n    }\n\n\nprint(stats(\"Le chat voit le chien. Le chien voit le chat!\"))\nprint(textwrap.fill(\"un texte assez long \" * 4, width=30))"
   }
 ]

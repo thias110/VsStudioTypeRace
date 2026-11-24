@@ -298,5 +298,310 @@
       "copy"
     ],
     "code": "FROM nginx:1.27-alpine\n\nCOPY ./nginx/default.conf /etc/nginx/conf.d/default.conf\nCOPY ./public /usr/share/nginx/html\n\nEXPOSE 80"
+  },
+  {
+    "id": "dockerfile-ecole-uploads-droits",
+    "language": "dockerfile",
+    "title": "Dossier uploads accessible a Apache",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "apache",
+      "chown"
+    ],
+    "code": "FROM php:8.4-apache\n\nCOPY . /var/www/html/\nRUN mkdir -p /var/www/html/uploads \\\n    && chown -R www-data:www-data /var/www/html/uploads"
+  },
+  {
+    "id": "dockerfile-ecole-slim-docroot",
+    "language": "dockerfile",
+    "title": "Apache pointe sur public/ pour Slim",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "apache",
+      "slim"
+    ],
+    "code": "FROM php:8.4-apache\n\nENV APACHE_DOCUMENT_ROOT=/var/www/html/public\nRUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \\\n    && a2enmod rewrite \\\n    && docker-php-ext-install pdo_mysql\n\nWORKDIR /var/www/html\nCOPY . ."
+  },
+  {
+    "id": "dockerfile-multi-stage-node-alpine",
+    "language": "dockerfile",
+    "title": "Build Node puis runtime Alpine",
+    "difficulty": 3,
+    "tags": [
+      "node",
+      "multi-stage",
+      "alpine"
+    ],
+    "code": "FROM node:22-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM node:22-alpine\nWORKDIR /app\nENV NODE_ENV=production\nCOPY --from=build /app/dist ./dist\nCOPY package*.json ./\nRUN npm ci --omit=dev\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"dist/server.js\"]"
+  },
+  {
+    "id": "dockerfile-dotnet-sdk-aspnet",
+    "language": "dockerfile",
+    "title": "Publier une API ASP.NET en deux etapes",
+    "difficulty": 3,
+    "tags": [
+      "dotnet",
+      "multi-stage"
+    ],
+    "code": "FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build\nWORKDIR /src\nCOPY *.csproj ./\nRUN dotnet restore\nCOPY . .\nRUN dotnet publish -c Release -o /out --no-restore\n\nFROM mcr.microsoft.com/dotnet/aspnet:9.0\nWORKDIR /app\nCOPY --from=build /out .\nENV ASPNETCORE_URLS=http://+:8080\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"Api.dll\"]"
+  },
+  {
+    "id": "dockerfile-python-slim-pip",
+    "language": "dockerfile",
+    "title": "Application Python avec pip",
+    "difficulty": 2,
+    "tags": [
+      "python",
+      "pip",
+      "slim"
+    ],
+    "code": "FROM python:3.13-slim\n\nENV PYTHONDONTWRITEBYTECODE=1 \\\n    PYTHONUNBUFFERED=1\n\nWORKDIR /app\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nCMD [\"python\", \"-m\", \"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]"
+  },
+  {
+    "id": "dockerfile-go-multi-stage",
+    "language": "dockerfile",
+    "title": "Binaire Go statique dans une image scratch",
+    "difficulty": 2,
+    "tags": [
+      "go",
+      "multi-stage",
+      "scratch"
+    ],
+    "code": "FROM golang:1.24-alpine AS build\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -ldflags=\"-s -w\" -o /bin/app ./cmd/app\n\nFROM scratch\nCOPY --from=build /bin/app /app\nEXPOSE 8080\nENTRYPOINT [\"/app\"]"
+  },
+  {
+    "id": "dockerfile-python-nonroot-healthcheck",
+    "language": "dockerfile",
+    "title": "Python non-root avec HEALTHCHECK",
+    "difficulty": 2,
+    "tags": [
+      "python",
+      "user",
+      "healthcheck"
+    ],
+    "code": "FROM python:3.13-slim\n\nRUN useradd --create-home --shell /usr/sbin/nologin appuser\nWORKDIR /home/appuser/app\nCOPY --chown=appuser:appuser . .\nRUN pip install --no-cache-dir -r requirements.txt\n\nUSER appuser\nEXPOSE 8000\nHEALTHCHECK --interval=30s --timeout=3s --retries=3 \\\n    CMD python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\"\nCMD [\"python\", \"app.py\"]"
+  },
+  {
+    "id": "dockerfile-node-cache-layers",
+    "language": "dockerfile",
+    "title": "Cache des couches npm",
+    "difficulty": 2,
+    "tags": [
+      "node",
+      "cache"
+    ],
+    "code": "FROM node:22-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN --mount=type=cache,target=/root/.npm npm ci\nCOPY . .\nCMD [\"npm\", \"start\"]"
+  },
+  {
+    "id": "dockerfile-label-oci",
+    "language": "dockerfile",
+    "title": "Etiquettes OCI avec ARG",
+    "difficulty": 2,
+    "tags": [
+      "label",
+      "arg"
+    ],
+    "code": "FROM alpine:3.21\nARG VERSION=dev\nLABEL org.opencontainers.image.title=\"tools\" \\\n    org.opencontainers.image.version=\"${VERSION}\" \\\n    org.opencontainers.image.source=\"https://github.com/example/tools\""
+  },
+  {
+    "id": "dockerfile-nginx-spa-conf",
+    "language": "dockerfile",
+    "title": "Nginx pour une application monopage",
+    "difficulty": 2,
+    "tags": [
+      "nginx",
+      "copy",
+      "healthcheck"
+    ],
+    "code": "FROM nginx:1.27-alpine\n\nCOPY nginx.conf /etc/nginx/conf.d/default.conf\nCOPY dist /usr/share/nginx/html\n\nEXPOSE 80\nHEALTHCHECK --interval=30s --timeout=3s \\\n    CMD wget -qO- http://localhost/ || exit 1"
+  },
+  {
+    "id": "dockerfile-python-venv-build",
+    "language": "dockerfile",
+    "title": "Environnement virtuel Python copie entre etapes",
+    "difficulty": 3,
+    "tags": [
+      "python",
+      "multi-stage",
+      "venv"
+    ],
+    "code": "FROM python:3.13-slim AS builder\nRUN python -m venv /opt/venv\nENV PATH=\"/opt/venv/bin:$PATH\"\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\nFROM python:3.13-slim\nCOPY --from=builder /opt/venv /opt/venv\nENV PATH=\"/opt/venv/bin:$PATH\"\nWORKDIR /app\nCOPY . .\nUSER nobody\nCMD [\"gunicorn\", \"-b\", \"0.0.0.0:8000\", \"app:app\"]"
+  },
+  {
+    "id": "dockerfile-entrypoint-exec",
+    "language": "dockerfile",
+    "title": "ENTRYPOINT avec CMD par defaut",
+    "difficulty": 2,
+    "tags": [
+      "entrypoint",
+      "cmd"
+    ],
+    "code": "FROM alpine:3.21\nCOPY docker-entrypoint.sh /usr/local/bin/\nRUN chmod +x /usr/local/bin/docker-entrypoint.sh\nENTRYPOINT [\"docker-entrypoint.sh\"]\nCMD [\"serve\", \"--port\", \"8080\"]"
+  },
+  {
+    "id": "dockerfile-postgres-init",
+    "language": "dockerfile",
+    "title": "Postgres avec script d'initialisation",
+    "difficulty": 2,
+    "tags": [
+      "postgres",
+      "init"
+    ],
+    "code": "FROM postgres:17-alpine\n\nENV POSTGRES_DB=app\nCOPY init.sql /docker-entrypoint-initdb.d/01-init.sql\nEXPOSE 5432"
+  },
+  {
+    "id": "dockerfile-node-pnpm-corepack",
+    "language": "dockerfile",
+    "title": "Node avec pnpm via corepack",
+    "difficulty": 2,
+    "tags": [
+      "node",
+      "pnpm",
+      "corepack"
+    ],
+    "code": "FROM node:22-alpine AS deps\nRUN corepack enable\nWORKDIR /app\nCOPY package.json pnpm-lock.yaml ./\nRUN pnpm install --frozen-lockfile\n\nFROM node:22-alpine\nWORKDIR /app\nCOPY --from=deps /app/node_modules ./node_modules\nCOPY . .\nENV NODE_ENV=production\nCMD [\"node\", \"src/index.js\"]"
+  },
+  {
+    "id": "dockerfile-dotnet-healthcheck-user",
+    "language": "dockerfile",
+    "title": "Runtime .NET non-root",
+    "difficulty": 2,
+    "tags": [
+      "dotnet",
+      "user",
+      "healthcheck"
+    ],
+    "code": "FROM mcr.microsoft.com/dotnet/aspnet:9.0\nWORKDIR /app\nCOPY ./publish .\nUSER $APP_UID\nENV ASPNETCORE_HTTP_PORTS=8080\nEXPOSE 8080\nHEALTHCHECK --interval=30s --timeout=5s --start-period=10s \\\n    CMD curl --fail http://localhost:8080/health || exit 1\nENTRYPOINT [\"dotnet\", \"Api.dll\"]"
+  },
+  {
+    "id": "dockerfile-apt-clean-layer",
+    "language": "dockerfile",
+    "title": "Installer des paquets et nettoyer",
+    "difficulty": 1,
+    "tags": [
+      "apt",
+      "run"
+    ],
+    "code": "FROM debian:bookworm-slim\nRUN apt-get update \\\n    && apt-get install -y --no-install-recommends curl ca-certificates \\\n    && rm -rf /var/lib/apt/lists/*"
+  },
+  {
+    "id": "dockerfile-ecole-php-apache-uploads",
+    "language": "dockerfile",
+    "title": "Image PHP Apache avec dossier d'uploads",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "apache",
+      "php"
+    ],
+    "code": "FROM php:8.4-apache\n\nRUN docker-php-ext-install pdo_mysql \\\n    && a2enmod rewrite\n\nWORKDIR /var/www/html\nCOPY . .\nRUN mkdir -p uploads \\\n    && chown -R www-data:www-data uploads\nEXPOSE 80"
+  },
+  {
+    "id": "dockerfile-ecole-php-ini-production",
+    "language": "dockerfile",
+    "title": "php.ini de production",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "php",
+      "ini"
+    ],
+    "code": "FROM php:8.4-apache\n\nRUN mv \"$PHP_INI_DIR/php.ini-production\" \"$PHP_INI_DIR/php.ini\"\nRUN docker-php-ext-install pdo_mysql\n\nCOPY ./php/uploads.ini $PHP_INI_DIR/conf.d/uploads.ini"
+  },
+  {
+    "id": "dockerfile-ecole-composer-dev-deps",
+    "language": "dockerfile",
+    "title": "Composer avec dependances de developpement",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "composer",
+      "php"
+    ],
+    "code": "FROM php:8.4-apache\n\nRUN apt-get update \\\n    && apt-get install -y --no-install-recommends unzip \\\n    && rm -rf /var/lib/apt/lists/*\nRUN docker-php-ext-install pdo_mysql\nCOPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer\n\nWORKDIR /var/www/html\nCOPY composer.json composer.lock ./\nRUN composer install --no-interaction --prefer-dist\nCOPY . ."
+  },
+  {
+    "id": "dockerfile-ecole-slim-public",
+    "language": "dockerfile",
+    "title": "Slim 4 avec dossier public",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "slim",
+      "apache"
+    ],
+    "code": "FROM php:8.4-apache\n\nENV APACHE_DOCUMENT_ROOT=/var/www/html/public\nRUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \\\n    && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf \\\n    && a2enmod rewrite \\\n    && docker-php-ext-install pdo_mysql\n\nWORKDIR /var/www/html\nCOPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer\nCOPY composer.json composer.lock ./\nRUN composer install --no-dev --optimize-autoloader\nCOPY --chown=www-data:www-data . ."
+  },
+  {
+    "id": "dockerfile-ecole-mariadb-healthcheck",
+    "language": "dockerfile",
+    "title": "MariaDB avec HEALTHCHECK",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "mariadb",
+      "healthcheck"
+    ],
+    "code": "FROM mariadb:11\n\nENV MARIADB_DATABASE=insta\nCOPY ./sql/schema.sql /docker-entrypoint-initdb.d/01-schema.sql\nCOPY ./sql/seed.sql /docker-entrypoint-initdb.d/02-seed.sql\n\nHEALTHCHECK --interval=10s --timeout=5s --retries=5 \\\n    CMD healthcheck.sh --connect --innodb_initialized\nEXPOSE 3306"
+  },
+  {
+    "id": "dockerfile-ecole-nginx-proxy-api",
+    "language": "dockerfile",
+    "title": "Nginx qui sert le frontend",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "nginx",
+      "copy"
+    ],
+    "code": "FROM nginx:1.27-alpine\n\nRUN rm /etc/nginx/conf.d/default.conf\nCOPY ./nginx/nginx.conf /etc/nginx/conf.d/app.conf\nCOPY --chown=nginx:nginx ./public /usr/share/nginx/html\n\nEXPOSE 80\nHEALTHCHECK --interval=30s --timeout=3s \\\n    CMD wget -qO- http://localhost/ || exit 1"
+  },
+  {
+    "id": "dockerfile-ecole-arg-env-php",
+    "language": "dockerfile",
+    "title": "ARG et ENV pour la base de donnees",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "arg",
+      "env"
+    ],
+    "code": "FROM php:8.4-apache\n\nARG APP_ENV=production\nENV APP_ENV=${APP_ENV} \\\n    DB_HOST=db \\\n    DB_PORT=3306\n\nRUN docker-php-ext-install pdo_mysql"
+  },
+  {
+    "id": "dockerfile-ecole-healthcheck-apache",
+    "language": "dockerfile",
+    "title": "HEALTHCHECK sur Apache",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "apache",
+      "healthcheck"
+    ],
+    "code": "FROM php:8.4-apache\n\nRUN docker-php-ext-install pdo_mysql\nCOPY . /var/www/html/\nHEALTHCHECK --interval=30s --timeout=5s --retries=3 \\\n    CMD curl -f http://localhost/ || exit 1"
+  },
+  {
+    "id": "dockerfile-ecole-vendor-copy",
+    "language": "dockerfile",
+    "title": "Dependances Composer dans une etape separee",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "composer",
+      "multi-stage"
+    ],
+    "code": "FROM composer:2 AS vendor\nWORKDIR /app\nCOPY composer.json composer.lock ./\nRUN composer install --no-dev --no-interaction --no-scripts --prefer-dist\n\nFROM php:8.4-apache\nRUN docker-php-ext-install pdo_mysql \\\n    && a2enmod rewrite\nWORKDIR /var/www/html\nCOPY --from=vendor /app/vendor ./vendor\nCOPY . .\nRUN chown -R www-data:www-data /var/www/html"
   }
 ]

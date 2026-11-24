@@ -405,5 +405,538 @@
       "accessibility"
     ],
     "code": "<table>\n  <caption>Commandes du mois</caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Numero</th>\n      <th scope=\"col\">Client</th>\n      <th scope=\"col\">Total</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1042</td>\n      <td>Alice</td>\n      <td>129.90</td>\n    </tr>\n  </tbody>\n</table>"
+  },
+  {
+    "id": "html-css-ecole-bs-navbar",
+    "language": "html-css",
+    "title": "Barre de navigation Bootstrap",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "bootstrap",
+      "navbar"
+    ],
+    "code": "<nav class=\"navbar navbar-expand-lg bg-body-tertiary\">\n    <div class=\"container\">\n        <a class=\"navbar-brand\" href=\"/\">Wallet</a>\n        <ul class=\"navbar-nav ms-auto\">\n            <li class=\"nav-item\"><a class=\"nav-link\" href=\"/\">Mon portefeuille</a></li>\n            <li class=\"nav-item\"><a class=\"nav-link\" href=\"/product\">Produits</a></li>\n            <li class=\"nav-item\"><a class=\"nav-link\" href=\"/logout\">Deconnexion</a></li>\n        </ul>\n    </div>\n</nav>"
+  },
+  {
+    "id": "html-css-ecole-bs-cdn",
+    "language": "html-css",
+    "title": "Bootstrap depuis le CDN",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "bootstrap",
+      "cdn"
+    ],
+    "code": "<link rel=\"stylesheet\"\n    href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css\">\n<script src=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js\"></script>"
+  },
+  {
+    "id": "html-css-ecole-carte-post",
+    "language": "html-css",
+    "title": "Style d une carte de post",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "css",
+      "card"
+    ],
+    "code": ".post {\n    background-color: white;\n    border: 1px solid #dbdbdb;\n    border-radius: 8px;\n    margin-bottom: 20px;\n    overflow: hidden;\n}\n\n.post img {\n    width: 100%;\n    aspect-ratio: 1 / 1;\n    object-fit: cover;\n}"
+  },
+  {
+    "id": "html-css-ecole-grille-posts",
+    "language": "html-css",
+    "title": "Grille de posts responsive",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "css",
+      "grid",
+      "media-query"
+    ],
+    "code": ".grille {\n    display: grid;\n    grid-template-columns: repeat(3, 1fr);\n    gap: 20px;\n    max-width: 935px;\n    margin: 0 auto;\n}\n\n@media (max-width: 768px) {\n    .grille {\n        grid-template-columns: 1fr;\n    }\n}"
+  },
+  {
+    "id": "html-css-ecole-form-post",
+    "language": "html-css",
+    "title": "Formulaire d envoi d un post",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "form",
+      "upload"
+    ],
+    "code": "<form id=\"postForm\" enctype=\"multipart/form-data\">\n    <label for=\"legende\">Legende</label>\n    <input type=\"text\" id=\"legende\" name=\"legende\" maxlength=\"255\" required>\n\n    <label for=\"image\">Image</label>\n    <input type=\"file\" id=\"image\" name=\"image\" accept=\"image/png, image/jpeg, image/webp\" required>\n\n    <button type=\"submit\">Publier</button>\n</form>"
+  },
+  {
+    "id": "html-css-ecole-bs-alerte-dismiss",
+    "language": "html-css",
+    "title": "Alerte Bootstrap fermable",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "3m321",
+      "bootstrap",
+      "alert"
+    ],
+    "code": "<div class=\"alert alert-success alert-dismissible fade show\" role=\"alert\">\n  Le post a bien ete publie.\n  <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Fermer\"></button>\n</div>"
+  },
+  {
+    "id": "html-css-ecole-btn-danger",
+    "language": "html-css",
+    "title": "Boutons d action Bootstrap",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "bootstrap",
+      "button"
+    ],
+    "code": "<button type=\"button\" class=\"btn btn-primary\">Modifier</button>\n<button type=\"button\" class=\"btn btn-outline-danger\">Supprimer</button>"
+  },
+  {
+    "id": "html-css-ecole-couleurs-insta",
+    "language": "html-css",
+    "title": "Palette de couleurs style Instagram",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "css",
+      "variables"
+    ],
+    "code": ":root {\n  --fond: #fafafa;\n  --bordure: #dbdbdb;\n  --texte: #262626;\n}\n\nbody {\n  background-color: var(--fond);\n  color: var(--texte);\n}"
+  },
+  {
+    "id": "html-css-ecole-formulaire-connexion",
+    "language": "html-css",
+    "title": "Formulaire de connexion centre",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "form",
+      "bootstrap"
+    ],
+    "code": "<main class=\"container\">\n  <div class=\"row justify-content-center\">\n    <div class=\"col-md-6 col-lg-4\">\n      <form id=\"connexion\" class=\"card p-4 mt-5\">\n        <h1 class=\"h4 text-center\">Connexion</h1>\n        <input type=\"text\" class=\"form-control mb-3\" id=\"pseudo\" placeholder=\"Pseudo\">\n        <input type=\"password\" class=\"form-control mb-3\" id=\"mdp\" placeholder=\"Mdp\">\n        <button type=\"submit\" class=\"btn btn-primary w-100\">Se connecter</button>\n      </form>\n    </div>\n  </div>\n</main>"
+  },
+  {
+    "id": "html-css-ecole-bs-table-actions",
+    "language": "html-css",
+    "title": "Tableau avec boutons d actions",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "bootstrap",
+      "table"
+    ],
+    "code": "<table class=\"table table-striped table-hover\">\n  <thead>\n    <tr>\n      <th scope=\"col\">Titre</th>\n      <th scope=\"col\">Auteur</th>\n      <th scope=\"col\">Actions</th>\n    </tr>\n  </thead>\n  <tbody id=\"corps-livres\">\n    <tr>\n      <td>Dune</td>\n      <td>Frank Herbert</td>\n      <td><button class=\"btn btn-sm btn-danger\">Supprimer</button></td>\n    </tr>\n  </tbody>\n</table>"
+  },
+  {
+    "id": "html-css-ecole-bs-modal-confirmation",
+    "language": "html-css",
+    "title": "Modale de confirmation de suppression",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "bootstrap",
+      "modal"
+    ],
+    "code": "<div class=\"modal fade\" id=\"modalSuppression\" tabindex=\"-1\">\n  <div class=\"modal-dialog\">\n    <div class=\"modal-content\">\n      <div class=\"modal-header\">\n        <h5 class=\"modal-title\">Supprimer le post ?</h5>\n        <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"modal\"></button>\n      </div>\n      <div class=\"modal-body\">Cette action est definitive.</div>\n      <div class=\"modal-footer\">\n        <button type=\"button\" class=\"btn btn-secondary\" data-bs-dismiss=\"modal\">Annuler</button>\n        <button type=\"button\" class=\"btn btn-danger\" id=\"confirmer\">Supprimer</button>\n      </div>\n    </div>\n  </div>\n</div>"
+  },
+  {
+    "id": "html-css-ecole-form-inscription-bs",
+    "language": "html-css",
+    "title": "Formulaire d inscription Bootstrap",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "form",
+      "bootstrap"
+    ],
+    "code": "<form id=\"inscription\" class=\"container mt-4\" novalidate>\n  <div class=\"mb-3\">\n    <label for=\"pseudo\" class=\"form-label\">Pseudo</label>\n    <input type=\"text\" class=\"form-control\" id=\"pseudo\" name=\"pseudo\" required>\n    <div class=\"invalid-feedback\">Au moins 3 caracteres.</div>\n  </div>\n  <div class=\"mb-3\">\n    <label for=\"mdp\" class=\"form-label\">Mot de passe</label>\n    <input type=\"password\" class=\"form-control\" id=\"mdp\" name=\"mdp\" required>\n    <div class=\"invalid-feedback\">Au moins 8 caracteres.</div>\n  </div>\n  <button type=\"submit\" class=\"btn btn-primary\">Creer mon compte</button>\n</form>"
+  },
+  {
+    "id": "html-css-ecole-media-mobile",
+    "language": "html-css",
+    "title": "Media query pour les petits ecrans",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "css",
+      "media"
+    ],
+    "code": ".feed {\n  max-width: 600px;\n  margin: 0 auto;\n}\n\n@media (max-width: 600px) {\n  .feed {\n    max-width: 100%;\n    padding: 0 8px;\n  }\n\n  .post {\n    border-radius: 0;\n  }\n}"
+  },
+  {
+    "id": "html-css-ecole-bs-cartes-livres",
+    "language": "html-css",
+    "title": "Cartes de livres en grille Bootstrap",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "bootstrap",
+      "grid"
+    ],
+    "code": "<div class=\"container\">\n  <div class=\"row row-cols-1 row-cols-md-3 g-4\">\n    <div class=\"col\">\n      <div class=\"card h-100\">\n        <div class=\"card-body\">\n          <h5 class=\"card-title\">Dune</h5>\n          <p class=\"card-text\">Frank Herbert, 1965</p>\n        </div>\n        <div class=\"card-footer text-muted\">Science-fiction</div>\n      </div>\n    </div>\n  </div>\n</div>"
+  },
+  {
+    "id": "html-css-ecole-profil-flex",
+    "language": "html-css",
+    "title": "En-tete de profil en flexbox",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "css",
+      "flexbox"
+    ],
+    "code": ".profil {\n  display: flex;\n  align-items: center;\n  gap: 24px;\n  padding: 24px 0;\n  border-bottom: 1px solid #dbdbdb;\n}\n\n.profil img {\n  width: 90px;\n  height: 90px;\n  border-radius: 50%;\n  object-fit: cover;\n}\n\n.profil h1 {\n  font-size: 1.5rem;\n  color: #262626;\n}"
+  },
+  {
+    "id": "html-css-ecole-bouton-like",
+    "language": "html-css",
+    "title": "Bouton like avec etat actif",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "css",
+      "button"
+    ],
+    "code": ".btn-like {\n  background: none;\n  border: none;\n  font-size: 1.4rem;\n  cursor: pointer;\n  color: #262626;\n}\n\n.btn-like:hover {\n  opacity: 0.6;\n}\n\n.btn-like.actif {\n  color: #ed4956;\n}"
+  },
+  {
+    "id": "html-css-ecole-pagination-bs",
+    "language": "html-css",
+    "title": "Pagination Bootstrap",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "bootstrap",
+      "pagination"
+    ],
+    "code": "<nav aria-label=\"Pagination des posts\">\n  <ul class=\"pagination justify-content-center\">\n    <li class=\"page-item disabled\"><a class=\"page-link\" href=\"#\">Precedent</a></li>\n    <li class=\"page-item active\"><a class=\"page-link\" href=\"#\">1</a></li>\n    <li class=\"page-item\"><a class=\"page-link\" href=\"#\">2</a></li>\n    <li class=\"page-item\"><a class=\"page-link\" href=\"#\">Suivant</a></li>\n  </ul>\n</nav>"
+  },
+  {
+    "id": "html-css-ecole-page-livres",
+    "language": "html-css",
+    "title": "Page HTML5 liste de livres",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "html5",
+      "bootstrap"
+    ],
+    "code": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Mes livres</title>\n  <link href=\"css/bootstrap.min.css\" rel=\"stylesheet\">\n</head>\n<body>\n  <main class=\"container my-4\">\n    <h1>Mes livres</h1>\n    <ul id=\"liste\" class=\"list-group\"></ul>\n  </main>\n  <script type=\"module\" src=\"js/main.js\"></script>\n</body>\n</html>"
+  },
+  {
+    "id": "html-css-ecole-toast-css",
+    "language": "html-css",
+    "title": "Style des messages toast",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "css",
+      "toast"
+    ],
+    "code": ".toast-message {\n  position: fixed;\n  top: 16px;\n  right: 16px;\n  z-index: 1000;\n  min-width: 220px;\n  animation: apparition 0.3s ease-out;\n}\n\n@keyframes apparition {\n  from {\n    opacity: 0;\n    transform: translateY(-10px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}"
+  },
+  {
+    "id": "html-css-card-hover-lift",
+    "language": "html-css",
+    "title": "Carte qui se souleve au survol",
+    "difficulty": 2,
+    "tags": [
+      "css",
+      "transition",
+      "card"
+    ],
+    "code": ".carte {\n  transition: transform 0.2s ease, box-shadow 0.2s ease;\n}\n\n.carte:hover {\n  transform: translateY(-4px);\n  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);\n}"
+  },
+  {
+    "id": "html-css-aspect-ratio-img",
+    "language": "html-css",
+    "title": "Image responsive avec aspect-ratio",
+    "difficulty": 2,
+    "tags": [
+      "css",
+      "image"
+    ],
+    "code": ".vignette {\n  width: 100%;\n  aspect-ratio: 16 / 9;\n  object-fit: cover;\n}"
+  },
+  {
+    "id": "html-css-sr-only",
+    "language": "html-css",
+    "title": "Classe visually-hidden",
+    "difficulty": 2,
+    "tags": [
+      "css",
+      "accessibilite"
+    ],
+    "code": ".sr-only {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip: rect(0, 0, 0, 0);\n  white-space: nowrap;\n}"
+  },
+  {
+    "id": "html-css-skip-link",
+    "language": "html-css",
+    "title": "Lien d evitement",
+    "difficulty": 2,
+    "tags": [
+      "html",
+      "accessibilite"
+    ],
+    "code": "<a class=\"skip-link\" href=\"#contenu\">Aller au contenu</a>\n<header>...</header>\n<main id=\"contenu\" tabindex=\"-1\">\n  <h1>Titre de la page</h1>\n</main>"
+  },
+  {
+    "id": "html-css-dialog-element",
+    "language": "html-css",
+    "title": "Element dialog natif",
+    "difficulty": 2,
+    "tags": [
+      "html",
+      "dialog"
+    ],
+    "code": "<button type=\"button\" onclick=\"document.getElementById('dlg').showModal()\">Ouvrir</button>\n\n<dialog id=\"dlg\">\n  <form method=\"dialog\">\n    <p>Confirmer l'action ?</p>\n    <button value=\"annuler\">Annuler</button>\n    <button value=\"ok\">Valider</button>\n  </form>\n</dialog>"
+  },
+  {
+    "id": "html-css-fieldset-legend",
+    "language": "html-css",
+    "title": "Formulaire avec fieldset",
+    "difficulty": 2,
+    "tags": [
+      "html",
+      "form",
+      "fieldset"
+    ],
+    "code": "<form action=\"/inscription\" method=\"post\">\n  <fieldset>\n    <legend>Coordonnees</legend>\n    <label for=\"nom\">Nom</label>\n    <input id=\"nom\" name=\"nom\" type=\"text\" required>\n    <label for=\"tel\">Telephone</label>\n    <input id=\"tel\" name=\"tel\" type=\"tel\" pattern=\"[0-9 +]{8,15}\">\n  </fieldset>\n  <button type=\"submit\">Envoyer</button>\n</form>"
+  },
+  {
+    "id": "html-css-nav-aria",
+    "language": "html-css",
+    "title": "Navigation accessible",
+    "difficulty": 2,
+    "tags": [
+      "html",
+      "nav",
+      "accessibilite"
+    ],
+    "code": "<nav aria-label=\"Principale\">\n  <ul class=\"menu\">\n    <li><a href=\"/\" aria-current=\"page\">Accueil</a></li>\n    <li><a href=\"/cours\">Cours</a></li>\n    <li><a href=\"/contact\">Contact</a></li>\n  </ul>\n</nav>"
+  },
+  {
+    "id": "html-css-flex-centre-utility",
+    "language": "html-css",
+    "title": "Classes utilitaires flex",
+    "difficulty": 2,
+    "tags": [
+      "css",
+      "flexbox",
+      "utility"
+    ],
+    "code": ".flex { display: flex; }\n.flex-col { flex-direction: column; }\n.items-center { align-items: center; }\n.justify-between { justify-content: space-between; }\n.gap-2 { gap: 0.5rem; }\n.gap-4 { gap: 1rem; }"
+  },
+  {
+    "id": "html-css-spinner-keyframes",
+    "language": "html-css",
+    "title": "Indicateur de chargement anime",
+    "difficulty": 3,
+    "tags": [
+      "css",
+      "animation",
+      "keyframes"
+    ],
+    "code": ".spinner {\n  width: 32px;\n  height: 32px;\n  border: 4px solid #e0e0e0;\n  border-top-color: #0d6efd;\n  border-radius: 50%;\n  animation: tourner 0.8s linear infinite;\n}\n\n@keyframes tourner {\n  to {\n    transform: rotate(360deg);\n  }\n}"
+  },
+  {
+    "id": "html-css-grid-auto-fit",
+    "language": "html-css",
+    "title": "Grille auto-fit sans media query",
+    "difficulty": 3,
+    "tags": [
+      "css",
+      "grid",
+      "responsive"
+    ],
+    "code": ".galerie {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n  gap: 16px;\n  padding: 16px;\n}\n\n.galerie img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  border-radius: 8px;\n}"
+  },
+  {
+    "id": "html-css-bem-card",
+    "language": "html-css",
+    "title": "Composant carte en BEM",
+    "difficulty": 3,
+    "tags": [
+      "css",
+      "bem",
+      "card"
+    ],
+    "code": ".card {\n  padding: 16px;\n  border: 1px solid var(--bordure, #ccc);\n  border-radius: 8px;\n}\n\n.card__titre {\n  margin: 0 0 8px;\n  font-size: 1.25rem;\n}\n\n.card__texte {\n  color: #555;\n}\n\n.card--mise-en-avant {\n  border-color: #0d6efd;\n  background: #f0f6ff;\n}"
+  },
+  {
+    "id": "html-css-dark-theme-attr",
+    "language": "html-css",
+    "title": "Theme sombre via attribut data-theme",
+    "difficulty": 3,
+    "tags": [
+      "css",
+      "variables",
+      "theme"
+    ],
+    "code": ":root {\n  --fond: #ffffff;\n  --texte: #1a1a1a;\n}\n\n[data-theme=\"dark\"] {\n  --fond: #121212;\n  --texte: #eaeaea;\n}\n\nbody {\n  background: var(--fond);\n  color: var(--texte);\n  transition: background 0.3s, color 0.3s;\n}"
+  },
+  {
+    "id": "html-css-sticky-footer-grid",
+    "language": "html-css",
+    "title": "Pied de page colle en bas avec grid",
+    "difficulty": 3,
+    "tags": [
+      "css",
+      "grid",
+      "layout"
+    ],
+    "code": "html,\nbody {\n  height: 100%;\n  margin: 0;\n}\n\nbody {\n  display: grid;\n  grid-template-rows: auto 1fr auto;\n}\n\nfooter {\n  padding: 12px 16px;\n  background: #222;\n  color: #fff;\n  text-align: center;\n}"
+  },
+  {
+    "id": "html-css-table-responsive",
+    "language": "html-css",
+    "title": "Tableau de notes avec thead et tfoot",
+    "difficulty": 3,
+    "tags": [
+      "html",
+      "table",
+      "css"
+    ],
+    "code": "<table class=\"notes\">\n  <caption>Notes du semestre</caption>\n  <thead>\n    <tr><th scope=\"col\">Module</th><th scope=\"col\">Note</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>3M321</td><td>5.5</td></tr>\n    <tr><td>M295</td><td>5.0</td></tr>\n  </tbody>\n  <tfoot>\n    <tr><th scope=\"row\">Moyenne</th><td>5.25</td></tr>\n  </tfoot>\n</table>"
+  },
+  {
+    "id": "html-css-form-range-output",
+    "language": "html-css",
+    "title": "Curseur range avec output",
+    "difficulty": 1,
+    "tags": [
+      "html",
+      "form",
+      "range"
+    ],
+    "code": "<label for=\"volume\">Volume</label>\n<input type=\"range\" id=\"volume\" name=\"volume\" min=\"0\" max=\"100\" value=\"40\"\n  oninput=\"sortie.value = this.value\">\n<output id=\"sortie\" for=\"volume\">40</output>"
+  },
+  {
+    "id": "html-css-picture-srcset",
+    "language": "html-css",
+    "title": "Image responsive avec picture",
+    "difficulty": 2,
+    "tags": [
+      "html",
+      "image",
+      "responsive"
+    ],
+    "code": "<picture>\n  <source media=\"(min-width: 800px)\" srcset=\"photo-large.webp\">\n  <source media=\"(min-width: 400px)\" srcset=\"photo-moyenne.webp\">\n  <img src=\"photo-petite.webp\" alt=\"Vue du lac Leman\" loading=\"lazy\" width=\"400\" height=\"300\">\n</picture>"
+  },
+  {
+    "id": "html-css-css-focus-within",
+    "language": "html-css",
+    "title": "Mise en valeur d un groupe de champs",
+    "difficulty": 3,
+    "tags": [
+      "css",
+      "form",
+      "focus"
+    ],
+    "code": ".champ {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  padding: 8px;\n  border: 2px solid transparent;\n  border-radius: 6px;\n}\n\n.champ:focus-within {\n  border-color: #0d6efd;\n  background: #f5f9ff;\n}\n\n.champ input:invalid:not(:placeholder-shown) {\n  outline: 2px solid #dc3545;\n}"
+  },
+  {
+    "id": "html-css-header-grid-areas",
+    "language": "html-css",
+    "title": "Mise en page avec zones nommees",
+    "difficulty": 3,
+    "tags": [
+      "css",
+      "grid",
+      "layout"
+    ],
+    "code": ".page {\n  display: grid;\n  grid-template-columns: 220px 1fr;\n  grid-template-areas:\n    \"entete entete\"\n    \"menu   contenu\"\n    \"pied   pied\";\n  min-height: 100vh;\n}\n\n.entete { grid-area: entete; }\n.menu { grid-area: menu; }\n.contenu { grid-area: contenu; }\n.pied { grid-area: pied; }"
+  },
+  {
+    "id": "html-css-details-faq",
+    "language": "html-css",
+    "title": "FAQ avec details et summary",
+    "difficulty": 2,
+    "tags": [
+      "html",
+      "details",
+      "faq"
+    ],
+    "code": "<section class=\"faq\">\n  <h2>Questions frequentes</h2>\n  <details open>\n    <summary>Comment reinitialiser mon mot de passe ?</summary>\n    <p>Utilisez le lien sur la page de connexion.</p>\n  </details>\n  <details>\n    <summary>Puis-je changer de pseudo ?</summary>\n    <p>Oui, depuis la page de profil.</p>\n  </details>\n</section>"
+  },
+  {
+    "id": "html-css-ecole-lien-nav-actif",
+    "language": "html-css",
+    "title": "Lien de navigation actif",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "3m321",
+      "css",
+      "nav"
+    ],
+    "code": "nav a.actif {\n  font-weight: bold;\n  border-bottom: 2px solid #262626;\n}"
+  },
+  {
+    "id": "html-css-ecole-input-bs-invalide",
+    "language": "html-css",
+    "title": "Champ Bootstrap invalide",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "bootstrap",
+      "form"
+    ],
+    "code": "<input type=\"email\" class=\"form-control is-invalid\" id=\"email\" name=\"email\">\n<div class=\"invalid-feedback\">Adresse e-mail invalide.</div>"
+  },
+  {
+    "id": "html-css-ecole-img-avatar",
+    "language": "html-css",
+    "title": "Avatar rond",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "css",
+      "image"
+    ],
+    "code": ".avatar {\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n}"
+  },
+  {
+    "id": "html-css-text-truncate",
+    "language": "html-css",
+    "title": "Texte tronque avec des points de suspension",
+    "difficulty": 2,
+    "tags": [
+      "css",
+      "text"
+    ],
+    "code": ".titre-long {\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}"
+  },
+  {
+    "id": "html-css-reduced-motion",
+    "language": "html-css",
+    "title": "Respect de prefers-reduced-motion",
+    "difficulty": 2,
+    "tags": [
+      "css",
+      "accessibilite",
+      "animation"
+    ],
+    "code": "@media (prefers-reduced-motion: reduce) {\n  * {\n    animation: none !important;\n    transition: none !important;\n  }\n}"
   }
 ]

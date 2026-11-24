@@ -392,5 +392,534 @@
       "recursive"
     ],
     "code": "WITH RECURSIVE category_tree AS (\n    SELECT id, parent_id, name, 0 AS depth\n    FROM categories\n    WHERE parent_id IS NULL\n    UNION ALL\n    SELECT c.id, c.parent_id, c.name, t.depth + 1\n    FROM categories AS c\n    JOIN category_tree AS t ON c.parent_id = t.id\n)\nSELECT CONCAT(REPEAT('  ', depth), name) AS label\nFROM category_tree\nORDER BY depth, name;"
+  },
+  {
+    "id": "sql-ecole-select-wallet-user",
+    "language": "sql",
+    "title": "Portefeuille d un utilisateur",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "select",
+      "named-params"
+    ],
+    "code": "SELECT * FROM Wallet WHERE userId = :userId;"
+  },
+  {
+    "id": "sql-ecole-insert-user",
+    "language": "sql",
+    "title": "Insertion d un utilisateur",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "insert",
+      "named-params"
+    ],
+    "code": "INSERT INTO `User` (email, passwordHash) VALUES (:email, :passwordHash);"
+  },
+  {
+    "id": "sql-ecole-create-product",
+    "language": "sql",
+    "title": "Table Product du cours",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "create-table",
+      "migration"
+    ],
+    "code": "CREATE TABLE `Product` (\n    `productId` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,\n    `name` varchar(100) NOT NULL,\n    `price` decimal(10,2) NOT NULL,\n    `stock` int(11) UNSIGNED NOT NULL DEFAULT 0,\n    PRIMARY KEY (`productId`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;"
+  },
+  {
+    "id": "sql-ecole-operations-wallet",
+    "language": "sql",
+    "title": "Dernieres operations d un portefeuille",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "select",
+      "order-by"
+    ],
+    "code": "SELECT operationId, amount, type, createdAt\nFROM Operation\nWHERE walletId = :walletId\nORDER BY createdAt DESC\nLIMIT 20;"
+  },
+  {
+    "id": "sql-ecole-seed-wallet",
+    "language": "sql",
+    "title": "Donnees de test User, Wallet, Operation",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "insert",
+      "seed"
+    ],
+    "code": "INSERT INTO `User` (`userId`, `email`, `passwordHash`) VALUES\n(1, 'alice@cfpt.ch', '$2y$10$abcdefghijklmnopqrstuv'),\n(2, 'bob@cfpt.ch', '$2y$10$wxyzabcdefghijklmnopqr');\n\nINSERT INTO `Wallet` (`walletId`, `balance`, `userId`) VALUES\n(1, 150.00, 1),\n(2, 20.50, 2);\n\nINSERT INTO `Operation` (`walletId`, `amount`, `type`) VALUES\n(1, 100.00, 'depot'),\n(1, 50.00, 'depot'),\n(2, 20.50, 'depot');"
+  },
+  {
+    "id": "sql-ecole-m295-t-livre",
+    "language": "sql",
+    "title": "Table t_livre du M295",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "create-table",
+      "insert"
+    ],
+    "code": "CREATE TABLE t_livre (\n    id INT NOT NULL AUTO_INCREMENT,\n    titre VARCHAR(150) NOT NULL,\n    pages INT NOT NULL,\n    PRIMARY KEY (id)\n);\n\nINSERT INTO t_livre (titre, pages) VALUES ('Dune', 896), ('1984', 328);"
+  },
+  {
+    "id": "sql-ecole-posts-auteur-join",
+    "language": "sql",
+    "title": "Posts avec l email de l auteur",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "join",
+      "select"
+    ],
+    "code": "SELECT p.id, p.legende, p.nom_fichier, u.email AS auteur\nFROM posts p\nINNER JOIN utilisateurs u ON u.id = p.auteur_id\nORDER BY p.cree_le DESC\nLIMIT 20;"
+  },
+  {
+    "id": "sql-ecole-books-update-delete",
+    "language": "sql",
+    "title": "Modifier et supprimer un livre",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m295",
+      "update",
+      "delete"
+    ],
+    "code": "UPDATE books SET price = :price WHERE id = :id AND owner_id = :ownerId;\n\nDELETE FROM books WHERE id = :id AND owner_id = :ownerId;"
+  },
+  {
+    "id": "sql-ecole-create-category",
+    "language": "sql",
+    "title": "Table Category",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "create-table"
+    ],
+    "code": "CREATE TABLE `Category` (\n    `categoryId` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,\n    `name` varchar(80) NOT NULL,\n    `description` text DEFAULT NULL,\n    PRIMARY KEY (`categoryId`),\n    UNIQUE KEY `name` (`name`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;"
+  },
+  {
+    "id": "sql-ecole-create-order",
+    "language": "sql",
+    "title": "Table Order avec cle etrangere",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "create-table",
+      "fk"
+    ],
+    "code": "CREATE TABLE `Order` (\n    `orderId` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,\n    `userId` int(11) UNSIGNED NOT NULL,\n    `status` varchar(20) NOT NULL DEFAULT 'pending',\n    `total` decimal(10,2) NOT NULL DEFAULT 0.00,\n    `createdAt` timestamp NOT NULL DEFAULT current_timestamp(),\n    PRIMARY KEY (`orderId`),\n    KEY `userId` (`userId`),\n    CONSTRAINT `Order_ibfk_1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`)\n        ON DELETE CASCADE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;"
+  },
+  {
+    "id": "sql-ecole-create-orderline",
+    "language": "sql",
+    "title": "Table OrderLine a deux cles etrangeres",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "create-table",
+      "fk"
+    ],
+    "code": "CREATE TABLE `OrderLine` (\n    `orderLineId` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,\n    `orderId` int(11) UNSIGNED NOT NULL,\n    `productId` int(11) UNSIGNED NOT NULL,\n    `quantity` int(11) UNSIGNED NOT NULL DEFAULT 1,\n    `unitPrice` decimal(10,2) NOT NULL,\n    PRIMARY KEY (`orderLineId`),\n    KEY `orderId` (`orderId`),\n    KEY `productId` (`productId`),\n    CONSTRAINT `OrderLine_ibfk_1` FOREIGN KEY (`orderId`) REFERENCES `Order` (`orderId`),\n    CONSTRAINT `OrderLine_ibfk_2` FOREIGN KEY (`productId`) REFERENCES `Product` (`productId`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;"
+  },
+  {
+    "id": "sql-ecole-create-review",
+    "language": "sql",
+    "title": "Table Review avec note de 1 a 5",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "create-table",
+      "check"
+    ],
+    "code": "CREATE TABLE `Review` (\n    `reviewId` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,\n    `productId` int(11) UNSIGNED NOT NULL,\n    `userId` int(11) UNSIGNED NOT NULL,\n    `rating` tinyint(3) UNSIGNED NOT NULL,\n    `comment` text DEFAULT NULL,\n    `createdAt` timestamp NOT NULL DEFAULT current_timestamp(),\n    PRIMARY KEY (`reviewId`),\n    UNIQUE KEY `productId_userId` (`productId`, `userId`),\n    CONSTRAINT `Review_ibfk_1` FOREIGN KEY (`productId`) REFERENCES `Product` (`productId`),\n    CONSTRAINT `Review_ibfk_2` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`),\n    CONSTRAINT `Review_rating_chk` CHECK (`rating` BETWEEN 1 AND 5)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;"
+  },
+  {
+    "id": "sql-ecole-create-reservation",
+    "language": "sql",
+    "title": "Table Reservation avec dates",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "create-table",
+      "datetime"
+    ],
+    "code": "CREATE TABLE `Reservation` (\n    `reservationId` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,\n    `roomId` int(11) UNSIGNED NOT NULL,\n    `userId` int(11) UNSIGNED NOT NULL,\n    `startAt` datetime NOT NULL,\n    `endAt` datetime NOT NULL,\n    `cancelled` tinyint(1) NOT NULL DEFAULT 0,\n    PRIMARY KEY (`reservationId`),\n    KEY `roomId_startAt` (`roomId`, `startAt`),\n    KEY `userId` (`userId`),\n    CONSTRAINT `Reservation_ibfk_1` FOREIGN KEY (`roomId`) REFERENCES `Room` (`roomId`),\n    CONSTRAINT `Reservation_ibfk_2` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;"
+  },
+  {
+    "id": "sql-ecole-reservation-conflit",
+    "language": "sql",
+    "title": "Reservations qui se chevauchent",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "select",
+      "named-params"
+    ],
+    "code": "SELECT reservationId, startAt, endAt\nFROM Reservation\nWHERE roomId = :roomId\n    AND cancelled = 0\n    AND startAt < :endAt\n    AND endAt > :startAt;"
+  },
+  {
+    "id": "sql-ecole-course-grade-join",
+    "language": "sql",
+    "title": "Moyenne des notes par cours",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "join",
+      "aggregation"
+    ],
+    "code": "SELECT c.courseId, c.title, COUNT(g.gradeId) AS nbGrades,\n    ROUND(AVG(g.value), 2) AS average,\n    MIN(g.value) AS worst, MAX(g.value) AS best\nFROM Course c\nLEFT JOIN Grade g ON g.courseId = c.courseId\n    AND g.givenAt >= :since\nWHERE c.teacherId = :teacherId\nGROUP BY c.courseId, c.title\nHAVING COUNT(g.gradeId) > 0\nORDER BY average DESC, c.title ASC;"
+  },
+  {
+    "id": "sql-ecole-alter-add-phone",
+    "language": "sql",
+    "title": "Ajouter une colonne a User",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "alter",
+      "migration"
+    ],
+    "code": "ALTER TABLE `User`\n    ADD COLUMN `phone` varchar(20) DEFAULT NULL AFTER `email`,\n    ADD INDEX `phone` (`phone`);"
+  },
+  {
+    "id": "sql-ecole-review-queries",
+    "language": "sql",
+    "title": "Requetes Review avec parametres nommes",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "crud",
+      "named-params"
+    ],
+    "code": "INSERT INTO Review (productId, userId, rating, comment)\nVALUES (:productId, :userId, :rating, :comment);\n\nSELECT AVG(rating) AS average FROM Review WHERE productId = :productId;\n\nDELETE FROM Review WHERE reviewId = :reviewId AND userId = :userId;"
+  },
+  {
+    "id": "sql-ecole-order-total-update",
+    "language": "sql",
+    "title": "Recalculer le total d'une commande",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "update",
+      "subquery"
+    ],
+    "code": "UPDATE `Order`\nSET total = (\n    SELECT COALESCE(SUM(quantity * unitPrice), 0)\n    FROM OrderLine\n    WHERE OrderLine.orderId = `Order`.orderId\n)\nWHERE orderId = :orderId;"
+  },
+  {
+    "id": "sql-ecole-m295-t-emprunt",
+    "language": "sql",
+    "title": "Table t_emprunt snake_case",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "create-table",
+      "fk"
+    ],
+    "code": "CREATE TABLE t_emprunt (\n    id INT NOT NULL AUTO_INCREMENT,\n    livre_id INT NOT NULL,\n    app_user_id INT NOT NULL,\n    date_emprunt DATE NOT NULL,\n    date_retour DATE DEFAULT NULL,\n    PRIMARY KEY (id),\n    CONSTRAINT fk_emprunt_livre FOREIGN KEY (livre_id) REFERENCES t_livre (id),\n    CONSTRAINT fk_emprunt_user FOREIGN KEY (app_user_id) REFERENCES app_users (id)\n);"
+  },
+  {
+    "id": "sql-ecole-m295-livres-en-retard",
+    "language": "sql",
+    "title": "Livres non rendus depuis 30 jours",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "join",
+      "date"
+    ],
+    "code": "SELECT l.titre, u.username, e.date_emprunt\nFROM t_emprunt e\nJOIN t_livre l ON l.id = e.livre_id\nJOIN app_users u ON u.id = e.app_user_id\nWHERE e.date_retour IS NULL\n    AND e.date_emprunt < DATE_SUB(CURDATE(), INTERVAL 30 DAY)\nORDER BY e.date_emprunt;"
+  },
+  {
+    "id": "sql-ecole-create-commentaires",
+    "language": "sql",
+    "title": "Table commentaires d'InstaCFPT",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "create-table",
+      "fk"
+    ],
+    "code": "CREATE TABLE commentaires (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    post_id INT NOT NULL,\n    auteur_id INT NOT NULL,\n    contenu VARCHAR(500) NOT NULL,\n    cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    FOREIGN KEY (post_id) REFERENCES posts (id) ON DELETE CASCADE,\n    FOREIGN KEY (auteur_id) REFERENCES utilisateurs (id) ON DELETE CASCADE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
+  },
+  {
+    "id": "sql-ecole-likes-par-post",
+    "language": "sql",
+    "title": "Nombre de likes et commentaires par post",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "group-by",
+      "join"
+    ],
+    "code": "SELECT p.id, p.legende,\n    COUNT(DISTINCT l.utilisateur_id) AS nb_likes,\n    COUNT(DISTINCT c.id) AS nb_commentaires\nFROM posts p\nLEFT JOIN likes l ON l.post_id = p.id\nLEFT JOIN commentaires c ON c.post_id = p.id\nGROUP BY p.id, p.legende\nORDER BY nb_likes DESC\nLIMIT 10;"
+  },
+  {
+    "id": "sql-ecole-create-likes",
+    "language": "sql",
+    "title": "Table likes avec cle composee",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "create-table"
+    ],
+    "code": "CREATE TABLE likes (\n    utilisateur_id INT NOT NULL,\n    post_id INT NOT NULL,\n    cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    PRIMARY KEY (utilisateur_id, post_id),\n    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs (id) ON DELETE CASCADE,\n    FOREIGN KEY (post_id) REFERENCES posts (id) ON DELETE CASCADE\n);"
+  },
+  {
+    "id": "sql-ecole-vue-fil-actualite",
+    "language": "sql",
+    "title": "Vue du fil d'actualite",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "view",
+      "join"
+    ],
+    "code": "CREATE OR REPLACE VIEW v_fil_actualite AS\nSELECT p.id, p.legende, p.nom_fichier, p.cree_le,\n    u.email AS auteur,\n    (SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id) AS nb_likes\nFROM posts p\nJOIN utilisateurs u ON u.id = p.auteur_id;"
+  },
+  {
+    "id": "sql-ecole-transaction-commande",
+    "language": "sql",
+    "title": "Transaction de validation de commande",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "transaction",
+      "update"
+    ],
+    "code": "START TRANSACTION;\n\nUPDATE Product SET stock = stock - :quantity\nWHERE productId = :productId AND stock >= :quantity;\n\nINSERT INTO OrderLine (orderId, productId, quantity, unitPrice)\nSELECT :orderId, productId, :quantity, price FROM Product WHERE productId = :productId;\n\nUPDATE `Order` SET status = 'paid' WHERE orderId = :orderId;\n\nCOMMIT;"
+  },
+  {
+    "id": "sql-window-rank-salary",
+    "language": "sql",
+    "title": "Classement par departement avec RANK",
+    "difficulty": 1,
+    "tags": [
+      "window",
+      "rank"
+    ],
+    "code": "SELECT name, department, salary,\n    RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS dept_rank\nFROM employees\nORDER BY department, dept_rank;"
+  },
+  {
+    "id": "sql-window-lag-growth",
+    "language": "sql",
+    "title": "Croissance mensuelle avec LAG",
+    "difficulty": 2,
+    "tags": [
+      "window",
+      "lag",
+      "cte"
+    ],
+    "code": "WITH monthly AS (\n    SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, SUM(total) AS revenue\n    FROM orders\n    GROUP BY month\n)\nSELECT month, revenue,\n    revenue - LAG(revenue) OVER (ORDER BY month) AS delta,\n    ROUND(100 * (revenue / LAG(revenue) OVER (ORDER BY month) - 1), 1) AS pct\nFROM monthly\nORDER BY month;"
+  },
+  {
+    "id": "sql-pg-on-conflict-upsert",
+    "language": "sql",
+    "title": "UPSERT PostgreSQL ON CONFLICT",
+    "difficulty": 2,
+    "tags": [
+      "postgres",
+      "upsert",
+      "insert"
+    ],
+    "code": "INSERT INTO page_views (page, day, hits)\nVALUES ($1, CURRENT_DATE, 1)\nON CONFLICT (page, day)\nDO UPDATE SET hits = page_views.hits + EXCLUDED.hits\nRETURNING hits;"
+  },
+  {
+    "id": "sql-pg-generate-series-days",
+    "language": "sql",
+    "title": "Jours sans commande avec generate_series",
+    "difficulty": 2,
+    "tags": [
+      "postgres",
+      "generate-series",
+      "join"
+    ],
+    "code": "SELECT d::date AS day, COALESCE(SUM(o.total), 0) AS revenue\nFROM generate_series(CURRENT_DATE - 6, CURRENT_DATE, interval '1 day') AS d\nLEFT JOIN orders o ON o.created_at::date = d::date\nGROUP BY d\nORDER BY d;"
+  },
+  {
+    "id": "sql-pg-jsonb-query",
+    "language": "sql",
+    "title": "Requete sur colonne JSONB",
+    "difficulty": 2,
+    "tags": [
+      "postgres",
+      "jsonb",
+      "select"
+    ],
+    "code": "SELECT id, payload->>'type' AS type, payload->'user'->>'email' AS email\nFROM events\nWHERE payload @> '{\"type\": \"signup\"}'\n    AND (payload->>'amount')::numeric > 10\nORDER BY id DESC\nLIMIT 50;"
+  },
+  {
+    "id": "sql-pg-partial-index",
+    "language": "sql",
+    "title": "Index partiel et index GIN",
+    "difficulty": 1,
+    "tags": [
+      "postgres",
+      "index"
+    ],
+    "code": "CREATE INDEX idx_tasks_open ON tasks (due_date) WHERE done = false;\n\nCREATE INDEX idx_events_payload ON events USING gin (payload);"
+  },
+  {
+    "id": "sql-pg-distinct-on",
+    "language": "sql",
+    "title": "Derniere commande par client avec DISTINCT ON",
+    "difficulty": 1,
+    "tags": [
+      "postgres",
+      "distinct-on",
+      "select"
+    ],
+    "code": "SELECT DISTINCT ON (customer_id) customer_id, id, total, created_at\nFROM orders\nORDER BY customer_id, created_at DESC;"
+  },
+  {
+    "id": "sql-case-pivot-status",
+    "language": "sql",
+    "title": "Pivot de statuts avec CASE",
+    "difficulty": 2,
+    "tags": [
+      "case",
+      "aggregation"
+    ],
+    "code": "SELECT customer_id,\n    SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid,\n    SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,\n    SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM orders\nGROUP BY customer_id\nHAVING paid > 0;"
+  },
+  {
+    "id": "sql-recursive-cte-dates",
+    "language": "sql",
+    "title": "Serie de dates avec CTE recursive",
+    "difficulty": 2,
+    "tags": [
+      "cte",
+      "recursive"
+    ],
+    "code": "WITH RECURSIVE days AS (\n    SELECT DATE('2026-01-01') AS day\n    UNION ALL\n    SELECT day + INTERVAL 1 DAY FROM days WHERE day < '2026-01-31'\n)\nSELECT day, DAYNAME(day) AS weekday\nFROM days;"
+  },
+  {
+    "id": "sql-trigger-audit-update",
+    "language": "sql",
+    "title": "Trigger d'audit apres UPDATE",
+    "difficulty": 2,
+    "tags": [
+      "trigger",
+      "audit"
+    ],
+    "code": "DELIMITER $$\nCREATE TRIGGER trg_product_price_audit\nAFTER UPDATE ON products\nFOR EACH ROW\nBEGIN\n    IF OLD.price <> NEW.price THEN\n        INSERT INTO price_history (product_id, old_price, new_price, changed_at)\n        VALUES (OLD.id, OLD.price, NEW.price, NOW());\n    END IF;\nEND$$\nDELIMITER ;"
+  },
+  {
+    "id": "sql-procedure-add-stock",
+    "language": "sql",
+    "title": "Procedure stockee avec parametres",
+    "difficulty": 2,
+    "tags": [
+      "procedure",
+      "mysql"
+    ],
+    "code": "DELIMITER $$\nCREATE PROCEDURE add_stock(IN p_product_id INT, IN p_qty INT)\nBEGIN\n    IF p_qty <= 0 THEN\n        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantite invalide';\n    END IF;\n    UPDATE products SET stock = stock + p_qty WHERE id = p_product_id;\nEND$$\nDELIMITER ;\n\nCALL add_stock(42, 10);"
+  },
+  {
+    "id": "sql-pg-function-plpgsql",
+    "language": "sql",
+    "title": "Fonction PL/pgSQL",
+    "difficulty": 3,
+    "tags": [
+      "postgres",
+      "function",
+      "plpgsql"
+    ],
+    "code": "CREATE OR REPLACE FUNCTION order_total(p_order_id integer)\nRETURNS numeric\nLANGUAGE plpgsql\nAS $$\nDECLARE\n    v_total numeric;\nBEGIN\n    SELECT COALESCE(SUM(quantity * unit_price), 0) INTO v_total\n    FROM order_lines\n    WHERE order_id = p_order_id;\n    RETURN v_total;\nEND;\n$$;"
+  },
+  {
+    "id": "sql-group-concat-tags",
+    "language": "sql",
+    "title": "Liste de tags avec GROUP_CONCAT",
+    "difficulty": 2,
+    "tags": [
+      "group-concat",
+      "join"
+    ],
+    "code": "SELECT a.id, a.title,\n    GROUP_CONCAT(t.name ORDER BY t.name SEPARATOR ', ') AS tags\nFROM articles a\nJOIN article_tags at ON at.article_id = a.id\nJOIN tags t ON t.id = at.tag_id\nGROUP BY a.id, a.title;"
+  },
+  {
+    "id": "sql-grant-readonly-user",
+    "language": "sql",
+    "title": "Utilisateur en lecture seule",
+    "difficulty": 1,
+    "tags": [
+      "grant",
+      "security"
+    ],
+    "code": "CREATE USER 'report'@'%' IDENTIFIED BY 'change_me';\nGRANT SELECT ON shop.* TO 'report'@'%';\nFLUSH PRIVILEGES;"
+  },
+  {
+    "id": "sql-alter-check-constraint",
+    "language": "sql",
+    "title": "Contrainte CHECK et valeur par defaut",
+    "difficulty": 1,
+    "tags": [
+      "alter",
+      "constraint",
+      "check"
+    ],
+    "code": "ALTER TABLE products\n    ADD CONSTRAINT chk_price_positive CHECK (price >= 0),\n    ALTER COLUMN stock SET DEFAULT 0;"
+  },
+  {
+    "id": "sql-delete-duplicates-cte",
+    "language": "sql",
+    "title": "Supprimer les doublons avec ROW_NUMBER",
+    "difficulty": 2,
+    "tags": [
+      "delete",
+      "window",
+      "subquery"
+    ],
+    "code": "DELETE FROM contacts\nWHERE id IN (\n    SELECT id FROM (\n        SELECT id, ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS rn\n        FROM contacts\n    ) AS ranked\n    WHERE rn > 1\n);"
+  },
+  {
+    "id": "sql-explain-analyze",
+    "language": "sql",
+    "title": "Analyser un plan d'execution",
+    "difficulty": 2,
+    "tags": [
+      "explain",
+      "index"
+    ],
+    "code": "EXPLAIN ANALYZE\nSELECT o.id, c.name\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nWHERE o.created_at >= '2026-01-01';"
+  },
+  {
+    "id": "sql-nullif-coalesce",
+    "language": "sql",
+    "title": "Eviter la division par zero",
+    "difficulty": 2,
+    "tags": [
+      "coalesce",
+      "nullif"
+    ],
+    "code": "SELECT campaign,\n    clicks,\n    impressions,\n    ROUND(clicks / NULLIF(impressions, 0) * 100, 2) AS ctr,\n    COALESCE(budget, 0) AS budget\nFROM campaigns;"
   }
 ]

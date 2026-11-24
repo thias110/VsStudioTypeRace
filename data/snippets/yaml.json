@@ -318,5 +318,342 @@
       "compose"
     ],
     "code": "  phpmyadmin:\n    image: phpmyadmin:5\n    environment:\n      PMA_HOST: db\n      PMA_ARBITRARY: 0\n    ports:\n      - \"127.0.0.1:8081:80\"\n    depends_on:\n      db:\n        condition: service_healthy\n    networks:\n      - database"
+  },
+  {
+    "id": "yaml-ecole-frontend-nginx",
+    "language": "yaml",
+    "title": "Frontend nginx derriere Traefik",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "nginx",
+      "labels"
+    ],
+    "code": "  frontend:\n    build: ./frontend\n    labels:\n      - traefik.enable=true\n      - traefik.http.routers.frontend.rule=PathPrefix(`/`)\n      - traefik.http.routers.frontend.priority=1\n      - traefik.http.services.frontend.loadbalancer.server.port=80\n    networks:\n      - public"
+  },
+  {
+    "id": "yaml-ecole-compose-reseaux",
+    "language": "yaml",
+    "title": "Reseaux et volumes du projet",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "networks",
+      "volumes"
+    ],
+    "code": "networks:\n  public:\n  database:\n    internal: true\n\nvolumes:\n  db_data:\n  grafana_data:"
+  },
+  {
+    "id": "yaml-gh-actions-node-ci",
+    "language": "yaml",
+    "title": "Workflow CI Node avec cache npm",
+    "difficulty": 3,
+    "tags": [
+      "github-actions",
+      "ci"
+    ],
+    "code": "name: CI\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n          cache: npm\n      - run: npm ci\n      - run: npm test"
+  },
+  {
+    "id": "yaml-gh-actions-php-matrix",
+    "language": "yaml",
+    "title": "Workflow PHP avec matrice de versions",
+    "difficulty": 3,
+    "tags": [
+      "github-actions",
+      "php",
+      "matrix"
+    ],
+    "code": "name: PHP\n\non: [push]\n\njobs:\n  phpunit:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        php: [\"8.3\", \"8.4\"]\n    steps:\n      - uses: actions/checkout@v4\n      - uses: shivammathur/setup-php@v2\n        with:\n          php-version: ${{ matrix.php }}\n          tools: composer\n      - run: composer install --no-interaction --prefer-dist\n      - run: vendor/bin/phpunit"
+  },
+  {
+    "id": "yaml-gh-actions-dotnet",
+    "language": "yaml",
+    "title": "Workflow .NET build et test",
+    "difficulty": 3,
+    "tags": [
+      "github-actions",
+      "dotnet"
+    ],
+    "code": "name: dotnet\n\non:\n  pull_request:\n    branches: [main]\n\njobs:\n  build:\n    runs-on: windows-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-dotnet@v4\n        with:\n          dotnet-version: 9.0.x\n      - run: dotnet restore\n      - run: dotnet build --no-restore -c Release\n      - run: dotnet test --no-build -c Release"
+  },
+  {
+    "id": "yaml-gh-actions-docker-push",
+    "language": "yaml",
+    "title": "Publier une image sur GHCR",
+    "difficulty": 3,
+    "tags": [
+      "github-actions",
+      "docker",
+      "ghcr"
+    ],
+    "code": "name: release\n\non:\n  push:\n    tags: [\"v*\"]\n\npermissions:\n  contents: read\n  packages: write\n\njobs:\n  image:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: docker/login-action@v3\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - uses: docker/build-push-action@v6\n        with:\n          push: true\n          tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}"
+  },
+  {
+    "id": "yaml-dependabot",
+    "language": "yaml",
+    "title": "Configuration Dependabot",
+    "difficulty": 2,
+    "tags": [
+      "dependabot",
+      "config"
+    ],
+    "code": "version: 2\nupdates:\n  - package-ecosystem: npm\n    directory: /\n    schedule:\n      interval: weekly\n    open-pull-requests-limit: 5\n  - package-ecosystem: github-actions\n    directory: /\n    schedule:\n      interval: monthly"
+  },
+  {
+    "id": "yaml-k8s-deployment",
+    "language": "yaml",
+    "title": "Deployment Kubernetes",
+    "difficulty": 3,
+    "tags": [
+      "kubernetes",
+      "deployment"
+    ],
+    "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api\n  labels:\n    app: api\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: api\n  template:\n    metadata:\n      labels:\n        app: api\n    spec:\n      containers:\n        - name: api\n          image: ghcr.io/example/api:1.0.0\n          ports:\n            - containerPort: 3000\n          envFrom:\n            - configMapRef:\n                name: api-config\n          readinessProbe:\n            httpGet:\n              path: /health\n              port: 3000"
+  },
+  {
+    "id": "yaml-k8s-service",
+    "language": "yaml",
+    "title": "Service Kubernetes ClusterIP",
+    "difficulty": 2,
+    "tags": [
+      "kubernetes",
+      "service"
+    ],
+    "code": "apiVersion: v1\nkind: Service\nmetadata:\n  name: api\nspec:\n  type: ClusterIP\n  selector:\n    app: api\n  ports:\n    - port: 80\n      targetPort: 3000"
+  },
+  {
+    "id": "yaml-k8s-configmap",
+    "language": "yaml",
+    "title": "ConfigMap Kubernetes",
+    "difficulty": 2,
+    "tags": [
+      "kubernetes",
+      "configmap"
+    ],
+    "code": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: api-config\ndata:\n  NODE_ENV: production\n  LOG_LEVEL: info\n  DB_HOST: postgres"
+  },
+  {
+    "id": "yaml-k8s-ingress",
+    "language": "yaml",
+    "title": "Ingress Kubernetes avec TLS",
+    "difficulty": 3,
+    "tags": [
+      "kubernetes",
+      "ingress"
+    ],
+    "code": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: api\n  annotations:\n    nginx.ingress.kubernetes.io/rewrite-target: /\nspec:\n  ingressClassName: nginx\n  tls:\n    - hosts: [api.example.com]\n      secretName: api-tls\n  rules:\n    - host: api.example.com\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: api\n                port:\n                  number: 80"
+  },
+  {
+    "id": "yaml-compose-node-postgres-redis",
+    "language": "yaml",
+    "title": "Compose Node avec Postgres et Redis",
+    "difficulty": 3,
+    "tags": [
+      "compose",
+      "postgres",
+      "redis"
+    ],
+    "code": "services:\n  api:\n    build: .\n    ports:\n      - \"3000:3000\"\n    environment:\n      DATABASE_URL: postgres://app:secret@db:5432/app\n      REDIS_URL: redis://cache:6379\n    depends_on:\n      db:\n        condition: service_healthy\n      cache:\n        condition: service_started\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_USER: app\n      POSTGRES_PASSWORD: secret\n      POSTGRES_DB: app\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U app\"]\n      interval: 10s\n      retries: 5\n  cache:\n    image: redis:7-alpine"
+  },
+  {
+    "id": "yaml-compose-postgres-volume",
+    "language": "yaml",
+    "title": "Service Postgres avec volume",
+    "difficulty": 2,
+    "tags": [
+      "compose",
+      "postgres",
+      "volumes"
+    ],
+    "code": "  db:\n    image: postgres:17-alpine\n    restart: unless-stopped\n    environment:\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n    ports:\n      - \"127.0.0.1:5432:5432\""
+  },
+  {
+    "id": "yaml-openapi-get-user",
+    "language": "yaml",
+    "title": "Fragment OpenAPI pour GET /users/{id}",
+    "difficulty": 3,
+    "tags": [
+      "openapi",
+      "api"
+    ],
+    "code": "paths:\n  /users/{id}:\n    get:\n      summary: Lire un utilisateur\n      parameters:\n        - name: id\n          in: path\n          required: true\n          schema:\n            type: integer\n      responses:\n        \"200\":\n          description: Utilisateur trouve\n          content:\n            application/json:\n              schema:\n                $ref: \"#/components/schemas/User\"\n        \"404\":\n          description: Introuvable"
+  },
+  {
+    "id": "yaml-openapi-schema-user",
+    "language": "yaml",
+    "title": "Schema OpenAPI User",
+    "difficulty": 3,
+    "tags": [
+      "openapi",
+      "schema"
+    ],
+    "code": "components:\n  schemas:\n    User:\n      type: object\n      required: [id, email]\n      properties:\n        id:\n          type: integer\n        email:\n          type: string\n          format: email\n        role:\n          type: string\n          enum: [user, admin]"
+  },
+  {
+    "id": "yaml-eslint-prettier",
+    "language": "yaml",
+    "title": "Configuration ESLint avec Prettier",
+    "difficulty": 2,
+    "tags": [
+      "eslint",
+      "prettier",
+      "config"
+    ],
+    "code": "root: true\nenv:\n  browser: true\n  es2022: true\nextends:\n  - eslint:recommended\n  - prettier\nparserOptions:\n  sourceType: module\nrules:\n  no-unused-vars: warn\n  eqeqeq: error"
+  },
+  {
+    "id": "yaml-gh-actions-cache-lint",
+    "language": "yaml",
+    "title": "Job de lint avec concurrence",
+    "difficulty": 3,
+    "tags": [
+      "github-actions",
+      "lint"
+    ],
+    "code": "name: lint\n\non: [pull_request]\n\nconcurrency:\n  group: lint-${{ github.ref }}\n  cancel-in-progress: true\n\njobs:\n  eslint:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: lts/*\n          cache: npm\n      - run: npm ci\n      - run: npx eslint ."
+  },
+  {
+    "id": "yaml-k8s-hpa",
+    "language": "yaml",
+    "title": "HorizontalPodAutoscaler",
+    "difficulty": 3,
+    "tags": [
+      "kubernetes",
+      "autoscaling"
+    ],
+    "code": "apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: api\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: api\n  minReplicas: 2\n  maxReplicas: 6\n  metrics:\n    - type: Resource\n      resource:\n        name: cpu\n        target:\n          type: Utilization\n          averageUtilization: 70"
+  },
+  {
+    "id": "yaml-ecole-traefik-router-api",
+    "language": "yaml",
+    "title": "Labels Traefik avec strip prefix",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "traefik",
+      "labels"
+    ],
+    "code": "  api:\n    build: ./api\n    labels:\n      - traefik.enable=true\n      - traefik.http.routers.api.rule=PathPrefix(`/api`)\n      - traefik.http.routers.api.middlewares=api-strip\n      - traefik.http.middlewares.api-strip.stripprefix.prefixes=/api\n      - traefik.http.services.api.loadbalancer.server.port=80"
+  },
+  {
+    "id": "yaml-ecole-mariadb-env-init",
+    "language": "yaml",
+    "title": "MariaDB avec script d'initialisation",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "mariadb",
+      "volumes"
+    ],
+    "code": "  db:\n    image: mariadb:11\n    environment:\n      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}\n      MARIADB_USER: ${DB_USER}\n      MARIADB_PASSWORD: ${DB_PASSWORD}\n      MARIADB_DATABASE: ${DB_NAME}\n    volumes:\n      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro\n      - db_data:/var/lib/mysql"
+  },
+  {
+    "id": "yaml-ecole-grafana-datasource",
+    "language": "yaml",
+    "title": "Datasource Grafana pour Prometheus",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "grafana",
+      "provisioning"
+    ],
+    "code": "apiVersion: 1\n\ndatasources:\n  - name: Prometheus\n    type: prometheus\n    access: proxy\n    url: http://prometheus:9090\n    isDefault: true\n    editable: false"
+  },
+  {
+    "id": "yaml-ecole-prometheus-rules",
+    "language": "yaml",
+    "title": "Regle d'alerte Prometheus",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "prometheus",
+      "alerts"
+    ],
+    "code": "groups:\n  - name: insta-alerts\n    rules:\n      - alert: BackendDown\n        expr: up{job=\"backend\"} == 0\n        for: 1m\n        labels:\n          severity: critical\n        annotations:\n          summary: \"Le backend ne repond plus\""
+  },
+  {
+    "id": "yaml-ecole-grafana-provider",
+    "language": "yaml",
+    "title": "Provisioning des tableaux de bord Grafana",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "grafana",
+      "provisioning"
+    ],
+    "code": "apiVersion: 1\n\nproviders:\n  - name: insta\n    folder: InstaCFPT\n    type: file\n    options:\n      path: /var/lib/grafana/dashboards"
+  },
+  {
+    "id": "yaml-ecole-exporter-dsn",
+    "language": "yaml",
+    "title": "mysqld-exporter avec fichier de configuration",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "mysqld-exporter",
+      "compose"
+    ],
+    "code": "  mysqld-exporter:\n    image: prom/mysqld-exporter:v0.17.2\n    command:\n      - --config.my-cnf=/etc/mysqld-exporter/.my.cnf\n    volumes:\n      - ./exporter.my.cnf:/etc/mysqld-exporter/.my.cnf:ro\n    depends_on:\n      db:\n        condition: service_healthy\n    networks:\n      - database"
+  },
+  {
+    "id": "yaml-ecole-prometheus-job-backend",
+    "language": "yaml",
+    "title": "Job Prometheus pour le backend",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "prometheus",
+      "scrape"
+    ],
+    "code": "scrape_configs:\n  - job_name: \"backend\"\n    metrics_path: /api/metrics\n    scrape_interval: 10s\n    static_configs:\n      - targets: [\"backend:80\"]\n        labels:\n          env: dev"
+  },
+  {
+    "id": "yaml-ecole-compose-db-reseau",
+    "language": "yaml",
+    "title": "Service db sur le reseau database",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "networks",
+      "healthcheck"
+    ],
+    "code": "  db:\n    image: mariadb:11\n    restart: unless-stopped\n    healthcheck:\n      test: [\"CMD\", \"healthcheck.sh\", \"--connect\", \"--innodb_initialized\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n    networks:\n      - database"
+  },
+  {
+    "id": "yaml-ecole-traefik-tls-resolver",
+    "language": "yaml",
+    "title": "Labels Traefik HTTPS",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "traefik",
+      "labels"
+    ],
+    "code": "  frontend:\n    build: ./frontend\n    labels:\n      - traefik.enable=true\n      - traefik.http.routers.frontend.rule=Host(`insta.local`)\n      - traefik.http.routers.frontend.entrypoints=websecure\n      - traefik.http.routers.frontend.tls=true\n      - traefik.http.services.frontend.loadbalancer.server.port=80\n    networks:\n      - public"
+  },
+  {
+    "id": "yaml-ecole-stack-minimale",
+    "language": "yaml",
+    "title": "Stack minimale db et backend",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "compose",
+      "depends-on"
+    ],
+    "code": "services:\n  db:\n    image: mariadb:11\n    environment:\n      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}\n      MARIADB_DATABASE: ${DB_NAME}\n    healthcheck:\n      test: [\"CMD\", \"healthcheck.sh\", \"--connect\", \"--innodb_initialized\"]\n      interval: 10s\n      retries: 5\n    networks:\n      - database\n  backend:\n    build: ./backend\n    depends_on:\n      db:\n        condition: service_healthy\n    networks:\n      - public\n      - database\n\nnetworks:\n  public:\n  database:"
   }
 ]

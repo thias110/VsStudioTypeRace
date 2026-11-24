@@ -395,5 +395,538 @@
       "observer"
     ],
     "code": "const observer = new IntersectionObserver(\n    (entries) => {\n        for (const entry of entries) {\n            if (entry.isIntersecting) {\n                entry.target.classList.add(\"visible\");\n                observer.unobserve(entry.target);\n            }\n        }\n    },\n    { rootMargin: \"0px 0px -10% 0px\", threshold: 0.2 },\n);\n\ndocument.querySelectorAll(\".reveal\").forEach((el) => observer.observe(el));"
+  },
+  {
+    "id": "javascript-ecole-get-element",
+    "language": "javascript",
+    "title": "Lire la valeur d un champ",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "dom",
+      "getelementbyid"
+    ],
+    "code": "const email = document.getElementById('email').value.trim();"
+  },
+  {
+    "id": "javascript-ecole-constantes-api",
+    "language": "javascript",
+    "title": "Constantes des URL de l API",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "3m321",
+      "constantes",
+      "api"
+    ],
+    "code": "const API_BASE = 'http://localhost/api';\nconst API_POSTS = API_BASE + '/posts.php';\nconst API_LOGIN = API_BASE + '/login.php';"
+  },
+  {
+    "id": "javascript-ecole-deconnexion",
+    "language": "javascript",
+    "title": "Deconnexion : oublier le jeton",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "sessionstorage",
+      "logout"
+    ],
+    "code": "function deconnexion() {\n    sessionStorage.removeItem(CLE_JETON);\n    window.location.href = 'login.html';\n}\n\ndocument.getElementById('btnDeconnexion').addEventListener('click', deconnexion);"
+  },
+  {
+    "id": "javascript-ecole-garde-connexion",
+    "language": "javascript",
+    "title": "Rediriger si aucun jeton",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "3m321",
+      "jwt",
+      "redirection"
+    ],
+    "code": "if (!lireJeton()) {\n    window.location.href = 'login.html';\n}"
+  },
+  {
+    "id": "javascript-ecole-afficher-erreurs",
+    "language": "javascript",
+    "title": "Afficher les erreurs sous les champs",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "dom",
+      "validation",
+      "bootstrap"
+    ],
+    "code": "function afficherErreurs(erreurs) {\n    document.querySelectorAll('.is-invalid').forEach(champ => champ.classList.remove('is-invalid'));\n\n    Object.entries(erreurs).forEach(([nom, message]) => {\n        const champ = document.getElementById(nom);\n        if (champ) {\n            champ.classList.add('is-invalid');\n            champ.nextElementSibling.textContent = message;\n        }\n    });\n}"
+  },
+  {
+    "id": "javascript-ecole-ajouter-livre-async",
+    "language": "javascript",
+    "title": "Ajouter un livre avec async/await",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "async",
+      "fetch"
+    ],
+    "code": "async function ajouterLivre(livre) {\n    try {\n        const response = await fetch(API_BASE + '/livres.php', {\n            method: 'POST',\n            headers: { 'Content-Type': 'application/json' },\n            body: JSON.stringify(livre)\n        });\n        const data = await response.json();\n        if (!response.ok) {\n            afficherErreurs(data.erreurs || {});\n            return;\n        }\n        console.log('Livre ajoute avec l id ' + data.id);\n    } catch (error) {\n        console.error('Erreur :', error);\n    }\n}"
+  },
+  {
+    "id": "javascript-ecole-tableau-livres",
+    "language": "javascript",
+    "title": "Remplir un tableau de livres",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "dom",
+      "table"
+    ],
+    "code": "function afficherLivres(livres) {\n    const corps = document.querySelector('#tableLivres tbody');\n    corps.innerHTML = '';\n\n    livres.forEach(livre => {\n        const ligne = document.createElement('tr');\n        const titre = document.createElement('td');\n        titre.textContent = livre.titre;\n        const pages = document.createElement('td');\n        pages.textContent = livre.pages;\n        ligne.append(titre, pages);\n        corps.append(ligne);\n    });\n}"
+  },
+  {
+    "id": "javascript-ecole-entetes-auth",
+    "language": "javascript",
+    "title": "En-tetes avec le jeton Bearer",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "3m321",
+      "jwt"
+    ],
+    "code": "function entetesAuth() {\n    return { 'Authorization': 'Bearer ' + sessionStorage.getItem('jeton') };\n}"
+  },
+  {
+    "id": "javascript-ecole-est-connecte",
+    "language": "javascript",
+    "title": "Savoir si l utilisateur est connecte",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "3m321",
+      "session"
+    ],
+    "code": "function estConnecte() {\n    return sessionStorage.getItem('jeton') !== null;\n}"
+  },
+  {
+    "id": "javascript-ecole-mode-sombre",
+    "language": "javascript",
+    "title": "Bascule du mode sombre",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "3m321",
+      "dom"
+    ],
+    "code": "const bouton = document.getElementById('btn-theme');\nbouton.addEventListener('click', () => document.body.classList.toggle('sombre'));"
+  },
+  {
+    "id": "javascript-ecole-aimer-post",
+    "language": "javascript",
+    "title": "Aimer un post avec fetch",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "fetch"
+    ],
+    "code": "function aimerPost(idPost, compteur) {\n    fetch(API_POSTS + '/' + idPost + '/likes', {\n        method: 'POST',\n        headers: entetesAuth()\n    })\n        .then(response => response.json())\n        .then(data => { compteur.textContent = data.nb_likes; })\n        .catch(error => console.error('Erreur :', error));\n}"
+  },
+  {
+    "id": "javascript-ecole-compteur-legende",
+    "language": "javascript",
+    "title": "Compteur de caracteres de la legende",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "dom"
+    ],
+    "code": "const champ = document.getElementById('legende');\nconst compteur = document.getElementById('compteur');\n\nchamp.addEventListener('input', function () {\n    compteur.textContent = champ.value.length + ' / 150';\n    compteur.classList.toggle('text-danger', champ.value.length > 150);\n});"
+  },
+  {
+    "id": "javascript-ecole-filtre-livres",
+    "language": "javascript",
+    "title": "Filtrer les livres par titre",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "filter",
+      "dom"
+    ],
+    "code": "const recherche = document.getElementById('recherche');\n\nrecherche.addEventListener('input', function () {\n    const texte = recherche.value.toLowerCase();\n    document.querySelectorAll('#liste li').forEach(function (ligne) {\n        const visible = ligne.textContent.toLowerCase().includes(texte);\n        ligne.hidden = !visible;\n    });\n});"
+  },
+  {
+    "id": "javascript-ecole-apercu-image",
+    "language": "javascript",
+    "title": "Apercu de l image avant l envoi",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "file",
+      "dom"
+    ],
+    "code": "const fichier = document.getElementById('image');\nconst apercu = document.getElementById('apercu');\n\nfichier.addEventListener('change', function () {\n    const image = fichier.files[0];\n    if (image) {\n        apercu.src = URL.createObjectURL(image);\n        apercu.hidden = false;\n    }\n});"
+  },
+  {
+    "id": "javascript-ecole-toast-message",
+    "language": "javascript",
+    "title": "Message toast qui disparait",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "dom",
+      "toast"
+    ],
+    "code": "function afficherToast(message, type) {\n    const toast = document.createElement('div');\n    toast.className = 'alert alert-' + type + ' toast-message';\n    toast.textContent = message;\n    document.body.append(toast);\n\n    setTimeout(function () {\n        toast.remove();\n    }, 3000);\n}"
+  },
+  {
+    "id": "javascript-ecole-charger-livres-then",
+    "language": "javascript",
+    "title": "Chargement des livres avec then et catch",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "fetch",
+      "then"
+    ],
+    "code": "function chargerLivres() {\n    fetch(API_BASE + '/livres')\n        .then(response => response.json())\n        .then(livres => {\n            const liste = document.getElementById('liste');\n            liste.innerHTML = '';\n            livres.forEach(livre => {\n                const li = document.createElement('li');\n                li.textContent = livre.titre + ' (' + livre.annee + ')';\n                liste.append(li);\n            });\n        })\n        .catch(error => console.error('Erreur :', error));\n}"
+  },
+  {
+    "id": "javascript-ecole-pagination",
+    "language": "javascript",
+    "title": "Pagination des posts avec boutons",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "pagination",
+      "fetch"
+    ],
+    "code": "let page = 1;\nconst parPage = 6;\n\nasync function chargerPage() {\n    const url = API_POSTS + '?page=' + page + '&limite=' + parPage;\n    const response = await fetch(url, { headers: entetesAuth() });\n    if (!response.ok) {\n        throw new Error('Erreur HTTP ' + response.status);\n    }\n    const posts = await response.json();\n    const conteneur = document.getElementById('posts');\n    conteneur.replaceChildren(...posts.map(afficherPost));\n    document.getElementById('precedent').disabled = page === 1;\n    document.getElementById('suivant').disabled = posts.length < parPage;\n}"
+  },
+  {
+    "id": "javascript-ecole-ajouter-commentaire",
+    "language": "javascript",
+    "title": "Ajouter un commentaire a un post",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "async",
+      "fetch"
+    ],
+    "code": "async function ajouterCommentaire(idPost, texte) {\n    try {\n        const response = await fetch(API_POSTS + '/' + idPost + '/commentaires', {\n            method: 'POST',\n            headers: { ...entetesAuth(), 'Content-Type': 'application/json' },\n            body: JSON.stringify({ contenu: texte })\n        });\n        if (!response.ok) {\n            throw new Error('Erreur HTTP ' + response.status);\n        }\n        const commentaire = await response.json();\n        return commentaire;\n    } catch (error) {\n        console.error('Erreur :', error);\n    }\n}"
+  },
+  {
+    "id": "javascript-ecole-page-profil",
+    "language": "javascript",
+    "title": "Afficher la page de profil",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "fetch",
+      "profil"
+    ],
+    "code": "async function chargerProfil() {\n    const response = await fetch(API_BASE + '/profil', { headers: entetesAuth() });\n    if (!response.ok) {\n        window.location.href = 'connexion.html';\n        return;\n    }\n    const profil = await response.json();\n    document.getElementById('pseudo').textContent = '@' + profil.pseudo;\n    document.getElementById('nb-posts').textContent = profil.posts.length;\n    const grille = document.getElementById('grille');\n    profil.posts.forEach(function (post) {\n        const image = document.createElement('img');\n        image.src = API_BASE + '/uploads/' + post.nom_fichier;\n        grille.append(image);\n    });\n}"
+  },
+  {
+    "id": "javascript-ecole-routeur-classe",
+    "language": "javascript",
+    "title": "Routeur en classe avec hashchange",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "modules",
+      "router",
+      "class"
+    ],
+    "code": "export class Routeur {\n    constructor(vue) {\n        this.vue = vue;\n        this.routes = {};\n        window.addEventListener('hashchange', () => this.naviguer());\n    }\n\n    ajouter(chemin, fonction) {\n        this.routes[chemin] = fonction;\n    }\n\n    naviguer() {\n        const chemin = window.location.hash || '#/accueil';\n        const fonction = this.routes[chemin];\n        this.vue.render(fonction ? fonction() : '<h1>Page introuvable</h1>');\n    }\n}"
+  },
+  {
+    "id": "javascript-ecole-validation-inscription",
+    "language": "javascript",
+    "title": "Validation du formulaire d inscription",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "form",
+      "validation"
+    ],
+    "code": "document.getElementById('inscription').addEventListener('submit', function (e) {\n    e.preventDefault();\n    const pseudo = document.getElementById('pseudo');\n    const mdp = document.getElementById('mdp');\n    let valide = true;\n\n    pseudo.classList.toggle('is-invalid', pseudo.value.trim().length < 3);\n    mdp.classList.toggle('is-invalid', mdp.value.length < 8);\n    valide = !document.querySelector('.is-invalid');\n\n    if (valide) {\n        envoyerInscription(pseudo.value.trim(), mdp.value);\n    }\n});"
+  },
+  {
+    "id": "javascript-ecole-modifier-livre-put",
+    "language": "javascript",
+    "title": "Modifier un livre avec PUT",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "async",
+      "put"
+    ],
+    "code": "async function modifierLivre(id, livre) {\n    try {\n        const response = await fetch(API_BASE + '/livres/' + id, {\n            method: 'PUT',\n            headers: { ...entetesAuth(), 'Content-Type': 'application/json' },\n            body: JSON.stringify(livre)\n        });\n        if (!response.ok) {\n            throw new Error('Erreur HTTP ' + response.status);\n        }\n        afficherToast('Livre modifie', 'success');\n        await chargerLivres();\n    } catch (error) {\n        console.error('Erreur :', error);\n        afficherToast('Modification impossible', 'danger');\n    }\n}"
+  },
+  {
+    "id": "javascript-ecole-liker-delegation",
+    "language": "javascript",
+    "title": "Delegation d evenements sur les likes",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "events",
+      "dom"
+    ],
+    "code": "const conteneur = document.getElementById('posts');\n\nconteneur.addEventListener('click', function (e) {\n    const bouton = e.target.closest('.btn-like');\n    if (!bouton) {\n        return;\n    }\n    const carte = bouton.closest('.post');\n    aimerPost(carte.dataset.id, bouton.querySelector('.compteur'));\n    bouton.classList.add('actif');\n});"
+  },
+  {
+    "id": "javascript-clamp",
+    "language": "javascript",
+    "title": "Fonction clamp",
+    "difficulty": 1,
+    "tags": [
+      "math",
+      "function"
+    ],
+    "code": "const clamp = (valeur, min, max) => Math.min(Math.max(valeur, min), max);\n\nconsole.log(clamp(15, 0, 10));"
+  },
+  {
+    "id": "javascript-capitalize-words",
+    "language": "javascript",
+    "title": "Majuscule a chaque mot",
+    "difficulty": 1,
+    "tags": [
+      "string",
+      "regex"
+    ],
+    "code": "const titre = (texte) => texte.toLowerCase().replace(/\\b\\w/g, (c) => c.toUpperCase());\n\nconsole.log(titre('le petit prince'));"
+  },
+  {
+    "id": "javascript-intl-currency",
+    "language": "javascript",
+    "title": "Montant avec Intl.NumberFormat",
+    "difficulty": 1,
+    "tags": [
+      "intl",
+      "format"
+    ],
+    "code": "const chf = new Intl.NumberFormat('fr-CH', { style: 'currency', currency: 'CHF' });\n\nconsole.log(chf.format(1234.5));"
+  },
+  {
+    "id": "javascript-sleep-promise",
+    "language": "javascript",
+    "title": "Pause avec une promesse",
+    "difficulty": 1,
+    "tags": [
+      "promise",
+      "async"
+    ],
+    "code": "const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\nawait pause(500);\nconsole.log('Apres 500 ms');"
+  },
+  {
+    "id": "javascript-array-last-first",
+    "language": "javascript",
+    "title": "Premier et dernier element",
+    "difficulty": 1,
+    "tags": [
+      "array",
+      "destructuring"
+    ],
+    "code": "const [premier, ...reste] = [4, 8, 15, 16, 23, 42];\nconst dernier = reste.at(-1);\n\nconsole.log({ premier, dernier });"
+  },
+  {
+    "id": "javascript-throttle",
+    "language": "javascript",
+    "title": "Fonction throttle",
+    "difficulty": 2,
+    "tags": [
+      "throttle",
+      "closure"
+    ],
+    "code": "function throttle(fn, delai) {\n    let dernier = 0;\n    return (...args) => {\n        const maintenant = Date.now();\n        if (maintenant - dernier >= delai) {\n            dernier = maintenant;\n            fn(...args);\n        }\n    };\n}"
+  },
+  {
+    "id": "javascript-chunk-array",
+    "language": "javascript",
+    "title": "Decouper un tableau en blocs",
+    "difficulty": 2,
+    "tags": [
+      "array",
+      "algorithm"
+    ],
+    "code": "function chunk(tableau, taille) {\n    const blocs = [];\n    for (let i = 0; i < tableau.length; i += taille) {\n        blocs.push(tableau.slice(i, i + taille));\n    }\n    return blocs;\n}\n\nconsole.log(chunk([1, 2, 3, 4, 5], 2));"
+  },
+  {
+    "id": "javascript-set-intersection",
+    "language": "javascript",
+    "title": "Intersection de deux Set",
+    "difficulty": 2,
+    "tags": [
+      "set",
+      "array"
+    ],
+    "code": "const a = new Set([1, 2, 3, 4]);\nconst b = new Set([3, 4, 5]);\n\nconst commun = [...a].filter((x) => b.has(x));\nconst union = new Set([...a, ...b]);\n\nconsole.log(commun, union.size);"
+  },
+  {
+    "id": "javascript-date-format",
+    "language": "javascript",
+    "title": "Date avec Intl.DateTimeFormat",
+    "difficulty": 2,
+    "tags": [
+      "intl",
+      "date"
+    ],
+    "code": "const format = new Intl.DateTimeFormat('fr-CH', {\n    weekday: 'long',\n    day: 'numeric',\n    month: 'long',\n    year: 'numeric'\n});\n\nconsole.log(format.format(new Date('2026-11-24')));"
+  },
+  {
+    "id": "javascript-regex-email-match",
+    "language": "javascript",
+    "title": "Extraire les e-mails avec une regex",
+    "difficulty": 2,
+    "tags": [
+      "regex",
+      "validation"
+    ],
+    "code": "const texte = 'Ecrire a ana@exemple.ch ou a bob@test.com';\nconst regex = /[\\w.+-]+@[\\w-]+\\.[a-z]{2,}/gi;\n\nconst emails = texte.match(regex) ?? [];\nfor (const email of emails) {\n    console.log(email.toLowerCase());\n}"
+  },
+  {
+    "id": "javascript-storage-panier",
+    "language": "javascript",
+    "title": "Panier sauvegarde en localStorage",
+    "difficulty": 2,
+    "tags": [
+      "localstorage",
+      "json"
+    ],
+    "code": "function lirePanier() {\n    return JSON.parse(localStorage.getItem('panier') ?? '[]');\n}\n\nfunction ajouterAuPanier(article) {\n    const panier = lirePanier();\n    panier.push(article);\n    localStorage.setItem('panier', JSON.stringify(panier));\n}"
+  },
+  {
+    "id": "javascript-fs-promises-json",
+    "language": "javascript",
+    "title": "Lire un fichier JSON avec fs/promises",
+    "difficulty": 2,
+    "tags": [
+      "node",
+      "fs",
+      "json"
+    ],
+    "code": "import { readFile, writeFile } from 'node:fs/promises';\n\nconst contenu = await readFile('./livres.json', 'utf8');\nconst livres = JSON.parse(contenu);\nlivres.push({ id: livres.length + 1, titre: 'Dune' });\n\nawait writeFile('./livres.json', JSON.stringify(livres, null, 2));"
+  },
+  {
+    "id": "javascript-delegation-liste",
+    "language": "javascript",
+    "title": "Delegation sur une liste de taches",
+    "difficulty": 2,
+    "tags": [
+      "events",
+      "dom",
+      "delegation"
+    ],
+    "code": "const liste = document.querySelector('#taches');\n\nliste.addEventListener('click', (e) => {\n    const li = e.target.closest('li');\n    if (!li || !liste.contains(li)) return;\n    if (e.target.matches('button.supprimer')) {\n        li.remove();\n    } else {\n        li.classList.toggle('fait');\n    }\n});"
+  },
+  {
+    "id": "javascript-lru-cache",
+    "language": "javascript",
+    "title": "Cache LRU avec Map",
+    "difficulty": 3,
+    "tags": [
+      "class",
+      "map",
+      "cache"
+    ],
+    "code": "class CacheLRU {\n    #capacite;\n    #donnees = new Map();\n\n    constructor(capacite) {\n        this.#capacite = capacite;\n    }\n\n    get(cle) {\n        if (!this.#donnees.has(cle)) return undefined;\n        const valeur = this.#donnees.get(cle);\n        this.#donnees.delete(cle);\n        this.#donnees.set(cle, valeur);\n        return valeur;\n    }\n\n    set(cle, valeur) {\n        this.#donnees.delete(cle);\n        this.#donnees.set(cle, valeur);\n        if (this.#donnees.size > this.#capacite) {\n            this.#donnees.delete(this.#donnees.keys().next().value);\n        }\n    }\n}"
+  },
+  {
+    "id": "javascript-express-crud-livres",
+    "language": "javascript",
+    "title": "Routes Express CRUD pour des livres",
+    "difficulty": 3,
+    "tags": [
+      "express",
+      "node",
+      "rest"
+    ],
+    "code": "import express from 'express';\n\nconst app = express();\napp.use(express.json());\nconst livres = [{ id: 1, titre: 'Dune' }];\n\napp.get('/livres/:id', (req, res) => {\n    const livre = livres.find((l) => l.id === Number(req.params.id));\n    if (!livre) return res.status(404).json({ erreur: 'Introuvable' });\n    res.json(livre);\n});\n\napp.post('/livres', (req, res) => {\n    const livre = { id: livres.length + 1, ...req.body };\n    livres.push(livre);\n    res.status(201).json(livre);\n});\n\napp.listen(3000, () => console.log('Serveur sur le port 3000'));"
+  },
+  {
+    "id": "javascript-promise-all-settled",
+    "language": "javascript",
+    "title": "Promise.allSettled sur plusieurs URL",
+    "difficulty": 3,
+    "tags": [
+      "promise",
+      "async",
+      "fetch"
+    ],
+    "code": "async function chargerTout(urls) {\n    const resultats = await Promise.allSettled(\n        urls.map((url) => fetch(url).then((r) => r.json()))\n    );\n    const reussis = [];\n    const echecs = [];\n    resultats.forEach((resultat, i) => {\n        if (resultat.status === 'fulfilled') {\n            reussis.push(resultat.value);\n        } else {\n            echecs.push({ url: urls[i], raison: resultat.reason.message });\n        }\n    });\n    return { reussis, echecs };\n}"
+  },
+  {
+    "id": "javascript-search-debounce-fetch",
+    "language": "javascript",
+    "title": "Recherche avec debounce et fetch",
+    "difficulty": 3,
+    "tags": [
+      "debounce",
+      "fetch",
+      "dom"
+    ],
+    "code": "function debounce(fn, delai = 300) {\n    let minuteur;\n    return (...args) => {\n        clearTimeout(minuteur);\n        minuteur = setTimeout(() => fn(...args), delai);\n    };\n}\n\nconst champ = document.querySelector('#recherche');\nchamp.addEventListener('input', debounce(async (e) => {\n    const q = encodeURIComponent(e.target.value.trim());\n    const reponse = await fetch(`/api/recherche?q=${q}`);\n    console.log(await reponse.json());\n}));"
+  },
+  {
+    "id": "javascript-binary-search",
+    "language": "javascript",
+    "title": "Recherche dichotomique",
+    "difficulty": 3,
+    "tags": [
+      "algorithm",
+      "array"
+    ],
+    "code": "function rechercheBinaire(tableau, cible) {\n    let bas = 0;\n    let haut = tableau.length - 1;\n    while (bas <= haut) {\n        const milieu = Math.floor((bas + haut) / 2);\n        if (tableau[milieu] === cible) return milieu;\n        if (tableau[milieu] < cible) {\n            bas = milieu + 1;\n        } else {\n            haut = milieu - 1;\n        }\n    }\n    return -1;\n}"
+  },
+  {
+    "id": "javascript-memoize",
+    "language": "javascript",
+    "title": "Memoisation d une fonction",
+    "difficulty": 3,
+    "tags": [
+      "closure",
+      "map",
+      "cache"
+    ],
+    "code": "function memoiser(fn) {\n    const cache = new Map();\n    return function (...args) {\n        const cle = JSON.stringify(args);\n        if (cache.has(cle)) {\n            return cache.get(cle);\n        }\n        const resultat = fn.apply(this, args);\n        cache.set(cle, resultat);\n        return resultat;\n    };\n}\n\nconst fib = memoiser((n) => (n < 2 ? n : fib(n - 1) + fib(n - 2)));\nconsole.log(fib(40));"
+  },
+  {
+    "id": "javascript-group-sort-stats",
+    "language": "javascript",
+    "title": "Statistiques par categorie",
+    "difficulty": 3,
+    "tags": [
+      "reduce",
+      "array",
+      "sort"
+    ],
+    "code": "const ventes = [\n    { categorie: 'livre', montant: 25 },\n    { categorie: 'jeu', montant: 60 },\n    { categorie: 'livre', montant: 15 }\n];\n\nconst parCategorie = ventes.reduce((acc, { categorie, montant }) => {\n    acc[categorie] = (acc[categorie] ?? 0) + montant;\n    return acc;\n}, {});\n\nconst classement = Object.entries(parCategorie)\n    .sort(([, a], [, b]) => b - a)\n    .map(([nom, total]) => `${nom}: ${total} CHF`);\nconsole.log(classement);"
+  },
+  {
+    "id": "javascript-async-queue",
+    "language": "javascript",
+    "title": "File de taches asynchrones",
+    "difficulty": 3,
+    "tags": [
+      "class",
+      "async",
+      "queue"
+    ],
+    "code": "class FileTaches {\n    #taches = [];\n    #enCours = false;\n\n    ajouter(tache) {\n        return new Promise((resolve, reject) => {\n            this.#taches.push({ tache, resolve, reject });\n            this.#suivante();\n        });\n    }\n\n    async #suivante() {\n        if (this.#enCours || this.#taches.length === 0) return;\n        this.#enCours = true;\n        const { tache, resolve, reject } = this.#taches.shift();\n        try {\n            resolve(await tache());\n        } catch (erreur) {\n            reject(erreur);\n        }\n        this.#enCours = false;\n        this.#suivante();\n    }\n}"
   }
 ]

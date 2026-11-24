@@ -747,5 +747,1039 @@
       "hmac"
     ],
     "code": "function base64UrlEncode(string $donnees): string\n{\n    return rtrim(strtr(base64_encode($donnees), '+/', '-_'), '=');\n}\n\nfunction signerJeton(array $payload, string $secret): string\n{\n    $entete = base64UrlEncode(json_encode(['alg' => 'HS256', 'typ' => 'JWT']));\n    $corps = base64UrlEncode(json_encode($payload));\n    $signature = hash_hmac('sha256', \"$entete.$corps\", $secret, true);\n\n    return \"$entete.$corps.\" . base64UrlEncode($signature);\n}"
+  },
+  {
+    "id": "php-ecole-render-call",
+    "language": "php",
+    "title": "Rendu d une vue avec des donnees",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "phprenderer",
+      "vue"
+    ],
+    "code": "return $this->view->render($response, 'wallet/show.php', ['wallet' => $wallet]);"
+  },
+  {
+    "id": "php-ecole-create-call",
+    "language": "php",
+    "title": "Creer un livre en une ligne",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "static"
+    ],
+    "code": "$livre = Livre::create(['titre' => 'Dune', 'prix' => 24.90]);"
+  },
+  {
+    "id": "php-ecole-view-alert",
+    "language": "php",
+    "title": "Message d alerte dans une vue",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "vue",
+      "bootstrap"
+    ],
+    "code": "<?php if (isset($message)): ?>\n    <div class=\"alert alert-success\"><?= escape($message) ?></div>\n<?php endif; ?>"
+  },
+  {
+    "id": "php-ecole-route-args",
+    "language": "php",
+    "title": "Route avec parametre {id}",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "route",
+      "args"
+    ],
+    "code": "$app->get('/livres/{id}', [LivreController::class, 'show']);\n$app->post('/livres/{id}/supprimer', [LivreController::class, 'delete']);"
+  },
+  {
+    "id": "php-ecole-session-start",
+    "language": "php",
+    "title": "Demarrer la session avant Slim",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "session",
+      "bootstrap"
+    ],
+    "code": "if (session_status() === PHP_SESSION_NONE) {\n    session_start();\n}"
+  },
+  {
+    "id": "php-ecole-controller-args-404",
+    "language": "php",
+    "title": "show() avec $args et erreur 404",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "controller",
+      "erreurs"
+    ],
+    "code": "public function show(Request $request, Response $response, array $args): Response\n{\n    $livre = Livre::findById((int) $args['id']);\n    if ($livre === null) {\n        throw new HttpNotFoundException($request);\n    }\n\n    return $this->view->render($response, 'livre/show.php', ['livre' => $livre]);\n}"
+  },
+  {
+    "id": "php-ecole-user-service",
+    "language": "php",
+    "title": "UserService avec la session",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "session",
+      "service"
+    ],
+    "code": "class UserService\n{\n    public static function isConnected(): bool\n    {\n        return isset($_SESSION['userId']);\n    }\n\n    public static function current(): ?User\n    {\n        if (!self::isConnected()) {\n            return null;\n        }\n\n        return User::findById($_SESSION['userId']);\n    }\n\n    public static function login(User $user): void\n    {\n        session_regenerate_id(true);\n        $_SESSION['userId'] = $user->userId;\n    }\n}"
+  },
+  {
+    "id": "php-ecole-login-validate",
+    "language": "php",
+    "title": "LoginController::validate() avec password_verify",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "login",
+      "password"
+    ],
+    "code": "public function validate(Request $request, Response $response, array $args): Response\n{\n    $data = (array) $request->getParsedBody();\n    $user = User::findByEmail($data['email'] ?? '');\n\n    if ($user === null || !password_verify($data['password'] ?? '', $user->passwordHash)) {\n        return $this->view->render($response, 'login.php', [\n            'data' => $data,\n            'errors' => ['email' => \"Email ou mot de passe incorrect\"],\n        ]);\n    }\n\n    UserService::login($user);\n\n    return $this->redirect($response, '/');\n}"
+  },
+  {
+    "id": "php-ecole-logout",
+    "language": "php",
+    "title": "Deconnexion et redirection",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "session",
+      "logout"
+    ],
+    "code": "public function logout(Request $request, Response $response, array $args): Response\n{\n    $_SESSION = [];\n    session_destroy();\n\n    return $this->redirect($response, '/login');\n}"
+  },
+  {
+    "id": "php-ecole-model-user-find-email",
+    "language": "php",
+    "title": "User::findByEmail()",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "pdo"
+    ],
+    "code": "public static function findByEmail(string $email): ?self\n{\n    $stmt = Database::connection()->prepare('SELECT * FROM User WHERE email = :email');\n    $stmt->execute([':email' => $email]);\n    $row = $stmt->fetch();\n\n    return $row === false ? null : (new self())->fill($row);\n}"
+  },
+  {
+    "id": "php-ecole-model-wallet",
+    "language": "php",
+    "title": "Modele Wallet avec findByUser()",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "casts"
+    ],
+    "code": "class Wallet extends AbstractModel\n{\n    protected static ?string $primaryKey = 'walletId';\n    protected array $casts = ['balance' => 'float'];\n\n    public ?int $walletId = null;\n    public float $balance = 0.0;\n    public int $userId = 0;\n\n    public static function findByUser(int $userId): ?self\n    {\n        $stmt = Database::connection()->prepare('SELECT * FROM Wallet WHERE userId = :userId');\n        $stmt->execute([':userId' => $userId]);\n        $row = $stmt->fetch();\n\n        return $row === false ? null : (new self())->fill($row);\n    }\n}"
+  },
+  {
+    "id": "php-ecole-model-operation",
+    "language": "php",
+    "title": "Modele Operation avec insert()",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "pdo"
+    ],
+    "code": "class Operation extends AbstractModel\n{\n    protected static ?string $primaryKey = 'operationId';\n    protected array $casts = ['amount' => 'float', 'createdAt' => 'datetime'];\n\n    public ?int $operationId = null;\n    public int $walletId = 0;\n    public float $amount = 0.0;\n    public string $type = 'depot';\n\n    public function insert(): bool\n    {\n        $stmt = Database::connection()->prepare(\n            'INSERT INTO Operation (walletId, amount, type) VALUES (:walletId, :amount, :type)'\n        );\n        $ok = $stmt->execute([\n            ':walletId' => $this->walletId,\n            ':amount' => $this->amount,\n            ':type' => $this->type,\n        ]);\n        $this->operationId = (int) Database::connection()->lastInsertId();\n\n        return $ok;\n    }\n}"
+  },
+  {
+    "id": "php-ecole-model-delete",
+    "language": "php",
+    "title": "Exercice : methode delete()",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "exercice"
+    ],
+    "code": "public function delete(): bool\n{\n    $key = static::$primaryKey;\n    $stmt = Database::connection()->prepare(\n        'DELETE FROM Livre WHERE ' . $key . ' = :id'\n    );\n\n    return $stmt->execute([':id' => $this->$key]);\n}"
+  },
+  {
+    "id": "php-ecole-model-find-by-wallet",
+    "language": "php",
+    "title": "Operations d un portefeuille avec array_map",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "array-map"
+    ],
+    "code": "public static function findByWallet(int $walletId): array\n{\n    $stmt = Database::connection()->prepare(\n        'SELECT * FROM Operation WHERE walletId = :walletId ORDER BY createdAt DESC'\n    );\n    $stmt->execute([':walletId' => $walletId]);\n\n    return array_map(fn (array $row) => (new self())->fill($row), $stmt->fetchAll());\n}"
+  },
+  {
+    "id": "php-ecole-pdo-transaction",
+    "language": "php",
+    "title": "Depot dans une transaction PDO",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "pdo",
+      "transaction"
+    ],
+    "code": "$pdo = Database::connection();\n$pdo->beginTransaction();\n\ntry {\n    $wallet->balance += $amount;\n    $wallet->save();\n\n    Operation::create([\n        'walletId' => $wallet->walletId,\n        'amount' => $amount,\n        'type' => 'depot',\n    ]);\n\n    $pdo->commit();\n} catch (PDOException $e) {\n    $pdo->rollBack();\n    throw $e;\n}"
+  },
+  {
+    "id": "php-ecole-wallet-deposit",
+    "language": "php",
+    "title": "WalletController::deposit()",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "controller",
+      "validation"
+    ],
+    "code": "public function deposit(Request $request, Response $response, array $args): Response\n{\n    $data = (array) $request->getParsedBody();\n    $errors = [];\n\n    $amount = filter_var($data['amount'] ?? '', FILTER_VALIDATE_FLOAT);\n    if ($amount === false || $amount <= 0) {\n        $errors['amount'] = \"Le montant doit etre positif\";\n    }\n\n    $wallet = Wallet::findByUser(UserService::current()->userId);\n    if ($errors !== []) {\n        return $this->view->render($response, 'wallet/show.php', [\n            'wallet' => $wallet,\n            'errors' => $errors,\n        ]);\n    }\n\n    $wallet->balance += $amount;\n    $wallet->save();\n\n    return $this->redirect($response, '/');\n}"
+  },
+  {
+    "id": "php-ecole-view-table-operations",
+    "language": "php",
+    "title": "Tableau Bootstrap des operations",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "vue",
+      "table"
+    ],
+    "code": "<table class=\"table table-striped\">\n    <thead>\n        <tr>\n            <th>Date</th>\n            <th>Type</th>\n            <th class=\"text-end\">Montant</th>\n        </tr>\n    </thead>\n    <tbody>\n        <?php foreach ($operations as $operation): ?>\n            <tr>\n                <td><?= $operation->createdAt->format('d.m.Y H:i') ?></td>\n                <td><?= escape($operation->type) ?></td>\n                <td class=\"text-end\"><?= number_format($operation->amount, 2, '.', \"'\") ?></td>\n            </tr>\n        <?php endforeach; ?>\n    </tbody>\n</table>"
+  },
+  {
+    "id": "php-ecole-view-login",
+    "language": "php",
+    "title": "Vue login.php avec Bootstrap",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "vue",
+      "formulaire"
+    ],
+    "code": "<h1 class=\"h3 mb-3\">Connexion</h1>\n<form method=\"post\" action=\"/login\">\n    <div class=\"mb-3\">\n        <label for=\"email\" class=\"form-label\">Email</label>\n        <input type=\"email\" id=\"email\" name=\"email\" class=\"form-control\"\n            value=\"<?= escape($data['email'] ?? '') ?>\" required>\n    </div>\n    <div class=\"mb-3\">\n        <label for=\"password\" class=\"form-label\">Mot de passe</label>\n        <input type=\"password\" id=\"password\" name=\"password\" class=\"form-control\" required>\n    </div>\n    <?php if (isset($errors['email'])): ?>\n        <div class=\"alert alert-danger\"><?= escape($errors['email']) ?></div>\n    <?php endif; ?>\n    <button type=\"submit\" class=\"btn btn-primary w-100\">Se connecter</button>\n</form>"
+  },
+  {
+    "id": "php-ecole-m295-selectionner-tous",
+    "language": "php",
+    "title": "selectionnerTousLesLivres",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "pdo",
+      "select"
+    ],
+    "code": "function selectionnerTousLesLivres(): array\n{\n    $pdo = connexionBdd();\n    $requete = $pdo->query('SELECT id, titre, pages FROM t_livre ORDER BY titre');\n\n    return $requete->fetchAll(PDO::FETCH_ASSOC);\n}"
+  },
+  {
+    "id": "php-ecole-m295-supprimer-livre",
+    "language": "php",
+    "title": "supprimerLivre renvoie un booleen",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "pdo",
+      "delete"
+    ],
+    "code": "function supprimerLivre(int $id): bool\n{\n    $pdo = connexionBdd();\n    $requete = $pdo->prepare('DELETE FROM t_livre WHERE id = :id');\n    $requete->execute([':id' => $id]);\n\n    return $requete->rowCount() > 0;\n}"
+  },
+  {
+    "id": "php-ecole-m295-modifier-livre",
+    "language": "php",
+    "title": "modifierLivre avec requete preparee",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "pdo",
+      "update"
+    ],
+    "code": "function modifierLivre(int $id, array $livre): bool\n{\n    $pdo = connexionBdd();\n    $requete = $pdo->prepare('UPDATE t_livre SET titre = :titre, pages = :pages WHERE id = :id');\n    $requete->execute([\n        ':titre' => $livre['titre'],\n        ':pages' => $livre['pages'],\n        ':id' => $id,\n    ]);\n\n    return $requete->rowCount() > 0;\n}"
+  },
+  {
+    "id": "php-ecole-m295-case-post",
+    "language": "php",
+    "title": "case POST : verifier puis inserer",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "api",
+      "switch"
+    ],
+    "code": "case 'POST':\n    $livre = recupererDonneesJson();\n    $erreurs = verifierLivre($livre);\n    if ($erreurs !== []) {\n        envoyerDonnees(['erreurs' => $erreurs], STATUT_HTTP_MAUVAISE_REQUETE);\n        break;\n    }\n    $id = insererLivre($livre);\n    envoyerDonnees(['id' => $id], STATUT_HTTP_CREATED);\n    break;"
+  },
+  {
+    "id": "php-ecole-m295-case-delete",
+    "language": "php",
+    "title": "case DELETE avec filter_input",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "api",
+      "filter-input"
+    ],
+    "code": "case 'DELETE':\n    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);\n    if ($id === null || $id === false) {\n        envoyerDonnees(['erreur' => 'Identifiant manquant.'], STATUT_HTTP_MAUVAISE_REQUETE);\n        break;\n    }\n    if (!supprimerLivre($id)) {\n        envoyerDonnees(['erreur' => 'Livre non trouve.'], STATUT_HTTP_NON_TROUVE);\n        break;\n    }\n    envoyerDonnees(['message' => 'Livre supprime.'], STATUT_HTTP_OK);\n    break;"
+  },
+  {
+    "id": "php-ecole-3m321-lire-posts",
+    "language": "php",
+    "title": "lirePosts() du plus recent au plus ancien",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "pdo",
+      "select"
+    ],
+    "code": "function lirePosts(PDO $pdo): array\n{\n    $requete = $pdo->query(\n        'SELECT id, legende, nom_fichier, cree_le FROM posts ORDER BY cree_le DESC'\n    );\n\n    return $requete->fetchAll();\n}"
+  },
+  {
+    "id": "php-ecole-3m321-cors",
+    "language": "php",
+    "title": "En-tetes CORS et requete OPTIONS",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "api",
+      "cors"
+    ],
+    "code": "header('Access-Control-Allow-Origin: *');\nheader('Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS');\nheader('Access-Control-Allow-Headers: Content-Type, Authorization');\n\nif ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {\n    http_response_code(204);\n    exit;\n}"
+  },
+  {
+    "id": "php-ecole-3m321-creer-post",
+    "language": "php",
+    "title": "creerPost() avec upload d image",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "upload",
+      "pdo"
+    ],
+    "code": "function creerPost(PDO $pdo, int $utilisateurId): never\n{\n    $legende = trim($_POST['legende'] ?? '');\n    $fichier = $_FILES['image'] ?? null;\n    if ($legende === '' || $fichier === null || $fichier['error'] !== UPLOAD_ERR_OK) {\n        repondre(400, false, 'Legende et image obligatoires.');\n    }\n\n    $extension = strtolower(pathinfo($fichier['name'], PATHINFO_EXTENSION));\n    if (!in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true)) {\n        repondre(400, false, 'Format d image refuse.');\n    }\n\n    $nomFichier = bin2hex(random_bytes(16)) . '.' . $extension;\n    move_uploaded_file($fichier['tmp_name'], __DIR__ . '/uploads/' . $nomFichier);\n\n    $requete = $pdo->prepare(\n        'INSERT INTO posts (legende, nom_fichier, auteur_id) VALUES (:legende, :fichier, :auteur)'\n    );\n    $requete->execute([\n        ':legende' => $legende,\n        ':fichier' => $nomFichier,\n        ':auteur' => $utilisateurId,\n    ]);\n\n    repondre(201, true, 'Post cree.', ['id' => (int) $pdo->lastInsertId()]);\n}"
+  },
+  {
+    "id": "php-ecole-3m321-supprimer-post",
+    "language": "php",
+    "title": "supprimerPost() reserve a l auteur",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "api",
+      "delete"
+    ],
+    "code": "function supprimerPost(PDO $pdo, int $id, int $utilisateurId): never\n{\n    $requete = $pdo->prepare('SELECT nom_fichier, auteur_id FROM posts WHERE id = :id');\n    $requete->execute([':id' => $id]);\n    $post = $requete->fetch();\n\n    if ($post === false) {\n        repondre(404, false, 'Post introuvable.');\n    }\n    if ((int) $post['auteur_id'] !== $utilisateurId) {\n        repondre(403, false, 'Action interdite.');\n    }\n\n    $pdo->prepare('DELETE FROM posts WHERE id = :id')->execute([':id' => $id]);\n    @unlink(__DIR__ . '/uploads/' . $post['nom_fichier']);\n\n    http_response_code(204);\n    exit;\n}"
+  },
+  {
+    "id": "php-ecole-3m321-login",
+    "language": "php",
+    "title": "Route login qui renvoie un JWT",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "jwt",
+      "login"
+    ],
+    "code": "$donnees = json_decode(file_get_contents('php://input'), true) ?? [];\n$requete = $pdo->prepare('SELECT id, email, mot_de_passe FROM utilisateurs WHERE email = :email');\n$requete->execute([':email' => $donnees['email'] ?? '']);\n$utilisateur = $requete->fetch();\n\n$motDePasse = $donnees['password'] ?? '';\nif ($utilisateur === false || !password_verify($motDePasse, $utilisateur['mot_de_passe'])) {\n    repondre(401, false, 'Identifiants invalides.');\n}\n\n$jeton = generateJWT(['id' => (int) $utilisateur['id'], 'email' => $utilisateur['email']]);\nrepondre(200, true, 'Connexion reussie.', ['token' => $jeton]);"
+  },
+  {
+    "id": "php-ecole-route-courses",
+    "language": "php",
+    "title": "Routes des cours avec parametre",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "slim",
+      "route"
+    ],
+    "code": "$app->get('/courses', [CourseController::class, 'index']);\n$app->get('/courses/{id}', [CourseController::class, 'show']);\n$app->post('/courses', [CourseController::class, 'store']);\n$app->post('/courses/{id}/delete', [CourseController::class, 'delete']);"
+  },
+  {
+    "id": "php-ecole-not-found-student",
+    "language": "php",
+    "title": "404 si l eleve est introuvable",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "erreurs",
+      "slim"
+    ],
+    "code": "$student = Student::findById((int) $args['id']);\nif ($student === null) {\n    throw new HttpNotFoundException($request, 'Eleve introuvable');\n}"
+  },
+  {
+    "id": "php-ecole-view-empty-list",
+    "language": "php",
+    "title": "Liste vide avec syntaxe alternative",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "vue",
+      "if"
+    ],
+    "code": "<?php if (empty($tickets)): ?>\n    <div class=\"alert alert-info\">Aucun ticket pour le moment.</div>\n<?php endif; ?>"
+  },
+  {
+    "id": "php-ecole-m295-filter-input-note",
+    "language": "php",
+    "title": "Lire une note avec filter_input",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m295",
+      "filter-input"
+    ],
+    "code": "$note = filter_input(INPUT_GET, 'note', FILTER_VALIDATE_FLOAT);\nif ($note === false || $note === null || $note < 1 || $note > 6) {\n    envoyerDonnees(['erreur' => 'Note invalide'], STATUT_HTTP_MAUVAISE_REQUETE);\n}"
+  },
+  {
+    "id": "php-ecole-3m321-repondre-404",
+    "language": "php",
+    "title": "Reponse 404 si le commentaire manque",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "3m321",
+      "api",
+      "erreurs"
+    ],
+    "code": "$commentaire = trouverCommentaire($pdo, (int) $_GET['id']);\nif ($commentaire === false) {\n    repondre(404, false, 'Commentaire introuvable.');\n}"
+  },
+  {
+    "id": "php-ecole-cart-total-array-sum",
+    "language": "php",
+    "title": "Total du panier avec array_sum",
+    "difficulty": 1,
+    "tags": [
+      "ecole",
+      "m223",
+      "array",
+      "panier"
+    ],
+    "code": "$prices = array_map(fn(Product $p) => $p->price * $quantities[$p->productId], $products);\n$total = array_sum($prices);"
+  },
+  {
+    "id": "php-ecole-model-find-by-email-student",
+    "language": "php",
+    "title": "Student::findByEmail()",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "pdo"
+    ],
+    "code": "public static function findByEmail(string $email): ?self\n{\n    $sql = 'SELECT * FROM Student WHERE email = :email';\n    $stmt = Database::connection()->prepare($sql);\n    $stmt->execute([':email' => $email]);\n    $row = $stmt->fetch();\n\n    return $row === false ? null : (new self())->fill($row);\n}"
+  },
+  {
+    "id": "php-ecole-model-category-all",
+    "language": "php",
+    "title": "Category::all() avec array_map",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "array-map"
+    ],
+    "code": "public static function all(): array\n{\n    $stmt = Database::connection()->query('SELECT * FROM Category ORDER BY name');\n    $rows = $stmt->fetchAll();\n\n    return array_map(fn(array $row) => (new self())->fill($row), $rows);\n}"
+  },
+  {
+    "id": "php-ecole-model-grade-average",
+    "language": "php",
+    "title": "Grade::averageByStudent()",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "sql"
+    ],
+    "code": "public static function averageByStudent(int $studentId): float\n{\n    $sql = 'SELECT AVG(value) FROM Grade WHERE studentId = :studentId';\n    $stmt = Database::connection()->prepare($sql);\n    $stmt->execute([':studentId' => $studentId]);\n\n    return round((float) $stmt->fetchColumn(), 2);\n}"
+  },
+  {
+    "id": "php-ecole-model-order-delete",
+    "language": "php",
+    "title": "Order::delete() avec rowCount",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "delete"
+    ],
+    "code": "public function delete(): bool\n{\n    $stmt = Database::connection()->prepare('DELETE FROM `Order` WHERE orderId = :orderId');\n    $stmt->execute([':orderId' => $this->orderId]);\n\n    return $stmt->rowCount() === 1;\n}"
+  },
+  {
+    "id": "php-ecole-controller-category-index",
+    "language": "php",
+    "title": "CategoryController::index()",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "controller",
+      "vue"
+    ],
+    "code": "public function index(Request $request, Response $response, array $args): Response\n{\n    $categories = Category::all();\n\n    return $this->view->render($response, 'category/index.php', [\n        'categories' => $categories,\n        'count' => count($categories),\n    ]);\n}"
+  },
+  {
+    "id": "php-ecole-controller-ticket-store",
+    "language": "php",
+    "title": "TicketController::store()",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "controller",
+      "validation"
+    ],
+    "code": "public function store(Request $request, Response $response, array $args): Response\n{\n    $data = (array) $request->getParsedBody();\n    $title = trim($data['title'] ?? '');\n    if ($title === '' || mb_strlen($title) > 80) {\n        return $this->view->render($response, 'ticket/form.php', [\n            'data' => $data,\n            'errors' => ['title' => 'Titre obligatoire (80 caracteres max)'],\n        ]);\n    }\n    Ticket::create(['title' => $title, 'status' => 'open']);\n\n    return $this->redirect($response, '/tickets');\n}"
+  },
+  {
+    "id": "php-ecole-view-card-product",
+    "language": "php",
+    "title": "Carte Bootstrap d un produit",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "vue",
+      "bootstrap"
+    ],
+    "code": "<div class=\"card h-100\">\n    <div class=\"card-body\">\n        <h5 class=\"card-title\"><?= escape($product->name) ?></h5>\n        <p class=\"card-text\"><?= number_format($product->price, 2) ?> CHF</p>\n        <a href=\"/products/<?= $product->productId ?>\" class=\"btn btn-outline-primary\">\n            Voir le detail\n        </a>\n    </div>\n</div>"
+  },
+  {
+    "id": "php-ecole-view-select-category",
+    "language": "php",
+    "title": "Liste deroulante des categories",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "vue",
+      "formulaire"
+    ],
+    "code": "<select name=\"categoryId\" class=\"form-select\">\n    <?php foreach ($categories as $category): ?>\n        <option value=\"<?= $category->categoryId ?>\"\n            <?= $category->categoryId === $data['categoryId'] ? 'selected' : '' ?>>\n            <?= escape($category->name) ?>\n        </option>\n    <?php endforeach; ?>\n</select>"
+  },
+  {
+    "id": "php-ecole-m295-verifier-eleve",
+    "language": "php",
+    "title": "verifierEleve : tableau d erreurs",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "validation"
+    ],
+    "code": "function verifierEleve(array $eleve): array\n{\n    $erreurs = [];\n    if (empty($eleve['nom']) || strlen($eleve['nom']) > 50) {\n        $erreurs[] = 'Le nom est obligatoire (50 caracteres max)';\n    }\n    if (!isset($eleve['classe']) || !is_string($eleve['classe'])) {\n        $erreurs[] = 'La classe est obligatoire';\n    }\n\n    return $erreurs;\n}"
+  },
+  {
+    "id": "php-ecole-m295-selectionner-film-genre",
+    "language": "php",
+    "title": "selectionnerFilmsParGenre",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "pdo",
+      "select"
+    ],
+    "code": "function selectionnerFilmsParGenre(string $genre): array\n{\n    $pdo = connexionBdd();\n    $requete = $pdo->prepare('SELECT id, titre, annee FROM t_film WHERE genre = :genre');\n    $requete->bindValue(':genre', $genre, PDO::PARAM_STR);\n    $requete->execute();\n\n    return $requete->fetchAll(PDO::FETCH_ASSOC);\n}"
+  },
+  {
+    "id": "php-ecole-m295-case-delete-emprunt",
+    "language": "php",
+    "title": "case DELETE pour un emprunt",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "switch",
+      "delete"
+    ],
+    "code": "case 'DELETE':\n    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);\n    if ($id === false || $id === null) {\n        envoyerDonnees(['erreur' => 'Identifiant invalide'], STATUT_HTTP_MAUVAISE_REQUETE);\n        break;\n    }\n    $supprime = supprimerEmprunt($id);\n    envoyerDonnees(['supprime' => $supprime], $supprime ? STATUT_HTTP_OK : STATUT_HTTP_NON_TROUVE);\n    break;"
+  },
+  {
+    "id": "php-ecole-3m321-liker-post",
+    "language": "php",
+    "title": "Basculer un like sur un post",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "likes",
+      "pdo"
+    ],
+    "code": "function basculerLike(PDO $pdo, int $postId, int $utilisateurId): bool\n{\n    $sql = 'DELETE FROM likes WHERE post_id = :post AND utilisateur_id = :user';\n    $requete = $pdo->prepare($sql);\n    $requete->execute([':post' => $postId, ':user' => $utilisateurId]);\n    if ($requete->rowCount() > 0) {\n        return false;\n    }\n    $sql = 'INSERT INTO likes (post_id, utilisateur_id) VALUES (:post, :user)';\n    $pdo->prepare($sql)->execute([':post' => $postId, ':user' => $utilisateurId]);\n\n    return true;\n}"
+  },
+  {
+    "id": "php-ecole-3m321-compter-likes",
+    "language": "php",
+    "title": "compterLikes() par post",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "likes",
+      "sql"
+    ],
+    "code": "function compterLikes(PDO $pdo, int $postId): int\n{\n    $requete = $pdo->prepare('SELECT COUNT(*) FROM likes WHERE post_id = :post');\n    $requete->execute([':post' => $postId]);\n\n    return (int) $requete->fetchColumn();\n}"
+  },
+  {
+    "id": "php-ecole-3m321-valider-inscription",
+    "language": "php",
+    "title": "Validation d une inscription",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "validation",
+      "filter-var"
+    ],
+    "code": "function validerInscription(array $corps): array\n{\n    $erreurs = [];\n    if (!filter_var($corps['email'] ?? '', FILTER_VALIDATE_EMAIL)) {\n        $erreurs['email'] = 'Adresse e-mail invalide.';\n    }\n    if (strlen($corps['mot_de_passe'] ?? '') < 8) {\n        $erreurs['mot_de_passe'] = 'Au moins 8 caracteres.';\n    }\n    if (!preg_match('/^[a-z0-9_]{3,20}$/i', $corps['pseudo'] ?? '')) {\n        $erreurs['pseudo'] = 'Pseudo de 3 a 20 caracteres.';\n    }\n\n    return $erreurs;\n}"
+  },
+  {
+    "id": "php-ecole-model-event",
+    "language": "php",
+    "title": "Modele Event avec insert() et findById()",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "pdo"
+    ],
+    "code": "class Event extends AbstractModel\n{\n    protected static ?string $primaryKey = 'eventId';\n    protected array $casts = ['startsAt' => 'datetime', 'capacity' => 'int'];\n\n    public ?int $eventId = null;\n    public string $title = '';\n    public ?DateTimeImmutable $startsAt = null;\n    public int $capacity = 0;\n\n    public function insert(): bool\n    {\n        $sql = 'INSERT INTO Event (title, startsAt, capacity)\n            VALUES (:title, :startsAt, :capacity)';\n        $stmt = Database::connection()->prepare($sql);\n        $ok = $stmt->execute([\n            ':title' => $this->title,\n            ':startsAt' => $this->startsAt?->format('Y-m-d H:i:s'),\n            ':capacity' => $this->capacity,\n        ]);\n        $this->eventId = (int) Database::connection()->lastInsertId();\n\n        return $ok;\n    }\n}"
+  },
+  {
+    "id": "php-ecole-model-reservation",
+    "language": "php",
+    "title": "Modele Reservation avec findByEvent()",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "sql"
+    ],
+    "code": "class Reservation extends AbstractModel\n{\n    protected static ?string $primaryKey = 'reservationId';\n\n    public ?int $reservationId = null;\n    public int $eventId = 0;\n    public int $userId = 0;\n    public int $seats = 1;\n\n    public static function findByEvent(int $eventId): array\n    {\n        $sql = 'SELECT * FROM Reservation WHERE eventId = :eventId ORDER BY reservationId';\n        $stmt = Database::connection()->prepare($sql);\n        $stmt->execute([':eventId' => $eventId]);\n\n        return array_map(fn(array $row) => (new self())->fill($row), $stmt->fetchAll());\n    }\n\n    public function insert(): bool\n    {\n        $sql = 'INSERT INTO Reservation (eventId, userId, seats) VALUES (:e, :u, :s)';\n\n        return Database::connection()->prepare($sql)->execute([\n            ':e' => $this->eventId, ':u' => $this->userId, ':s' => $this->seats,\n        ]);\n    }\n}"
+  },
+  {
+    "id": "php-ecole-controller-reservation-store",
+    "language": "php",
+    "title": "ReservationController::store()",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "controller",
+      "validation"
+    ],
+    "code": "public function store(Request $request, Response $response, array $args): Response\n{\n    $data = (array) $request->getParsedBody();\n    $errors = [];\n\n    $seats = filter_var($data['seats'] ?? null, FILTER_VALIDATE_INT);\n    if ($seats === false || $seats < 1 || $seats > 10) {\n        $errors['seats'] = 'Entre 1 et 10 places';\n    }\n    $event = Event::findById((int) $args['id']);\n    if ($event === null) {\n        throw new HttpNotFoundException($request);\n    }\n    if ($errors !== []) {\n        return $this->view->render($response, 'reservation/form.php', [\n            'event' => $event,\n            'errors' => $errors,\n        ]);\n    }\n    Reservation::create([\n        'eventId' => $event->eventId,\n        'userId' => UserService::current()->userId,\n        'seats' => $seats,\n    ]);\n\n    return $this->redirect($response, '/events/' . $event->eventId);\n}"
+  },
+  {
+    "id": "php-ecole-view-table-students",
+    "language": "php",
+    "title": "Tableau Bootstrap des eleves",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "vue",
+      "table",
+      "foreach"
+    ],
+    "code": "<table class=\"table table-striped\">\n    <thead>\n        <tr><th>Nom</th><th>Classe</th><th class=\"text-end\">Moyenne</th></tr>\n    </thead>\n    <tbody>\n        <?php foreach ($students as $student): ?>\n            <tr>\n                <td><?= escape($student->lastName) ?></td>\n                <td><?= escape($student->className) ?></td>\n                <td class=\"text-end\"><?= number_format($student->average, 1) ?></td>\n            </tr>\n        <?php endforeach; ?>\n    </tbody>\n</table>"
+  },
+  {
+    "id": "php-ecole-view-form-review",
+    "language": "php",
+    "title": "Formulaire d avis avec select et erreurs",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m223",
+      "vue",
+      "formulaire",
+      "bootstrap"
+    ],
+    "code": "<form method=\"post\" action=\"/products/<?= $product->productId ?>/reviews\">\n    <div class=\"mb-3\">\n        <label for=\"rating\" class=\"form-label\">Note</label>\n        <select id=\"rating\" name=\"rating\" class=\"form-select\">\n            <?php for ($i = 1; $i <= 5; $i++): ?>\n                <option value=\"<?= $i ?>\"><?= $i ?> / 5</option>\n            <?php endfor; ?>\n        </select>\n    </div>\n    <div class=\"mb-3\">\n        <textarea name=\"comment\" class=\"form-control\" rows=\"3\">\n            <?= escape($data['comment'] ?? '') ?>\n        </textarea>\n        <?php if (isset($errors['comment'])): ?>\n            <div class=\"text-danger\"><?= escape($errors['comment']) ?></div>\n        <?php endif; ?>\n    </div>\n    <button type=\"submit\" class=\"btn btn-success\">Publier</button>\n</form>"
+  },
+  {
+    "id": "php-ecole-m295-api-eleve-switch",
+    "language": "php",
+    "title": "API des eleves avec switch",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "switch",
+      "rest"
+    ],
+    "code": "switch ($_SERVER['REQUEST_METHOD']) {\n    case 'GET':\n        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);\n        $donnees = $id ? selectionnerUnEleve($id) : selectionnerTousLesEleves();\n        envoyerDonnees($donnees, $donnees ? STATUT_HTTP_OK : STATUT_HTTP_NON_TROUVE);\n        break;\n    case 'POST':\n        $eleve = recupererDonneesJson();\n        $erreurs = verifierEleve($eleve);\n        if ($erreurs !== []) {\n            envoyerDonnees(['erreurs' => $erreurs], STATUT_HTTP_MAUVAISE_REQUETE);\n            break;\n        }\n        envoyerDonnees(['id' => insererEleve($eleve)], STATUT_HTTP_CREATED);\n        break;\n    default:\n        envoyerDonnees(['erreur' => 'Methode non autorisee'], STATUT_HTTP_METHODE_NON_AUTORISEE);\n}"
+  },
+  {
+    "id": "php-ecole-m295-modifier-note",
+    "language": "php",
+    "title": "modifierNote avec controle de la valeur",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "pdo",
+      "update"
+    ],
+    "code": "function modifierNote(int $id, float $valeur): bool\n{\n    if ($valeur < 1.0 || $valeur > 6.0) {\n        throw new InvalidArgumentException('La note doit etre entre 1 et 6');\n    }\n    $pdo = connexionBdd();\n    $requete = $pdo->prepare('UPDATE t_note SET valeur = :valeur WHERE id = :id');\n    $requete->bindValue(':valeur', $valeur);\n    $requete->bindValue(':id', $id, PDO::PARAM_INT);\n    $requete->execute();\n\n    return $requete->rowCount() > 0;\n}"
+  },
+  {
+    "id": "php-ecole-3m321-creer-commentaire",
+    "language": "php",
+    "title": "creerCommentaire() avec utilisateur du JWT",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "commentaires",
+      "jwt"
+    ],
+    "code": "function creerCommentaire(PDO $pdo, array $utilisateur): void\n{\n    $corps = json_decode(file_get_contents('php://input'), true) ?? [];\n    $texte = trim($corps['texte'] ?? '');\n    $postId = filter_var($corps['post_id'] ?? null, FILTER_VALIDATE_INT);\n    if ($texte === '' || $postId === false) {\n        repondre(400, false, 'Texte ou post invalide.');\n    }\n    $sql = 'INSERT INTO commentaires (post_id, utilisateur_id, texte, cree_le)\n            VALUES (:post, :user, :texte, NOW())';\n    $pdo->prepare($sql)->execute([\n        ':post' => $postId,\n        ':user' => $utilisateur['id'],\n        ':texte' => $texte,\n    ]);\n    repondre(201, true, 'Commentaire ajoute.', ['id' => (int) $pdo->lastInsertId()]);\n}"
+  },
+  {
+    "id": "php-ecole-3m321-inscription",
+    "language": "php",
+    "title": "Route d inscription avec password_hash",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "3m321",
+      "utilisateurs",
+      "password"
+    ],
+    "code": "function inscrire(PDO $pdo, array $corps): void\n{\n    $erreurs = validerInscription($corps);\n    if ($erreurs !== []) {\n        repondre(422, false, 'Donnees invalides.', $erreurs);\n    }\n    $existe = $pdo->prepare('SELECT id FROM utilisateurs WHERE email = :email');\n    $existe->execute([':email' => $corps['email']]);\n    if ($existe->fetch() !== false) {\n        repondre(409, false, 'Cette adresse est deja utilisee.');\n    }\n    $sql = 'INSERT INTO utilisateurs (pseudo, email, mot_de_passe) VALUES (:p, :e, :m)';\n    $pdo->prepare($sql)->execute([\n        ':p' => $corps['pseudo'],\n        ':e' => $corps['email'],\n        ':m' => password_hash($corps['mot_de_passe'], PASSWORD_DEFAULT),\n    ]);\n    repondre(201, true, 'Compte cree.', ['id' => (int) $pdo->lastInsertId()]);\n}"
+  },
+  {
+    "id": "php-ecole-controller-cart-add",
+    "language": "php",
+    "title": "CartController::add() avec session",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "controller",
+      "session"
+    ],
+    "code": "public function add(Request $request, Response $response, array $args): Response\n{\n    $product = Product::findById((int) $args['id']);\n    if ($product === null) {\n        throw new HttpNotFoundException($request, 'Produit introuvable');\n    }\n    $cart = $_SESSION['cart'] ?? [];\n    $cart[$product->productId] = ($cart[$product->productId] ?? 0) + 1;\n    $_SESSION['cart'] = $cart;\n\n    return $this->redirect($response, '/cart');\n}"
+  },
+  {
+    "id": "php-first-class-callable",
+    "language": "php",
+    "title": "Callable de premiere classe",
+    "difficulty": 1,
+    "tags": [
+      "php8",
+      "callable"
+    ],
+    "code": "$noms = ['  anna ', 'BOB', ' Carl'];\n$propres = array_map(trim(...), $noms);\n$longueurs = array_map(strlen(...), $propres);"
+  },
+  {
+    "id": "php-spread-merge-arrays",
+    "language": "php",
+    "title": "Fusion de tableaux avec spread",
+    "difficulty": 1,
+    "tags": [
+      "array",
+      "spread"
+    ],
+    "code": "$defaults = ['theme' => 'dark', 'lang' => 'fr'];\n$options = [...$defaults, 'lang' => 'en', ...$_GET['opts'] ?? []];"
+  },
+  {
+    "id": "php-str-contains-starts",
+    "language": "php",
+    "title": "Fonctions str_contains et str_starts_with",
+    "difficulty": 1,
+    "tags": [
+      "php8",
+      "string"
+    ],
+    "code": "$url = 'https://example.com/api/users?id=7';\n$estApi = str_contains($url, '/api/') && str_starts_with($url, 'https://');\n$fin = str_ends_with($url, '7') ? 'sept' : 'autre';"
+  },
+  {
+    "id": "php-array-key-last-first",
+    "language": "php",
+    "title": "Premier et dernier element d un tableau",
+    "difficulty": 1,
+    "tags": [
+      "array",
+      "php8"
+    ],
+    "code": "$notes = ['maths' => 5.5, 'francais' => 4.5, 'anglais' => 6.0];\n$premier = $notes[array_key_first($notes)];\n$dernier = $notes[array_key_last($notes)];\n$estListe = array_is_list([1, 2, 3]);"
+  },
+  {
+    "id": "php-sprintf-money",
+    "language": "php",
+    "title": "Format monetaire avec sprintf",
+    "difficulty": 1,
+    "tags": [
+      "sprintf",
+      "string"
+    ],
+    "code": "$prix = 1234.5;\necho sprintf('%s: %08.2f CHF (%d%%)', 'Total', $prix, 8);\necho number_format($prix, 2, '.', \"'\");"
+  },
+  {
+    "id": "php-static-closure-fn",
+    "language": "php",
+    "title": "Closure avec use par reference",
+    "difficulty": 2,
+    "tags": [
+      "closure",
+      "array"
+    ],
+    "code": "$total = 0;\n$ajouter = function (float $montant) use (&$total): void {\n    $total += $montant;\n};\narray_walk($prix, fn($p) => $ajouter($p));"
+  },
+  {
+    "id": "php-enum-status-label",
+    "language": "php",
+    "title": "Enum avec methode label()",
+    "difficulty": 3,
+    "tags": [
+      "enum",
+      "php8",
+      "match"
+    ],
+    "code": "enum Statut: string\n{\n    case Ouvert = 'open';\n    case Ferme = 'closed';\n    case Archive = 'archived';\n\n    public function label(): string\n    {\n        return match ($this) {\n            self::Ouvert => 'Ouvert',\n            self::Ferme => 'Ferme',\n            self::Archive => 'Archive',\n        };\n    }\n}"
+  },
+  {
+    "id": "php-match-http-status",
+    "language": "php",
+    "title": "match pour un message HTTP",
+    "difficulty": 2,
+    "tags": [
+      "match",
+      "php8",
+      "http"
+    ],
+    "code": "function messageHttp(int $code): string\n{\n    return match (true) {\n        $code >= 500 => 'Erreur serveur',\n        $code === 404 => 'Introuvable',\n        $code >= 400 => 'Erreur client',\n        $code >= 200 && $code < 300 => 'Succes',\n        default => 'Inconnu',\n    };\n}"
+  },
+  {
+    "id": "php-generator-read-lines",
+    "language": "php",
+    "title": "Generateur qui lit un fichier ligne par ligne",
+    "difficulty": 3,
+    "tags": [
+      "generator",
+      "yield",
+      "fichier"
+    ],
+    "code": "function lireLignes(string $chemin): Generator\n{\n    $handle = fopen($chemin, 'rb');\n    if ($handle === false) {\n        throw new RuntimeException(\"Fichier illisible : $chemin\");\n    }\n    try {\n        while (($ligne = fgets($handle)) !== false) {\n            yield rtrim($ligne, \"\\r\\n\");\n        }\n    } finally {\n        fclose($handle);\n    }\n}"
+  },
+  {
+    "id": "php-trait-timestamps",
+    "language": "php",
+    "title": "Trait avec dates de creation",
+    "difficulty": 3,
+    "tags": [
+      "trait",
+      "datetime"
+    ],
+    "code": "trait HasTimestamps\n{\n    public ?DateTimeImmutable $createdAt = null;\n    public ?DateTimeImmutable $updatedAt = null;\n\n    public function touch(): static\n    {\n        $now = new DateTimeImmutable();\n        $this->createdAt ??= $now;\n        $this->updatedAt = $now;\n\n        return $this;\n    }\n}"
+  },
+  {
+    "id": "php-datetime-immutable-diff",
+    "language": "php",
+    "title": "Difference entre deux dates",
+    "difficulty": 2,
+    "tags": [
+      "datetime",
+      "php8"
+    ],
+    "code": "$debut = new DateTimeImmutable('2026-01-15 08:00');\n$fin = $debut->modify('+3 weeks')->setTime(17, 30);\n$diff = $debut->diff($fin);\necho $diff->days . ' jours, ' . $diff->h . ' h';\necho $fin->format('d.m.Y H:i');"
+  },
+  {
+    "id": "php-array-reduce-group",
+    "language": "php",
+    "title": "Grouper et totaliser avec array_reduce",
+    "difficulty": 2,
+    "tags": [
+      "array",
+      "reduce"
+    ],
+    "code": "$ventes = [['cat' => 'a', 'prix' => 10.0], ['cat' => 'b', 'prix' => 5.5]];\n$totaux = array_reduce($ventes, function (array $acc, array $vente): array {\n    $acc[$vente['cat']] = ($acc[$vente['cat']] ?? 0) + $vente['prix'];\n\n    return $acc;\n}, []);\narsort($totaux);"
+  },
+  {
+    "id": "php-readonly-class-money",
+    "language": "php",
+    "title": "Classe readonly Money avec add()",
+    "difficulty": 3,
+    "tags": [
+      "readonly",
+      "php8",
+      "exception"
+    ],
+    "code": "final readonly class Money\n{\n    public function __construct(\n        public int $cents,\n        public string $currency = 'CHF',\n    ) {\n    }\n\n    public function add(Money $other): static\n    {\n        if ($other->currency !== $this->currency) {\n            throw new InvalidArgumentException('Devises differentes');\n        }\n\n        return new static($this->cents + $other->cents, $this->currency);\n    }\n\n    public function __toString(): string\n    {\n        return sprintf('%.2f %s', $this->cents / 100, $this->currency);\n    }\n}"
+  },
+  {
+    "id": "php-interface-repository-memory",
+    "language": "php",
+    "title": "Depot en memoire derriere une interface",
+    "difficulty": 3,
+    "tags": [
+      "interface",
+      "repository",
+      "array"
+    ],
+    "code": "interface UserRepository\n{\n    public function find(int $id): ?array;\n\n    public function save(array $user): int;\n}\n\nfinal class InMemoryUserRepository implements UserRepository\n{\n    private array $rows = [];\n\n    public function find(int $id): ?array\n    {\n        return $this->rows[$id] ?? null;\n    }\n\n    public function save(array $user): int\n    {\n        $id = count($this->rows) + 1;\n        $this->rows[$id] = ['id' => $id] + $user;\n\n        return $id;\n    }\n}"
+  },
+  {
+    "id": "php-attribute-route-reflection",
+    "language": "php",
+    "title": "Attribut Route lu par reflexion",
+    "difficulty": 3,
+    "tags": [
+      "attribute",
+      "reflection",
+      "php8"
+    ],
+    "code": "#[Attribute(Attribute::TARGET_METHOD)]\nfinal class Route\n{\n    public function __construct(public string $path, public string $method = 'GET')\n    {\n    }\n}\n\nclass HomeController\n{\n    #[Route('/home')]\n    public function index(): string\n    {\n        return 'accueil';\n    }\n}\n\n$methode = new ReflectionMethod(HomeController::class, 'index');\n$route = $methode->getAttributes(Route::class)[0]->newInstance();\necho $route->method . ' ' . $route->path;"
+  },
+  {
+    "id": "php-exception-chain-handler",
+    "language": "php",
+    "title": "Exceptions chainees avec previous",
+    "difficulty": 3,
+    "tags": [
+      "exception",
+      "try-catch",
+      "throwable"
+    ],
+    "code": "final class ImportException extends RuntimeException\n{\n    public static function fromFile(string $file, Throwable $previous): self\n    {\n        return new self(\"Import impossible : $file\", 0, $previous);\n    }\n}\n\ntry {\n    $donnees = json_decode(file_get_contents('data.json'), true, 512, JSON_THROW_ON_ERROR);\n} catch (JsonException $e) {\n    throw ImportException::fromFile('data.json', $e);\n} finally {\n    echo 'Fin de l import';\n}"
+  },
+  {
+    "id": "php-static-factory-from-array",
+    "language": "php",
+    "title": "Fabrique statique fromArray()",
+    "difficulty": 3,
+    "tags": [
+      "static",
+      "factory",
+      "php8"
+    ],
+    "code": "final class Point\n{\n    private function __construct(\n        public readonly float $x,\n        public readonly float $y,\n    ) {\n    }\n\n    public static function fromArray(array $data): self\n    {\n        return new self((float) ($data['x'] ?? 0), (float) ($data['y'] ?? 0));\n    }\n\n    public function distanceTo(Point $other): float\n    {\n        return hypot($other->x - $this->x, $other->y - $this->y);\n    }\n}"
+  },
+  {
+    "id": "php-enum-interface-cases",
+    "language": "php",
+    "title": "Enum avec interface et cases()",
+    "difficulty": 3,
+    "tags": [
+      "enum",
+      "interface",
+      "array"
+    ],
+    "code": "interface HasLabel\n{\n    public function label(): string;\n}\n\nenum Couleur: string implements HasLabel\n{\n    case Rouge = 'R';\n    case Vert = 'V';\n\n    public function label(): string\n    {\n        return ucfirst(strtolower($this->name));\n    }\n\n    public static function options(): array\n    {\n        return array_combine(\n            array_column(self::cases(), 'value'),\n            array_map(fn(self $c) => $c->label(), self::cases()),\n        );\n    }\n}"
+  },
+  {
+    "id": "php-binary-search",
+    "language": "php",
+    "title": "Recherche dichotomique",
+    "difficulty": 3,
+    "tags": [
+      "algorithme",
+      "boucle"
+    ],
+    "code": "function rechercher(array $tri, int $cible): int\n{\n    $bas = 0;\n    $haut = count($tri) - 1;\n    while ($bas <= $haut) {\n        $milieu = intdiv($bas + $haut, 2);\n        if ($tri[$milieu] === $cible) {\n            return $milieu;\n        }\n        if ($tri[$milieu] < $cible) {\n            $bas = $milieu + 1;\n        } else {\n            $haut = $milieu - 1;\n        }\n    }\n\n    return -1;\n}"
+  },
+  {
+    "id": "php-pipeline-closures",
+    "language": "php",
+    "title": "Pipeline de fonctions avec array_reduce",
+    "difficulty": 3,
+    "tags": [
+      "closure",
+      "array",
+      "callable"
+    ],
+    "code": "function pipeline(callable ...$etapes): Closure\n{\n    return fn(mixed $valeur) => array_reduce(\n        $etapes,\n        fn(mixed $acc, callable $etape) => $etape($acc),\n        $valeur,\n    );\n}\n\n$slug = pipeline(\n    trim(...),\n    strtolower(...),\n    fn(string $s) => preg_replace('/[^a-z0-9]+/', '-', $s),\n    fn(string $s) => trim($s, '-'),\n);\necho $slug('  Bonjour le Monde !  ');"
+  },
+  {
+    "id": "php-ecole-model-comment-find-by-post",
+    "language": "php",
+    "title": "Comment::findByPost()",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m223",
+      "activerecord",
+      "pdo"
+    ],
+    "code": "public static function findByPost(int $postId): array\n{\n    $sql = 'SELECT * FROM Comment WHERE postId = :postId ORDER BY createdAt DESC';\n    $stmt = Database::connection()->prepare($sql);\n    $stmt->execute([':postId' => $postId]);\n\n    return array_map(fn(array $row) => (new self())->fill($row), $stmt->fetchAll());\n}"
+  },
+  {
+    "id": "php-ecole-m295-case-put-film",
+    "language": "php",
+    "title": "case PUT pour modifier un film",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "m295",
+      "switch",
+      "update"
+    ],
+    "code": "case 'PUT':\n    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);\n    $film = recupererDonneesJson();\n    if (!$id || verifierFilm($film) !== []) {\n        envoyerDonnees(['erreur' => 'Donnees invalides'], STATUT_HTTP_MAUVAISE_REQUETE);\n        break;\n    }\n    $modifie = modifierFilm($id, $film);\n    envoyerDonnees(['modifie' => $modifie], $modifie ? STATUT_HTTP_OK : STATUT_HTTP_NON_TROUVE);\n    break;"
+  },
+  {
+    "id": "php-ecole-3m321-require-auteur",
+    "language": "php",
+    "title": "Verifier que l utilisateur est l auteur",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "3m321",
+      "jwt",
+      "securite"
+    ],
+    "code": "$utilisateur = requireJWT();\n$post = trouverPost($pdo, (int) ($_GET['id'] ?? 0));\nif ($post === false) {\n    repondre(404, false, 'Post introuvable.');\n}\nif ((int) $post['utilisateur_id'] !== (int) $utilisateur['id']) {\n    repondre(403, false, 'Action reservee a l auteur.');\n}"
+  },
+  {
+    "id": "php-array-column-usort",
+    "language": "php",
+    "title": "Trier avec usort et spaceship",
+    "difficulty": 1,
+    "tags": [
+      "array",
+      "usort"
+    ],
+    "code": "$users = [['nom' => 'Zoe', 'age' => 31], ['nom' => 'Ali', 'age' => 31]];\nusort($users, fn(array $a, array $b) => [$b['age'], $a['nom']] <=> [$a['age'], $b['nom']]);\n$noms = array_column($users, 'nom');"
   }
 ]
