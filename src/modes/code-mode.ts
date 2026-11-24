@@ -226,7 +226,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     ghostLabel.textContent = '';
     refresh();
     input.value = '';
-    input.focus();
+    input.focus({ preventScroll: true });
     void loadBest(item.id);
   }
 
@@ -433,7 +433,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   input.addEventListener('drop', (e) => e.preventDefault());
   editor.addEventListener('mousedown', (e) => {
     e.preventDefault();
-    input.focus();
+    input.focus({ preventScroll: true });
   });
   sourceSelect.addEventListener('change', () => {
     source = sourceSelect.value as TypingSource;
@@ -477,7 +477,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     // A dead key (Swiss French ^ ` ~) only focuses the field: the next key composes the character there.
     if (producesText(e.key) || ['Enter', 'Tab', 'Backspace', 'Escape'].includes(e.key)) {
-      input.focus();
+      input.focus({ preventScroll: true });
       if (e.key === 'Enter' && session && !session.finished) {
         e.preventDefault();
         session.type('\n', performance.now());

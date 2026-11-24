@@ -357,8 +357,10 @@ label.note { display: flex; align-items: center; gap: 8px; }
 }
 @keyframes blink { 50% { box-shadow: inset 3px 0 0 transparent; } }
 
+/* Fixed (not absolute): an absolute textarea sits inside the scrolling .editor, and the browser scrolls the
+   caret of the focused textarea into view on each keystroke, which threw the editor back to its top. */
 .hidden-input {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   width: 1px;
