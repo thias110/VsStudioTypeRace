@@ -2,6 +2,7 @@
 // `Repository`. Today: JSON bundled by Vite + the browser's localStorage. A future
 // backend only has to provide another implementation; the screens do not change.
 import { bundledShortcuts, bundledTutorials, bundledTypingItems } from '../data/catalog.ts';
+import { IDES } from '../data/schema.ts';
 import type { CommandModule, Ide, Shortcut, SnippetLanguage, Tutorial, TypingItem } from '../data/schema.ts';
 import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
 
@@ -57,16 +58,72 @@ export interface Repository {
   setTheme(theme: Theme): void;
 }
 
+// ----- validation of what localStorage gives back (edited by hand, older app, other tab…) -----
+
+type Obj = Record<string, unknown>;
+
+function isObject(x: unknown): x is Obj {
+  return typeof x === 'object' && x !== null && !Array.isArray(x);
+}
+
+function isString(x: unknown): x is string {
+  return typeof x === 'string' && x !== '';
+}
+
+function isNumber(x: unknown): x is number {
+  return typeof x === 'number' && Number.isFinite(x);
+}
+
+function isAttempt(x: unknown): x is ShortcutAttempt {
+  return (
+    isObject(x) &&
+    isString(x.shortcutId) &&
+    (x.mode === 'real' || x.mode === 'recognition') &&
+    typeof x.correct === 'boolean' &&
+    isNumber(x.timeMs) &&
+    typeof x.answer === 'string'
+  );
+}
+
+/**
+ * True when `x` has every field the statistics read, with the right type. The language is
+ * only required to be a string (a removed language must not erase its history); the IDE
+ * must be known because the screens look up its label.
+ */
+export function isSessionResult(x: unknown): x is SessionResult {
+  if (!isObject(x) || !isString(x.id) || !isString(x.date)) return false;
+  if (x.kind === 'typing') {
+    return (
+      isString(x.itemId) &&
+      isString(x.language) &&
+      [x.chars, x.durationMs, x.wpm, x.accuracy, x.totalKeystrokes, x.correctKeystrokes].every(isNumber) &&
+      isObject(x.errorsByChar) &&
+      Object.values(x.errorsByChar).every(isNumber)
+    );
+  }
+  if (x.kind === 'shortcuts') {
+    return (
+      (IDES as readonly unknown[]).includes(x.ide) &&
+      (x.mode === 'real' || x.mode === 'recognition' || x.mode === 'mixed') &&
+      Array.isArray(x.attempts) &&
+      x.attempts.every(isAttempt) &&
+      (x.tutorialId === undefined || isString(x.tutorialId))
+    );
+  }
+  return false;
+}
+
 const STORAGE_KEY = 'vstr:sessions:v1';
 const THEME_KEY = 'vstr:theme:v1';
 
 /** Bundled content + localStorage. `storage` is injectable for tests. */
 export function createLocalRepository(storage: Storage = window.localStorage): Repository {
+  /** Saved sessions; malformed entries are skipped (and dropped at the next save). */
   function read(): SessionResult[] {
     try {
       const raw = storage.getItem(STORAGE_KEY);
       const parsed: unknown = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? (parsed as SessionResult[]) : [];
+      return Array.isArray(parsed) ? parsed.filter(isSessionResult) : [];
     } catch {
       return [];
     }
