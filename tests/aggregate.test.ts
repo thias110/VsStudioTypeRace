@@ -4,6 +4,7 @@ import {
   byLanguage,
   familyResults,
   filterSessions,
+  hasTypingLog,
   masteryByCategory,
   movingAveragePoints,
   periodStart,
@@ -18,6 +19,7 @@ import {
   perShortcut,
   shortcutOverview,
   slowestShortcuts,
+  slowTransitions,
   typingOverview,
 } from '../src/stats/aggregate.ts';
 import type { StatsFilter } from '../src/stats/aggregate.ts';
@@ -181,5 +183,33 @@ describe('masteryByCategory', () => {
       { category: 'édition', total: 2, seen: 2, mastered: 2, score: (1 + 0.75) / 2 },
       { category: 'navigation', total: 2, seen: 1, mastered: 0, score: 0 },
     ]);
+  });
+});
+
+describe('slow transitions', () => {
+  const withLog = (bigrams: TypingSessionResult['slowBigrams']): TypingSessionResult => ({ ...typing('php', 50), slowBigrams: bigrams });
+
+  it('adds up the bigrams of every session and sorts by average time', () => {
+    const rows = slowTransitions([
+      withLog({ '->': { totalMs: 1200, count: 3 }, ab: { totalMs: 300, count: 3 } }),
+      withLog({ '->': { totalMs: 400, count: 1 }, ' {': { totalMs: 2000, count: 4 } }),
+    ]);
+    expect(rows).toEqual([
+      { bigram: ' {', averageMs: 500, count: 4 },
+      { bigram: '->', averageMs: 400, count: 4 },
+      { bigram: 'ab', averageMs: 100, count: 3 },
+    ]);
+  });
+
+  it('leaves out rare bigrams and respects the limit', () => {
+    const rows = slowTransitions([withLog({ '::': { totalMs: 5000, count: 2 }, '=>': { totalMs: 900, count: 3 }, ab: { totalMs: 30, count: 3 } })], 1);
+    expect(rows).toEqual([{ bigram: '=>', averageMs: 300, count: 3 }]);
+  });
+
+  it('works with older sessions that have no typing log', () => {
+    const old = typing('php', 40);
+    expect(slowTransitions([old])).toEqual([]);
+    expect(hasTypingLog([old])).toBe(false);
+    expect(hasTypingLog([old, withLog({})])).toBe(true);
   });
 });

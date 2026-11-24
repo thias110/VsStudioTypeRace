@@ -8,6 +8,8 @@ import { isDayKey } from '../engine/day.ts';
 import { boundedGoalValue } from '../engine/daily.ts';
 import type { DifficultyFilter } from '../engine/filters.ts';
 import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
+import { MAX_STORED_BIGRAMS, PACE_CHECKPOINTS } from '../engine/typing.ts';
+import type { BigramLog } from '../engine/typing.ts';
 import type { StatsFilter } from '../stats/aggregate.ts';
 import { applyAnswers, parseSrs, sessionAnswers, srsFromHistory } from '../engine/srs.ts';
 import type { SrsState } from '../engine/srs.ts';
@@ -32,6 +34,13 @@ export interface TypingSessionResult {
   errorsByChar: Record<string, number>;
   /** Local day ('YYYY-MM-DD') when the item was played as the challenge of that day. */
   dailyKey?: string;
+  /**
+   * Transitions between two characters ('->', ' {'…): total time and count, the slowest
+   * MAX_STORED_BIGRAMS only. Absent from sessions saved before the typing log existed.
+   */
+  slowBigrams?: BigramLog;
+  /** Elapsed time at 10 %, 20 %… 100 % of the text (ghost at the real pace). Absent from older sessions. */
+  paceCheckpointsMs?: number[];
 }
 
 export interface ShortcutSessionResult {
@@ -161,6 +170,23 @@ function isAttempt(x: unknown): x is ShortcutAttempt {
   );
 }
 
+function isBigramLog(x: unknown): x is BigramLog {
+  if (!isObject(x)) return false;
+  const rows = Object.entries(x);
+  return (
+    rows.length <= MAX_STORED_BIGRAMS &&
+    rows.every(([k, r]) => k.length === 2 && isObject(r) && isNumber(r.totalMs) && r.totalMs >= 0 && isNumber(r.count) && Number.isInteger(r.count) && r.count > 0)
+  );
+}
+
+function isPaceCheckpoints(x: unknown): x is number[] {
+  return (
+    Array.isArray(x) &&
+    x.length === PACE_CHECKPOINTS &&
+    x.every((v, i) => isNumber(v) && v >= 0 && (i === 0 || v >= (x[i - 1] as number)))
+  );
+}
+
 /**
  * True when `x` has every field the statistics read, with the right type. The language is
  * only required to be a string (a removed language must not erase its history); the IDE
@@ -175,7 +201,9 @@ export function isSessionResult(x: unknown): x is SessionResult {
       isString(x.language) &&
       [x.chars, x.durationMs, x.wpm, x.accuracy, x.totalKeystrokes, x.correctKeystrokes].every(isNumber) &&
       isObject(x.errorsByChar) &&
-      Object.values(x.errorsByChar).every(isNumber)
+      Object.values(x.errorsByChar).every(isNumber) &&
+      (x.slowBigrams === undefined || isBigramLog(x.slowBigrams)) &&
+      (x.paceCheckpointsMs === undefined || isPaceCheckpoints(x.paceCheckpointsMs))
     );
   }
   if (x.kind === 'shortcuts') {

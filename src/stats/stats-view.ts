@@ -21,6 +21,7 @@ import {
   byLanguage,
   familyResults,
   filterSessions,
+  hasTypingLog,
   masteryByCategory,
   missedSymbols,
   mostMissedShortcuts,
@@ -31,6 +32,7 @@ import {
   shortcutOverview,
   shortcutResults,
   shortcutTimePoints,
+  slowTransitions,
   slowestShortcuts,
   typingOverview,
   typingPoints,
@@ -49,6 +51,13 @@ function card(label: string, value: string): HTMLElement {
 function section(title: string, ...content: (Node | null)[]): HTMLElement {
   const wrapped = content.map((c) => (c instanceof HTMLTableElement ? tableWrap(c) : c));
   return h('section', { class: 'section' }, h('h2', {}, title), ...wrapped);
+}
+
+/** How a character of a transition is read out (the visible ␣ and ↵ are not words). */
+function charName(ch: string): string {
+  if (ch === ' ') return 'espace';
+  if (ch === '\n') return 'retour à la ligne';
+  return ch;
 }
 
 function empty(text: string): HTMLElement {
@@ -297,6 +306,30 @@ export function renderStats(root: HTMLElement): Cleanup {
     );
   }
 
+  /** Slowest transitions between two characters (typing log of the sessions that have one). */
+  function transitionsSection(typing: TypingSessionResult[]): HTMLElement {
+    const rows = slowTransitions(typing);
+    return section(
+      'Transitions les plus lentes',
+      h('p', { class: 'note' }, 'Temps moyen entre deux touches justes consécutives (pauses de plus de 3 s ignorées), au moins 3 occurrences.'),
+      rows.length
+        ? h('table', {},
+            h('tr', {}, h('th', {}, 'Transition'), h('th', { class: 'num' }, 'Temps moyen'), h('th', { class: 'num' }, 'Occurrences')),
+            ...rows.map((r) => {
+              const [a, b] = [...r.bigram];
+              return h('tr', {},
+                h('td', {}, h('code', { class: 'sym', 'aria-hidden': 'true' }, displayChar(a) + displayChar(b)), h('span', { class: 'visually-hidden' }, `${charName(a)} puis ${charName(b)}`)),
+                h('td', { class: 'num' }, `${Math.round(r.averageMs)} ms`),
+                h('td', { class: 'num' }, String(r.count)),
+              );
+            }),
+          )
+        : empty(hasTypingLog(typing)
+          ? 'Pas encore assez de données : chaque transition doit apparaître au moins 3 fois.'
+          : 'Pas encore de données : les transitions sont mesurées sur les extraits tapés à partir de maintenant.'),
+    );
+  }
+
   /** Leitner mastery by category and progress in the 10 lessons, for each IDE in the filter. */
   function masterySection(): HTMLElement | null {
     if (!data || (filter.scope !== 'all' && filter.scope !== 'shortcuts')) return null;
@@ -454,6 +487,7 @@ export function renderStats(root: HTMLElement): Cleanup {
             ),
           )
         : null,
+      typing.length ? transitionsSection(typing) : null,
       records.length
         ? section(
             'Tes records',

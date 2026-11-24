@@ -431,6 +431,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     saved = true;
     const s = session.snapshot();
     const now = performance.now();
+    const log = session.log();
     const res: TypingSessionResult = {
       kind: 'typing',
       id: newSessionId(),
@@ -445,6 +446,8 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
       correctKeystrokes: s.correctKeystrokes,
       errorsByChar: s.errorsByChar,
       ...(item.id === dailyItemId ? { dailyKey: localDayKey(new Date()) } : {}),
+      ...(Object.keys(log.slowBigrams).length ? { slowBigrams: log.slowBigrams } : {}),
+      ...(log.paceCheckpointsMs ? { paceCheckpointsMs: log.paceCheckpointsMs } : {}),
     };
     refresh();
     showResult(res);

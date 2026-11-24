@@ -47,6 +47,37 @@ export function missedSymbols(results: readonly TypingSessionResult[], limit = 1
     .slice(0, limit);
 }
 
+export interface TransitionRow {
+  /** Two characters: the transition from the first to the second. */
+  bigram: string;
+  averageMs: number;
+  count: number;
+}
+
+/**
+ * Slowest transitions between two characters, all sessions with a typing log together.
+ * Bigrams seen fewer than `minCount` times are left out (one slow key is not a habit).
+ */
+export function slowTransitions(results: readonly TypingSessionResult[], limit = 12, minCount = 3): TransitionRow[] {
+  const totals = new Map<string, { totalMs: number; count: number }>();
+  for (const r of results) {
+    for (const [bigram, t] of Object.entries(r.slowBigrams ?? {})) {
+      const row = totals.get(bigram) ?? { totalMs: 0, count: 0 };
+      totals.set(bigram, { totalMs: row.totalMs + t.totalMs, count: row.count + t.count });
+    }
+  }
+  return [...totals.entries()]
+    .filter(([, r]) => r.count >= minCount)
+    .map(([bigram, r]) => ({ bigram, averageMs: r.totalMs / r.count, count: r.count }))
+    .sort((a, b) => b.averageMs - a.averageMs || b.count - a.count || a.bigram.localeCompare(b.bigram))
+    .slice(0, limit);
+}
+
+/** True when at least one of the results has a typing log (sessions saved since it exists). */
+export function hasTypingLog(results: readonly TypingSessionResult[]): boolean {
+  return results.some((r) => r.slowBigrams !== undefined);
+}
+
 export interface LanguageRow {
   language: string;
   sessions: number;
