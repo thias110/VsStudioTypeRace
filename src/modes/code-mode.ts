@@ -1,6 +1,8 @@
 // Code mode (and the Git / bash / PowerShell modules, which reuse it as is):
 // type a snippet character by character, TypeRacer style.
 import type { TypingItem } from '../data/schema.ts';
+import { DEFAULT_TYPING_FILTER, filterTypingItems, isSchoolStyle, tagCounts } from '../engine/filters.ts';
+import type { DifficultyFilter, TypingFilter } from '../engine/filters.ts';
 import { compareToBest, ghostProgress, personalBest } from '../engine/ghost.ts';
 import { producesText } from '../engine/keys.ts';
 import { round } from '../engine/metrics.ts';
@@ -16,15 +18,13 @@ export interface TypingModeOptions {
   title: string;
   intro: string;
   sources: { value: TypingSource; label: string }[];
+  /** Where the last filters of this screen are remembered. */
+  prefsKey: 'code' | 'commands';
+  /** From the URL (#/code?source=php&item=…): replay one item, e.g. from the statistics. */
+  params?: URLSearchParams;
 }
-
-type DifficultyFilter = 'all' | '1' | '2' | '3';
 
 const DIFFICULTY_LABELS: Record<1 | 2 | 3, string> = { 1: 'court', 2: 'moyen', 3: 'long' };
-
-export function isSchoolStyle(item: TypingItem): boolean {
-  return item.tags.includes('ecole');
-}
 
 export function displayChar(ch: string): string {
   if (ch === ' ') return '␣';
@@ -33,8 +33,17 @@ export function displayChar(ch: string): string {
 }
 
 export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cleanup {
-  let source: TypingSource = opts.sources[0].value;
-  let difficulty: DifficultyFilter = 'all';
+  const saved0 = repository().getPreferences()[opts.prefsKey] ?? {};
+  const isSource = (v: string | null | undefined): v is TypingSource => opts.sources.some((s) => s.value === v);
+  const requestedItem = opts.params?.get('item') ?? null;
+  const requestedSource = opts.params?.get('source');
+  let source: TypingSource = isSource(requestedSource) ? requestedSource : isSource(saved0.source) ? saved0.source : opts.sources[0].value;
+  const filter: TypingFilter = {
+    difficulty: saved0.difficulty ?? DEFAULT_TYPING_FILTER.difficulty,
+    schoolOnly: saved0.schoolOnly ?? DEFAULT_TYPING_FILTER.schoolOnly,
+    tag: saved0.tag ?? DEFAULT_TYPING_FILTER.tag,
+    query: saved0.query ?? DEFAULT_TYPING_FILTER.query,
+  };
   let items: TypingItem[] = [];
   let item: TypingItem | null = null;
   let session: TypingSession | null = null;
@@ -47,7 +56,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   const sourceSelect = h(
     'select',
     { 'aria-label': 'Langage' },
-    ...opts.sources.map((s) => h('option', { value: s.value }, s.label)),
+    ...opts.sources.map((s) => h('option', { value: s.value, selected: s.value === source }, s.label)),
   );
   const difficultySelect = h(
     'select',
@@ -57,9 +66,12 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     h('option', { value: '2' }, 'Moyen (5 à 12 lignes)'),
     h('option', { value: '3' }, 'Long (13 à 30 lignes)'),
   );
+  difficultySelect.value = filter.difficulty;
+  const tagSelect = h('select', { 'aria-label': 'Thème (tag)' });
+  const searchInput = h('input', { type: 'search', class: 'search', placeholder: 'Rechercher un titre', 'aria-label': 'Rechercher dans les titres', value: filter.query, maxlength: 100 });
+  const countNote = h('p', { class: 'note count', 'aria-live': 'polite' });
   // Snippets written like the user's school projects carry the "ecole" tag.
-  let schoolOnly = true;
-  const schoolCheckbox = h('input', { type: 'checkbox', checked: true });
+  const schoolCheckbox = h('input', { type: 'checkbox', checked: filter.schoolOnly });
   const schoolToggle = h('label', { class: 'check', hidden: true }, schoolCheckbox, ' Style école seulement');
   const nextButton = h('button', { type: 'button' }, 'Autre extrait');
   const itemTitle = h('div', { class: 'item-title' });
@@ -94,7 +106,8 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   append(
     root,
     h('header', { class: 'mode-header' }, h('h1', {}, opts.title), h('p', { class: 'intro' }, opts.intro)),
-    h('div', { class: 'toolbar' }, sourceSelect, difficultySelect, schoolToggle, nextButton),
+    h('div', { class: 'toolbar' }, sourceSelect, difficultySelect, tagSelect, searchInput, schoolToggle, nextButton),
+    countNote,
     itemTitle,
     h(
       'div',
@@ -218,9 +231,42 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     refresh();
   }
 
+  function savePrefs(): void {
+    repository().setPreferences({ [opts.prefsKey]: { source, ...filter } });
+  }
+
+  function matching(): TypingItem[] {
+    return filterTypingItems(items, filter);
+  }
+
+  function updateCount(): void {
+    const n = matching().length;
+    countNote.textContent = `${n} ${opts.prefsKey === 'code' ? 'extrait' : 'commande'}${n > 1 ? 's' : ''} sur ${items.length} correspond${n > 1 ? 'ent' : ''} aux filtres.`;
+  }
+
+  /** Tags of the current language, most used first; an unknown saved tag falls back to all. */
+  function buildTagSelect(): void {
+    const tags = tagCounts(items);
+    if (filter.tag !== 'all' && !tags.some((t) => t.tag === filter.tag)) filter.tag = 'all';
+    clear(tagSelect);
+    append(
+      tagSelect,
+      h('option', { value: 'all' }, 'Tous les thèmes'),
+      ...tags.map((t) => h('option', { value: t.tag, selected: t.tag === filter.tag }, `${t.tag} (${t.count})`)),
+    );
+    tagSelect.value = filter.tag;
+    tagSelect.hidden = tags.length === 0;
+  }
+
+  /** Called when a filter control changes. */
+  function onFilterChange(): void {
+    savePrefs();
+    updateCount();
+    start(pickRandom());
+  }
+
   function pickRandom(): TypingItem | null {
-    const school = schoolOnly && items.some(isSchoolStyle);
-    const pool = items.filter((i) => (difficulty === 'all' || String(i.difficulty) === difficulty) && (!school || isSchoolStyle(i)));
+    const pool = matching();
     if (pool.length === 0) return null;
     const others = pool.length > 1 ? pool.filter((i) => i.id !== item?.id) : pool;
     return others[Math.floor(Math.random() * others.length)];
@@ -228,17 +274,22 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
 
   /** Back to the defaults: every length, school style when the language has it. */
   function resetFilters(): void {
-    difficulty = 'all';
-    difficultySelect.value = 'all';
-    schoolOnly = true;
-    schoolCheckbox.checked = true;
-    start(pickRandom());
+    Object.assign(filter, DEFAULT_TYPING_FILTER);
+    difficultySelect.value = filter.difficulty;
+    schoolCheckbox.checked = filter.schoolOnly;
+    searchInput.value = filter.query;
+    tagSelect.value = filter.tag;
+    onFilterChange();
   }
 
-  async function loadSource(): Promise<void> {
+  /** `wanted`: an item id asked by the URL, started whatever the filters. */
+  async function loadSource(wanted: string | null = null): Promise<void> {
     items = await repository().listTypingItems(source);
     schoolToggle.hidden = !items.some(isSchoolStyle);
-    start(pickRandom());
+    buildTagSelect();
+    updateCount();
+    const asked = wanted ? (items.find((i) => i.id === wanted) ?? null) : null;
+    start(asked ?? pickRandom());
   }
 
   async function finish(): Promise<void> {
@@ -358,15 +409,31 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   });
   sourceSelect.addEventListener('change', () => {
     source = sourceSelect.value as TypingSource;
+    filter.tag = 'all';
+    savePrefs();
     void loadSource();
   });
   difficultySelect.addEventListener('change', () => {
-    difficulty = difficultySelect.value as DifficultyFilter;
-    start(pickRandom());
+    filter.difficulty = difficultySelect.value as DifficultyFilter;
+    onFilterChange();
+  });
+  tagSelect.addEventListener('change', () => {
+    filter.tag = tagSelect.value;
+    onFilterChange();
+  });
+  searchInput.addEventListener('input', () => {
+    filter.query = searchInput.value;
+    savePrefs();
+    updateCount();
+  });
+  // The search applies on Enter (or when the field is left), not on every key: no new snippet per letter.
+  searchInput.addEventListener('change', () => {
+    filter.query = searchInput.value;
+    onFilterChange();
   });
   schoolCheckbox.addEventListener('change', () => {
-    schoolOnly = schoolCheckbox.checked;
-    start(pickRandom());
+    filter.schoolOnly = schoolCheckbox.checked;
+    onFilterChange();
   });
   nextButton.addEventListener('click', () => start(pickRandom()));
 
@@ -394,7 +461,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
     if (session && !session.finished && session.snapshot().startedAt !== null) refresh();
   }, 250);
 
-  void loadSource();
+  void loadSource(requestedItem);
 
   return () => {
     window.clearInterval(timer);

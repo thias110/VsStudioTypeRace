@@ -4,6 +4,7 @@
 import { bundledShortcuts, bundledTutorials, bundledTypingItems } from '../data/catalog.ts';
 import { IDES } from '../data/schema.ts';
 import type { CommandModule, Ide, Shortcut, SnippetLanguage, Tutorial, TypingItem } from '../data/schema.ts';
+import type { DifficultyFilter } from '../engine/filters.ts';
 import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
 import { buildBackup, mergeSessions } from './backup.ts';
 import type { ImportMode, SessionBackup } from './backup.ts';
@@ -42,6 +43,35 @@ export type SessionResult = TypingSessionResult | ShortcutSessionResult;
 
 export type Theme = 'dark' | 'light';
 
+/** Last filters of the Code and Commandes screens. Every field is optional. */
+export interface TypingPreferences {
+  source?: string;
+  difficulty?: DifficultyFilter;
+  schoolOnly?: boolean;
+  tag?: string;
+  query?: string;
+  /** Favour snippets rich in the characters the user misses. */
+  weakFocus?: boolean;
+}
+
+/** Last settings of the Raccourcis screen. */
+export interface ShortcutPreferences {
+  ide?: Ide;
+  mode?: ShortcutMode;
+  category?: string;
+  difficulty?: DifficultyFilter;
+  length?: number;
+  recognitionAll?: boolean;
+  /** "Mes points faibles" mode. */
+  weakOnly?: boolean;
+}
+
+export interface Preferences {
+  code?: TypingPreferences;
+  commands?: TypingPreferences;
+  shortcuts?: ShortcutPreferences;
+}
+
 export type ImportResult =
   | { ok: true; added: number; duplicates: number; total: number }
   | { ok: false; error: string };
@@ -69,6 +99,10 @@ export interface Repository {
   /** Display theme, dark by default. Synchronous: needed before the first paint. */
   getTheme(): Theme;
   setTheme(theme: Theme): void;
+  /** Last filters of each screen (empty object when nothing is saved). Synchronous, like the theme. */
+  getPreferences(): Preferences;
+  /** Replaces the given sections (`code`, `commands`, `shortcuts`), keeps the others. */
+  setPreferences(patch: Preferences): void;
 }
 
 // ----- validation of what localStorage gives back (edited by hand, older app, other tab…) -----
@@ -126,8 +160,53 @@ export function isSessionResult(x: unknown): x is SessionResult {
   return false;
 }
 
+const DIFFICULTY_FILTERS: readonly unknown[] = ['all', '1', '2', '3'];
+
+function pick<T>(x: Obj, key: string, ok: (v: unknown) => boolean): Partial<Record<string, T>> {
+  return ok(x[key]) ? { [key]: x[key] as T } : {};
+}
+
+function typingPreferences(x: unknown): TypingPreferences | undefined {
+  if (!isObject(x)) return undefined;
+  return {
+    ...pick(x, 'source', isString),
+    ...pick(x, 'difficulty', (v) => DIFFICULTY_FILTERS.includes(v)),
+    ...pick(x, 'schoolOnly', (v) => typeof v === 'boolean'),
+    ...pick(x, 'tag', isString),
+    ...pick(x, 'query', (v) => typeof v === 'string' && v.length <= 100),
+    ...pick(x, 'weakFocus', (v) => typeof v === 'boolean'),
+  };
+}
+
+function shortcutPreferences(x: unknown): ShortcutPreferences | undefined {
+  if (!isObject(x)) return undefined;
+  return {
+    ...pick(x, 'ide', (v) => (IDES as readonly unknown[]).includes(v)),
+    ...pick(x, 'mode', (v) => v === 'real' || v === 'recognition'),
+    ...pick(x, 'category', isString),
+    ...pick(x, 'difficulty', (v) => DIFFICULTY_FILTERS.includes(v)),
+    ...pick(x, 'length', (v) => isNumber(v) && Number.isInteger(v) && v > 0 && v <= 100),
+    ...pick(x, 'recognitionAll', (v) => typeof v === 'boolean'),
+    ...pick(x, 'weakOnly', (v) => typeof v === 'boolean'),
+  };
+}
+
+/** Keeps only the known fields with the right type (the stored value may be edited, or older). */
+export function sanitizePreferences(x: unknown): Preferences {
+  if (!isObject(x)) return {};
+  const out: Preferences = {};
+  const code = typingPreferences(x.code);
+  const commands = typingPreferences(x.commands);
+  const shortcuts = shortcutPreferences(x.shortcuts);
+  if (code) out.code = code;
+  if (commands) out.commands = commands;
+  if (shortcuts) out.shortcuts = shortcuts;
+  return out;
+}
+
 const STORAGE_KEY = 'vstr:sessions:v1';
 const THEME_KEY = 'vstr:theme:v1';
+const PREFS_KEY = 'vstr:prefs:v1';
 
 /** Bundled content + localStorage. `storage` is injectable for tests. */
 export function createLocalRepository(storage: Storage = window.localStorage): Repository {
@@ -148,6 +227,15 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
       return true;
     } catch {
       return false;
+    }
+  }
+
+  function readPreferences(): Preferences {
+    try {
+      const raw = storage.getItem(PREFS_KEY);
+      return raw ? sanitizePreferences(JSON.parse(raw)) : {};
+    } catch {
+      return {};
     }
   }
 
@@ -197,6 +285,14 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
       return { ok: true, added: merged.added, duplicates: merged.duplicates, total: merged.sessions.length };
     },
     getTheme: readTheme,
+    getPreferences: readPreferences,
+    setPreferences(patch) {
+      try {
+        storage.setItem(PREFS_KEY, JSON.stringify(sanitizePreferences({ ...readPreferences(), ...patch })));
+      } catch {
+        // Storage blocked or full: the filters are simply not remembered.
+      }
+    },
     setTheme(theme) {
       try {
         storage.setItem(THEME_KEY, theme);

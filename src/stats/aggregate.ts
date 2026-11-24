@@ -134,3 +134,13 @@ export function shortcutSessionTimes(results: readonly ShortcutSessionResult[]):
 export function movingAverage(values: readonly number[], window: number): number[] {
   return values.map((_, i) => average(values.slice(Math.max(0, i - window + 1), i + 1)));
 }
+
+/** Best run (highest speed) of each item, fastest first: the user's records. */
+export function bestRuns(results: readonly TypingSessionResult[], limit = 5): TypingSessionResult[] {
+  const best = new Map<string, TypingSessionResult>();
+  for (const r of results) {
+    const b = best.get(r.itemId);
+    if (!b || r.wpm > b.wpm) best.set(r.itemId, r);
+  }
+  return [...best.values()].sort((a, b) => b.wpm - a.wpm).slice(0, limit);
+}

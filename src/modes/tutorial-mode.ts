@@ -15,8 +15,11 @@ import { createShortcutDrill } from './shortcut-drill.ts';
 import type { DrillAction } from './shortcut-drill.ts';
 import { segmented } from './shortcut-mode.ts';
 
-export function renderTutorialMode(root: HTMLElement): Cleanup {
-  let ide: Ide = 'vscode';
+/** `params`: `ide` and `lesson` open a lesson directly (from the statistics). */
+export function renderTutorialMode(root: HTMLElement, params?: URLSearchParams): Cleanup {
+  const askedIde = params?.get('ide');
+  let ide: Ide = (IDES as readonly string[]).includes(askedIde ?? '') ? (askedIde as Ide) : 'vscode';
+  let askedLesson = params?.get('lesson') ?? null;
   let tutorials: Tutorial[] = [];
   let shortcuts: Shortcut[] = [];
   let runs: LessonRun[] = [];
@@ -74,7 +77,10 @@ export function renderTutorialMode(root: HTMLElement): Cleanup {
     const repo = repository();
     [tutorials, shortcuts] = await Promise.all([repo.listTutorials(ide), repo.listShortcuts(ide)]);
     runs = (await repo.listSessions()).filter((s): s is ShortcutSessionResult => s.kind === 'shortcuts' && s.tutorialId !== undefined);
-    showList();
+    const asked = tutorials.find((t) => t.id === askedLesson);
+    askedLesson = null;
+    if (asked) openLesson(asked);
+    else showList();
   }
 
   function statusBadge(st: LessonStatus): HTMLElement {

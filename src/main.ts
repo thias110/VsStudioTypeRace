@@ -12,18 +12,23 @@ import type { Theme } from './storage/repository.ts';
 
 const app = document.getElementById('app') as HTMLElement;
 
-const routes: Record<string, (root: HTMLElement) => Cleanup> = {
-  code: (root) =>
+/** `params`: the query part of the hash (#/code?source=php&item=…), used to replay an item. */
+const routes: Record<string, (root: HTMLElement, params: URLSearchParams) => Cleanup> = {
+  code: (root, params) =>
     renderTypingMode(root, {
       title: 'Mode Code',
       intro: 'Tape l\'extrait exactement : casse, indentation et symboles compris.',
       sources: SNIPPET_LANGUAGES.map((l) => ({ value: l, label: SNIPPET_LABELS[l] })),
+      prefsKey: 'code',
+      params,
     }),
-  commands: (root) =>
+  commands: (root, params) =>
     renderTypingMode(root, {
       title: 'Commandes',
       intro: 'Git, bash (WSL Ubuntu) et PowerShell : tape la commande, chacune renvoie à sa documentation officielle.',
       sources: COMMAND_MODULES.map((m) => ({ value: m, label: COMMAND_LABELS[m] })),
+      prefsKey: 'commands',
+      params,
     }),
   tutorials: renderTutorialMode,
   shortcuts: renderShortcutMode,
@@ -33,10 +38,13 @@ const routes: Record<string, (root: HTMLElement) => Cleanup> = {
 let cleanup: Cleanup | null = null;
 
 function navigate(): void {
-  const name = location.hash.replace(/^#\/?/, '') || 'code';
+  const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
+  const name = path || 'code';
   const route = routes[name] ? name : 'code';
+  // The parameters are used once: a reload then shows the screen with its saved filters.
+  if (query) history.replaceState(null, '', `#/${route}`);
   cleanup?.();
-  cleanup = routes[route](app);
+  cleanup = routes[route](app, new URLSearchParams(query));
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-route]')) {
     const active = link.dataset.route === route;
     link.classList.toggle('active', active);

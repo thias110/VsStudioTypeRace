@@ -12,6 +12,7 @@ import { append, clear, formatDate, formatPercent, formatSeconds, h, tableWrap }
 import type { Cleanup } from '../ui/dom.ts';
 import { IDE_LABELS, sourceLabel } from '../ui/labels.ts';
 import {
+  bestRuns,
   byLanguage,
   missedSymbols,
   mostMissedShortcuts,
@@ -151,6 +152,22 @@ export function renderStats(root: HTMLElement): Cleanup {
     );
   }
 
+  /** Link that replays a session, or null when its content no longer exists. */
+  function replayLink(s: SessionResult, items: Map<string, TypingItem>, shortcuts: Map<string, Shortcut>): HTMLElement | null {
+    if (s.kind === 'typing') {
+      if (!items.has(s.itemId)) return null;
+      const route = (SNIPPET_LANGUAGES as readonly string[]).includes(s.language) ? 'code' : (COMMAND_MODULES as readonly string[]).includes(s.language) ? 'commands' : null;
+      if (!route) return null;
+      const title = items.get(s.itemId)!.title;
+      return h('a', { href: `#/${route}?source=${encodeURIComponent(s.language)}&item=${encodeURIComponent(s.itemId)}`, 'aria-label': `Rejouer : ${title}` }, 'Rejouer');
+    }
+    if (s.tutorialId) {
+      return h('a', { href: `#/tutorials?ide=${s.ide}&lesson=${encodeURIComponent(s.tutorialId)}` }, 'Revoir la leçon');
+    }
+    if (!s.attempts.some((a) => shortcuts.has(a.shortcutId))) return null;
+    return h('a', { href: `#/shortcuts?replay=${encodeURIComponent(s.id)}`, 'aria-label': `Rejouer cette session de raccourcis ${IDE_LABELS[s.ide]}` }, 'Rejouer');
+  }
+
   function shortcutTable(rows: ShortcutRow[], shortcuts: Map<string, Shortcut>, value: (r: ShortcutRow) => string, valueLabel: string): HTMLElement {
     return h(
       'table',
@@ -179,6 +196,7 @@ export function renderStats(root: HTMLElement): Cleanup {
     const languages = byLanguage(typing);
     const wpms = typing.map((t) => t.wpm);
     const times = shortcutSessionTimes(sc);
+    const records = bestRuns(typing);
 
     clear(root);
     if (sessions.length === 0) {
@@ -278,6 +296,21 @@ export function renderStats(root: HTMLElement): Cleanup {
             : empty('Pas encore de données.'),
         ),
       ),
+      records.length
+        ? section(
+            'Tes records',
+            h('table', {},
+              h('tr', {}, h('th', {}, 'Extrait'), h('th', {}, 'Langage'), h('th', { class: 'num' }, 'Mots/min'), h('th', { class: 'num' }, 'Temps'), h('th', {}, h('span', { class: 'visually-hidden' }, 'Action'))),
+              ...records.map((r) => h('tr', {},
+                h('td', {}, items.get(r.itemId)?.title ?? r.itemId),
+                h('td', {}, sourceLabel(r.language)),
+                h('td', { class: 'num' }, String(Math.round(r.wpm))),
+                h('td', { class: 'num' }, formatSeconds(r.durationMs)),
+                h('td', { class: 'replay' }, replayLink(r, items, shortcuts)),
+              )),
+            ),
+          )
+        : null,
       h(
         'div',
         { class: 'two-cols' },
@@ -298,7 +331,7 @@ export function renderStats(root: HTMLElement): Cleanup {
         `Historique (${Math.min(HISTORY_LIMIT, sessions.length)} dernières sessions)`,
         sessions.length
           ? h('table', {},
-              h('tr', {}, h('th', {}, 'Date'), h('th', {}, 'Type'), h('th', {}, 'Détail'), h('th', { class: 'num' }, 'Résultat')),
+              h('tr', {}, h('th', {}, 'Date'), h('th', {}, 'Type'), h('th', {}, 'Détail'), h('th', { class: 'num' }, 'Résultat'), h('th', {}, h('span', { class: 'visually-hidden' }, 'Action'))),
               ...[...sessions].reverse().slice(0, HISTORY_LIMIT).map((s) => {
                 if (s.kind === 'typing') {
                   return h('tr', {},
@@ -306,6 +339,7 @@ export function renderStats(root: HTMLElement): Cleanup {
                     h('td', {}, sourceLabel(s.language)),
                     h('td', {}, items.get(s.itemId)?.title ?? s.itemId),
                     h('td', { class: 'num' }, `${Math.round(s.wpm)} mots/min, ${formatPercent(s.accuracy)}`),
+                    h('td', { class: 'replay' }, replayLink(s, items, shortcuts)),
                   );
                 }
                 const ok = s.attempts.filter((a) => a.correct);
@@ -314,6 +348,7 @@ export function renderStats(root: HTMLElement): Cleanup {
                   h('td', {}, `Raccourcis ${IDE_LABELS[s.ide]}`),
                   h('td', {}, s.mode === 'real' ? 'frappe réelle' : s.mode === 'recognition' ? 'reconnaissance' : 'tutoriel'),
                   h('td', { class: 'num' }, `${ok.length} / ${s.attempts.length}, ${ok.length ? formatSeconds(average(ok.map((a) => a.timeMs))) : '–'}`),
+                  h('td', { class: 'replay' }, replayLink(s, items, shortcuts)),
                 );
               }),
             )

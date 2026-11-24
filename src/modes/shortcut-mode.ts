@@ -2,6 +2,8 @@
 // or picks it among 4 (recognition mode). Each answer is timed.
 import { CATEGORIES, IDES } from '../data/schema.ts';
 import type { Category, Ide, Shortcut } from '../data/schema.ts';
+import { filterShortcutsByDifficulty } from '../engine/filters.ts';
+import type { DifficultyFilter } from '../engine/filters.ts';
 import { canPracticeForReal, shuffle } from '../engine/session.ts';
 import type { ShortcutMode } from '../engine/session.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
@@ -22,13 +24,30 @@ export function segmented<T extends string>(options: [T, string][], current: T, 
   );
 }
 
-export function renderShortcutMode(root: HTMLElement): Cleanup {
-  let ide: Ide = 'vscode';
-  let mode: ShortcutMode = 'real';
-  let category: Category | 'all' = 'all';
-  let length = 10;
-  let recognitionAll = false;
+const DIFFICULTY_OPTIONS: [DifficultyFilter, string][] = [
+  ['all', 'Toutes les difficultés'],
+  ['1', 'Difficulté 1 (essentiels)'],
+  ['2', 'Difficulté 2'],
+  ['3', 'Difficulté 3 (avancés)'],
+];
+
+/** `params`: `replay=<session id>` replays the shortcuts of a saved session (from the statistics). */
+export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams): Cleanup {
+  const prefs = repository().getPreferences().shortcuts ?? {};
+  let ide: Ide = prefs.ide ?? 'vscode';
+  let mode: ShortcutMode = prefs.mode ?? 'real';
+  let category: Category | 'all' = (CATEGORIES as readonly string[]).includes(prefs.category ?? '') ? (prefs.category as Category) : 'all';
+  let difficulty: DifficultyFilter = prefs.difficulty ?? 'all';
+  let length = LENGTHS.includes(prefs.length ?? 0) ? prefs.length! : 10;
+  let recognitionAll = prefs.recognitionAll ?? false;
   let shortcuts: Shortcut[] = [];
+  const replayId = params?.get('replay') ?? null;
+  /** Fixed queue of a replayed session (null: a random draw from the filters). */
+  let replayQueue: Shortcut[] | null = null;
+
+  function savePrefs(): void {
+    repository().setPreferences({ shortcuts: { ide, mode, category, difficulty, length, recognitionAll } });
+  }
 
   const setup = h('div', { class: 'setup' });
   const drill = createShortcutDrill({
@@ -71,24 +90,29 @@ export function renderShortcutMode(root: HTMLElement): Cleanup {
   );
 
   function pool(): Shortcut[] {
-    const inCategory = shortcuts.filter((s) => category === 'all' || s.category === category);
+    const inCategory = filterShortcutsByDifficulty(shortcuts, difficulty).filter((s) => category === 'all' || s.category === category);
     if (mode === 'real') return inCategory.filter(canPracticeForReal);
     return recognitionAll ? inCategory : inCategory.filter((s) => !canPracticeForReal(s));
   }
 
   function renderSetup(): void {
     const available = pool();
-    const notReal = shortcuts.filter((s) => !canPracticeForReal(s));
+    const notReal = filterShortcutsByDifficulty(shortcuts, difficulty).filter((s) => (category === 'all' || s.category === category) && !canPracticeForReal(s));
     const categorySelect = h(
       'select',
-      { 'aria-label': 'Catégorie', onchange: (e: Event) => { category = (e.target as HTMLSelectElement).value as Category | 'all'; renderSetup(); } },
+      { 'aria-label': 'Catégorie', onchange: (e: Event) => { category = (e.target as HTMLSelectElement).value as Category | 'all'; savePrefs(); renderSetup(); } },
       h('option', { value: 'all' }, 'Toutes les catégories'),
       ...CATEGORIES.map((c) => h('option', { value: c, selected: c === category }, c)),
     );
     const lengthSelect = h(
       'select',
-      { 'aria-label': 'Nombre de raccourcis', onchange: (e: Event) => { length = Number((e.target as HTMLSelectElement).value); } },
+      { 'aria-label': 'Nombre de raccourcis', onchange: (e: Event) => { length = Number((e.target as HTMLSelectElement).value); savePrefs(); } },
       ...LENGTHS.map((n) => h('option', { value: n, selected: n === length }, `${n} raccourcis`)),
+    );
+    const difficultySelect = h(
+      'select',
+      { 'aria-label': 'Difficulté', onchange: (e: Event) => { difficulty = (e.target as HTMLSelectElement).value as DifficultyFilter; savePrefs(); renderSetup(); } },
+      ...DIFFICULTY_OPTIONS.map(([v, label]) => h('option', { value: v, selected: v === difficulty }, label)),
     );
     clear(setup);
     append(
@@ -96,16 +120,17 @@ export function renderShortcutMode(root: HTMLElement): Cleanup {
       h(
         'div',
         { class: 'toolbar' },
-        segmented(IDES.map((i) => [i, IDE_LABELS[i]] as [Ide, string]), ide, (v) => { ide = v; void load(); }),
-        segmented<ShortcutMode>([['real', 'Frappe réelle'], ['recognition', 'Reconnaissance']], mode, (v) => { mode = v; renderSetup(); }),
+        segmented(IDES.map((i) => [i, IDE_LABELS[i]] as [Ide, string]), ide, (v) => { ide = v; savePrefs(); void load(); }),
+        segmented<ShortcutMode>([['real', 'Frappe réelle'], ['recognition', 'Reconnaissance']], mode, (v) => { mode = v; savePrefs(); renderSetup(); }),
         categorySelect,
+        difficultySelect,
         lengthSelect,
       ),
       mode === 'recognition'
         ? h(
             'label',
             { class: 'note' },
-            h('input', { type: 'checkbox', checked: recognitionAll, onchange: (e: Event) => { recognitionAll = (e.target as HTMLInputElement).checked; renderSetup(); } }),
+            h('input', { type: 'checkbox', checked: recognitionAll, onchange: (e: Event) => { recognitionAll = (e.target as HTMLInputElement).checked; savePrefs(); renderSetup(); } }),
             ' Inclure aussi les raccourcis jouables en frappe réelle',
           )
         : null,
@@ -134,7 +159,9 @@ export function renderShortcutMode(root: HTMLElement): Cleanup {
 
   function resetFilters(): void {
     category = 'all';
+    difficulty = 'all';
     recognitionAll = false;
+    savePrefs();
     renderSetup();
   }
 
@@ -143,20 +170,45 @@ export function renderShortcutMode(root: HTMLElement): Cleanup {
     renderSetup();
   }
 
+  /** Replays the shortcuts of a saved session, in the same mode (asked from the statistics). */
+  async function replay(sessionId: string): Promise<boolean> {
+    const s = (await repository().listSessions()).find((x) => x.id === sessionId);
+    if (!s || s.kind !== 'shortcuts' || s.mode === 'mixed') return false;
+    ide = s.ide;
+    mode = s.mode;
+    shortcuts = await repository().listShortcuts(ide);
+    const byId = new Map(shortcuts.map((x) => [x.id, x]));
+    const ids = [...new Set(s.attempts.map((a) => a.shortcutId))];
+    const queue = ids.map((id) => byId.get(id)).filter((x): x is Shortcut => x !== undefined)
+      .filter((x) => mode === 'recognition' || canPracticeForReal(x));
+    if (queue.length === 0) return false;
+    replayQueue = queue;
+    renderSetup();
+    startSession();
+    return true;
+  }
+
   function startSession(): void {
-    const queue = shuffle(pool()).slice(0, length);
+    const queue = replayQueue ? shuffle(replayQueue) : shuffle(pool()).slice(0, length);
     if (queue.length === 0) return;
     setup.hidden = true;
     drill.start(queue);
   }
 
   function backToSetup(): void {
+    replayQueue = null;
     drill.stop();
     setup.hidden = false;
     renderSetup();
   }
 
-  void load();
+  if (replayId) {
+    void replay(replayId).then((ok) => {
+      if (!ok) void load();
+    });
+  } else {
+    void load();
+  }
 
   return () => drill.destroy();
 }

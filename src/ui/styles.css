@@ -196,6 +196,20 @@ select, button {
   min-height: 40px;
 }
 select { padding-right: 32px; }
+input.search {
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-key);
+  padding: 8px 12px;
+  min-height: 40px;
+  width: 15em;
+  max-width: 100%;
+}
+input.search::placeholder { color: var(--graphite); }
+.count { margin: 0 0 4px; }
 button { cursor: pointer; font-weight: 550; }
 button:hover:not(:disabled) { border-color: var(--ink); }
 /* Links styled as buttons (navigation from an empty state). */
@@ -478,6 +492,7 @@ kbd {
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
 th, td { text-align: left; padding: 9px 10px 9px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: middle; }
 th { color: var(--graphite); font-weight: 500; font-size: 14px; border-bottom-color: var(--rule); }
+td.replay { text-align: right; white-space: nowrap; padding-right: 0; padding-left: 12px; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; }
 .chart { background: var(--surface); border-radius: var(--radius-slab); padding: 14px 10px 8px; }
 .chart svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
