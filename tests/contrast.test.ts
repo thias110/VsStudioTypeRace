@@ -64,13 +64,23 @@ const TEXT_PAIRS: [string, string][] = [
   ['slab-muted', 'slab'], // end-of-line marker
   ['chart-2', 'surface'], // second curve of the charts (commands), on the chart background
   ['chart-2', 'paper'],
+  ['on-ink', 'green'], // rank of the winner on the race track
 ];
 
 /** Graphical objects / track pairs (exam time bar: fill on its track). */
 const NON_TEXT_PAIRS: [string, string][] = [
   ['ink', 'rule'],
   ['red', 'rule'], // last 30 seconds
+  // Multiplayer: the cars and lane chips on the track, the player's own car in red,
+  // the start lights on the dark slab.
+  ...[0, 1, 2, 3, 4, 5].map((i): [string, string] => [`lane-${i}`, 'surface']),
+  ['red', 'surface'],
+  ['red', 'slab'],
+  ['green', 'slab'],
 ];
+
+/** Lane colours must also be told apart from the player's own red car. */
+const LANES = [0, 1, 2, 3, 4, 5].map((i) => `lane-${i}`);
 
 /** VS Code Dark+ token colours used on the slab (see styles.css). */
 const TOKENS = ['#6a9955', '#569cd6', '#ce9178', '#b5cea8', '#dcdcaa', '#4ec9b0', '#9cdcfe', '#d4d4d4', '#d7ba7d', '#c586c0'];
@@ -87,6 +97,12 @@ describe.each(Object.entries(themes))('thème %s', (_name, vars) => {
     expect(vars[fg], `--${fg}`).toBeDefined();
     expect(vars[bg], `--${bg}`).toBeDefined();
     expect(contrastRatio(vars[fg], vars[bg])).toBeGreaterThanOrEqual(3);
+  });
+
+  it('les voies du multijoueur ont six couleurs distinctes, aucune rouge', () => {
+    const colours = LANES.map((l) => vars[l]?.toLowerCase());
+    expect(new Set(colours).size).toBe(6);
+    expect(colours).not.toContain(vars.red.toLowerCase());
   });
 
   it('le code encore à taper reste lisible (texte du code atténué)', () => {

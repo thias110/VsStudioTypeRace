@@ -172,7 +172,7 @@ export class MultiClient {
       this.pingTimer = null;
       if (this.stopped) return;
       if (FINAL_CODES.has(ev.code)) {
-        this.closeReason = ev.reason || 'Connexion fermée par le serveur.';
+        this.closeReason = ev.reason || 'connexion fermée par le serveur';
         this.setState('closed');
         return;
       }
@@ -183,7 +183,7 @@ export class MultiClient {
   private retry(reason: string): void {
     if (this.stopped) return;
     if (this.attempt >= RECONNECT_DELAYS_MS.length) {
-      this.closeReason = reason || 'Le serveur ne répond plus.';
+      this.closeReason = reason || 'le serveur ne répond plus';
       this.setState('closed');
       return;
     }
