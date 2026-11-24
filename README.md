@@ -1,6 +1,6 @@
 # VsStudioTypeRace
 
-Entraînement à la vitesse pour développeurs, inspiré de TypeRacer : taper du code et des commandes, et exécuter les raccourcis de VS Code et de Visual Studio. Outil local, mono-utilisateur, sans backend.
+Entraînement à la vitesse pour développeurs, inspiré de TypeRacer : taper du code et des commandes, et exécuter les raccourcis de VS Code et de Visual Studio. Outil local et mono-utilisateur : tout l'entraînement solo marche sans serveur. Seule exception, facultative : un petit serveur de réseau local (`npm run multi`) pour faire la course entre amis sur des PC différents.
 
 ## Lancer
 
@@ -22,6 +22,7 @@ Le site s'ouvre sur http://localhost:5173 (Chrome ou Edge recommandés).
 | **Commandes** | Même moteur pour Git, bash (WSL Ubuntu) et PowerShell. Chaque commande renvoie à sa documentation officielle. |
 | **Raccourcis** | Frappe réelle : l'action s'affiche, on exécute le raccourci, le temps est mesuré. Reconnaissance : choisir la bonne combinaison parmi 4, pour les raccourcis que le navigateur intercepte (`Ctrl+W`, `Ctrl+Tab`…) ou dont la touche suisse n'est pas confirmée. Option **expérimentale** (Chrome / Edge, désactivée par défaut) : « Capturer les raccourcis du navigateur en plein écran » (API Keyboard Lock), voir plus bas. |
 | **Examen** | Épreuve chronométrée de 3 ou 5 minutes, sans pause : extraits de code (langage et « style école » au choix) ou commandes à la suite jusqu'à la fin du temps, ou 15 raccourcis mixtes (frappe réelle si possible, sinon reconnaissance). Compte à rebours, barre de temps, progression ; verdict réussi / échoué (≥ 90 % de précision en frappe, ≥ 80 % de bonnes réponses en raccourcis, une question sans réponse compte comme fausse ; un abandon est un échec), détail par extrait ou par question, « Rejouer ». Chaque passage est enregistré comme une session normale avec un `examId`. |
+| **Multijoueur** | Course en réseau local (2 à 6 joueurs par salon, 4 salons au plus) : même texte (extraits de code ou commandes, filtre « style école » comme en Code), compte à rebours de 3 secondes avec des feux de départ, une voie et une voiture par joueur qui avance avec sa progression, vitesse et classement en direct, 45 secondes pour finir après le premier arrivé, écran de résultats et revanche. Nécessite le serveur `npm run multi` lancé sur un des PC (voir plus bas). |
 | **Statistiques** | Filtres par type (Code, Commandes, Raccourcis), langage / module / éditeur et période (7 jours, 30 jours, tout). Vitesse et précision sur un axe du temps, extraits et commandes en courbes séparées ; infobulles à la souris et au clavier (flèches dans le graphique). Maîtrise par catégorie de raccourcis et leçons réussies par éditeur. Symboles et raccourcis les plus ratés, transitions les plus lentes entre deux caractères (bi-grammes, à partir des extraits tapés depuis l'étape 3), records, historique avec un lien « Rejouer ». Export / import de l'historique en JSON (fusion sans doublons ou remplacement). Les sessions d'examen sont exclues par défaut (case « Inclure les examens ») pour ne pas fausser les moyennes et les records ; l'historique les marque « examen ». |
 
 **Aujourd'hui** (en haut de la page Code) : objectif du jour (5 extraits OU 20 raccourcis par défaut, réglable), série de jours consécutifs avec au moins une session, et défi du jour (1 extrait, 1 commande, 5 raccourcis), le même toute la journée (date locale).
@@ -40,6 +41,33 @@ Les résultats sont enregistrés dans le navigateur (localStorage : `vstr:sessio
 
 Clavier : Tab insère l'indentation attendue, Retour arrière corrige, Ctrl+Retour arrière efface un mot, Échap recommence (sauf en examen), Entrée passe à la suite.
 
+## Multijoueur en réseau local
+
+Un des PC lance le serveur, les autres n'ont besoin que d'un navigateur :
+
+```powershell
+npm install
+npm run multi
+```
+
+`npm run multi` construit l'application puis démarre le serveur (application + WebSocket `/ws` sur le même port, 4173 par défaut, à l'écoute sur toutes les cartes réseau). Il affiche les adresses à ouvrir, par exemple :
+
+```
+  Sur ce PC :            http://localhost:4173/#/multi
+  Réseau local (Wi-Fi) : http://192.168.1.20:4173/#/multi
+```
+
+Chaque joueur ouvre l'adresse « Réseau local » dans Chrome ou Edge, choisit un pseudo, crée ou rejoint un salon, clique « Je suis prêt » ; le maître du salon lance la course. Options : `npm run multi:serve -- --port 4180` (sans reconstruire, autre port), `--host 127.0.0.1` (ce PC seulement). En développement : `npm run multi:serve` dans un terminal et `npm run dev` dans un autre (Vite relaie `/ws` vers le port 4173).
+
+- **Pare-feu Windows** : à la première ouverture, Windows demande d'autoriser Node.js. Coche **Réseaux privés** seulement, jamais « Réseaux publics ». Le Wi-Fi utilisé doit être déclaré « privé » dans Windows.
+- **Jamais sur Internet** : pas de redirection de port sur la box, pas de serveur public. Le serveur vise un réseau local de confiance (maison, salle de classe) : il limite la taille des messages (4 Ko), le nombre de connexions et le débit (20 messages par seconde), valide strictement chaque message et refuse les pages d'un autre site, mais ce n'est pas un anti-triche : il vérifie seulement la vraisemblance (350 mots/min au plus, durée annoncée à ±1,5 s de celle qu'il mesure, rien avant le départ).
+- **Même version partout** : le serveur désigne le texte par son identifiant, chaque navigateur le prend dans son propre catalogue. Tous les PC doivent ouvrir l'application servie par le serveur (c'est le cas avec l'adresse « Réseau local »).
+- **Déroulé** : arriver pendant une course fait de toi un spectateur jusqu'à la suivante ; partir (ou perdre la connexion plus de 15 secondes) compte comme « parti » sans bloquer les autres ; une coupure de moins de 15 secondes garde ta place. Si le maître du salon part, la main passe au joueur suivant ; il peut aussi la donner.
+- **Historique** : chaque course terminée est enregistrée dans ton navigateur comme une session normale, avec un champ `multi` (`raceId`, rang, nombre de joueurs). Les statistiques les excluent par défaut (case « Inclure les courses multijoueur ») ; l'historique les marque « course multi, 2e sur 4 ». Le serveur ne garde rien.
+- **Accessibilité** : feux et compte à rebours annoncés une fois (« Départ dans 3 secondes », « Partez ! »), puis seulement les arrivées, les abandons, le début des 45 dernières secondes et le nouveau meneur (au plus toutes les 10 secondes) ; animations coupées avec `prefers-reduced-motion`.
+
+Guide d'essai sur deux vrais PC : `docs/09-multijoueur.md`.
+
 Accessibilité de l'examen : le temps restant est annoncé aux lecteurs d'écran chaque minute, puis à 30 et 10 secondes (pas chaque seconde) ; la barre de temps ne s'anime pas avec `prefers-reduced-motion`. En développement seulement, `#/exam?vitesse=20` fait tourner le chronomètre de l'examen 20 fois plus vite (1 à 100) pour essayer une épreuve entière ; le paramètre n'existe pas dans le build de production.
 
 **Keyboard Lock (expérimental)** : en Frappe réelle, la case « Capturer les raccourcis du navigateur en plein écran » est désactivée par défaut et n'est pas retenue. Au clic sur « Commencer », la page passe en plein écran et appelle `navigator.keyboard.lock()` sur les seules touches N, T, W, F4, Tab, Page préc. / suiv. (jamais Échap) : `Ctrl+W`, `Ctrl+T`, `Ctrl+N`, `Ctrl+Tab`, `Ctrl+F4`… se tapent alors pour de vrai. `Alt+Tab`, `Alt+F4`, `Ctrl+Maj+Échap` (gardés par le système) et `F11` restent en reconnaissance. Refus du navigateur, plein écran quitté (Échap) ou question en cours : repli automatique sur la reconnaissance, avec un message. Le clavier est rendu et le plein écran quitté à la fin de la session, en revenant aux réglages ou en changeant de page. Firefox et Safari n'ont pas l'API : la case est grisée avec une explication. Les données (`browserCapturable`, `BROWSER_RESERVED`) ne changent pas.
@@ -55,23 +83,27 @@ Accessibilité de l'examen : le temps restant est annoncé aux lecteurs d'écran
 | `npm run lint` | ESLint |
 | `npm test` | Tests unitaires (Vitest) |
 | `npm run check` | Tout ce qui précède, sauf le build |
+| `npm run multi` | Construit l'application et lance le serveur multijoueur en réseau local |
+| `npm run multi:serve` | Lance le serveur multijoueur sans reconstruire (`-- --port`, `-- --host`) |
 
 ## Organisation
 
 ```
 data/        extraits, commandes, raccourcis et tutoriels (JSON) ; format dans data/README.md
 scripts/     validate-data.ts
+server/      serveur multijoueur facultatif (Node : fichiers de dist/ + WebSocket, lit data/ sans le modifier)
 src/
   data/      schéma et validateurs (partagés avec le script), chargement des JSON
   storage/   repository.ts : SEULE couche d'accès aux données et à la sauvegarde
   engine/    logique pure, testée : frappe, combinaisons de touches, métriques, sessions, examen (exam.ts), Keyboard Lock (keyboard-lock.ts)
-  modes/     écrans Code / Commandes, Tutoriels, Raccourcis, Examen (partagés : shortcut-drill.ts, typing-editor.ts)
+  net/       multijoueur : protocole et validation, salon et classement, horloge, interpolation (purs, partagés avec server/), client WebSocket
+  modes/     écrans Code / Commandes, Tutoriels, Raccourcis, Examen, Multijoueur (partagés : shortcut-drill.ts, typing-editor.ts)
   stats/     agrégations, graphique SVG, page Statistiques
   ui/        helpers DOM, coloration Prism, libellés, styles
 docs/        plan (00-plan.md) et rétro-ingénierie de TypeRacer
 ```
 
-Pour brancher un backend plus tard : fournir une autre implémentation de l'interface `Repository` (`src/storage/repository.ts`). Les écrans n'ont pas à changer.
+Pour brancher un backend plus tard : fournir une autre implémentation de l'interface `Repository` (`src/storage/repository.ts`). Les écrans n'ont pas à changer. Le serveur multijoueur n'en est pas un : il ne stocke rien, l'historique reste dans chaque navigateur.
 
 ## Clavier suisse romand
 

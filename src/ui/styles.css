@@ -29,6 +29,13 @@
   --key-edge: #aeb5bd;
   /* Second curve of the charts (command lines next to code in ink). */
   --chart-2: #1f5d9e;
+  /* Lanes of the multiplayer races (the player's own car is always red). */
+  --lane-0: #1f5d9e;
+  --lane-1: #0a7a4b;
+  --lane-2: #8a4a00;
+  --lane-3: #6b3fa0;
+  --lane-4: #000000;
+  --lane-5: #4d545c;
 
   --sans: 'Archivo Variable', 'Segoe UI', system-ui, sans-serif;
   --mono: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace;
@@ -67,6 +74,12 @@
   --key-face: #2e3339;
   --key-edge: #14171a;
   --chart-2: #7db3ff;
+  --lane-0: #7db3ff;
+  --lane-1: #3fcf8e;
+  --lane-2: #f0a550;
+  --lane-3: #c9a6ff;
+  --lane-4: #f1f3f5;
+  --lane-5: #a2aab3;
   color-scheme: dark;
 }
 
@@ -674,6 +687,182 @@ td.bad { color: var(--red); font-weight: 650; }
 .lock-live:empty { display: none; }
 .lock-live { max-width: 70ch; }
 
+
+/* ----- multiplayer (LAN races) ----- */
+.multi-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 16px;
+  margin: 0 0 14px;
+  background: var(--surface);
+  border-left: 6px solid var(--graphite);
+  border-radius: 0 var(--radius-slab) var(--radius-slab) 0;
+}
+.multi-status > p { margin: 0; flex: 1 1 12em; min-width: 0; }
+.multi-status.open { border-left-color: var(--green); }
+.multi-status.closed { border-left-color: var(--red); }
+.conn-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--graphite); flex: none; }
+.multi-status.open .conn-dot { background: var(--green); }
+.multi-status.closed .conn-dot { background: var(--red); }
+.multi-help { flex-basis: 100%; max-width: 70ch; }
+.multi-help p { margin: 4px 0; }
+.multi-error { color: var(--red); font-weight: 650; margin: 0 0 10px; }
+.multi-error:empty { display: none; }
+input.text-input {
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-key);
+  padding: 8px 12px;
+  min-height: 40px;
+  width: 16em;
+  max-width: 100%;
+}
+input.text-input:disabled { opacity: 0.6; }
+.name-form label, .create-room label[for] { font-weight: 600; }
+.multi-lobby h2, .room-panel h2 { font-size: 22px; margin: 18px 0 10px; }
+.room-cards { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--ink); }
+.room-cards li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.room-card-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.room-card-text strong { font-size: 17px; overflow-wrap: anywhere; }
+.room-card-text .note { margin: 0; }
+.room-panel { background: var(--surface); border-top: 6px solid var(--ink); border-radius: 0 0 var(--radius-slab) var(--radius-slab); padding: 6px 20px 12px; margin-bottom: 18px; }
+.room-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.room-head h2 { margin-bottom: 4px; overflow-wrap: anywhere; }
+.room-panel.compact { padding: 4px 20px 8px; }
+.room-panel.compact .room-head { align-items: center; }
+.room-panel.compact h2 { font-size: 20px; margin: 8px 0; }
+.room-head .room-leave { margin-left: auto; }
+.room-head h2:focus { outline: none; }
+.room-head h2:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.player-list { list-style: none; padding: 0; margin: 8px 0; }
+.player-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-bottom: 1px solid var(--rule-soft); }
+.player-list li strong { overflow-wrap: anywhere; }
+.room-panel details { margin: 8px 0; }
+[data-lane='0'] { --lane-color: var(--lane-0); }
+[data-lane='1'] { --lane-color: var(--lane-1); }
+[data-lane='2'] { --lane-color: var(--lane-2); }
+[data-lane='3'] { --lane-color: var(--lane-3); }
+[data-lane='4'] { --lane-color: var(--lane-4); }
+[data-lane='5'] { --lane-color: var(--lane-5); }
+.lane-chip { width: 14px; height: 14px; border-radius: 4px; background: var(--lane-color, var(--graphite)); flex: none; }
+li.you .lane-chip { background: var(--red); }
+.badge.multi { margin-left: 8px; }
+
+/* The start: three red lights, one more each second, all green at GO. */
+.race-signal { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; min-height: 64px; margin: 6px 0 10px; }
+.lights { display: flex; gap: 8px; padding: 8px 10px; background: var(--slab); border-radius: 999px; }
+.light { width: 22px; height: 22px; border-radius: 50%; background: #2c3036; border: 2px solid #4a5058; }
+.light.on { background: var(--red); border-color: var(--red); }
+.lights.go .light { background: var(--green); border-color: var(--green); }
+.signal-text { font-size: 44px; line-height: 1; font-weight: 800; font-stretch: 125%; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; min-width: 2ch; }
+.race-note { margin: 0; color: var(--graphite); font-size: 15px; }
+.race-board { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 16px 24px; align-items: start; }
+.race-track { background: var(--surface); border-radius: var(--radius-slab); padding: 6px 14px; }
+.lane {
+  display: grid;
+  grid-template-columns: minmax(6em, 10em) minmax(0, 1fr) 6.5em;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 48px;
+  border-bottom: 1px dashed var(--rule);
+}
+.lane:last-child { border-bottom: 0; }
+.lane-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lane-name small { color: var(--graphite); font-weight: 500; font-size: 13px; }
+.lane-num { display: inline-block; min-width: 1.6em; color: var(--graphite); font-variant-numeric: tabular-nums; }
+.lane-wpm { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lane-wpm small { font-weight: 400; color: var(--graphite); font-size: 13px; }
+/* The road: a tick every 10 %, the chequered finish line at the end. */
+.road {
+  --car-w: 44px;
+  --p: 0;
+  position: relative;
+  height: 32px;
+  background: repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px 10%) left center / calc(100% - 10px) 10px no-repeat;
+}
+.road::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  background: repeating-conic-gradient(var(--ink) 0 25%, var(--surface) 0 50%) 0 0 / 10px 10px;
+  border-radius: 2px;
+}
+.trace {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 3px;
+  margin-top: 4px;
+  width: calc(var(--p) * (100% - var(--car-w) - 10px) + 6px);
+  background: var(--lane-color);
+  border-radius: 2px;
+  opacity: 0.55;
+}
+.lane.you .trace { background: var(--red); }
+.car {
+  position: absolute;
+  top: 4px;
+  left: calc(var(--p) * (100% - var(--car-w) - 10px));
+  width: var(--car-w);
+  height: 22px;
+  color: var(--lane-color);
+}
+.lane.you .car { color: var(--red); }
+.car-window { fill: var(--surface); opacity: 0.85; }
+.car-light { fill: var(--surface); }
+.car-wheel { fill: var(--ink); stroke: var(--surface); stroke-width: 1.2; stroke-dasharray: 3 2.2; }
+.car-hub { fill: var(--surface); }
+.lane.out .car { opacity: 0.4; }
+.lane.out .lane-name, .lane.out .lane-wpm { color: var(--graphite); }
+.lane-rank {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.lane-rank.first { background: var(--green); color: var(--on-ink); }
+.lane.finished .car { left: calc(100% - var(--car-w) - 10px - 3.6em); }
+.lane.finished .trace { width: calc(100% - var(--car-w) - 10px - 3.6em + 6px); }
+.race-side h2 { font-size: 18px; margin: 0 0 8px; }
+.race-ranking { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--ink); }
+.race-ranking li { display: grid; grid-template-columns: 2.6em 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--rule-soft); font-size: 15px; }
+.race-ranking li.you { font-weight: 700; }
+.rank-pos { font-weight: 800; font-variant-numeric: tabular-nums; }
+.rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-detail { color: var(--graphite); font-size: 13px; font-variant-numeric: tabular-nums; }
+.race-readout { margin: 18px 0 4px; }
+.race-typing .item-title { margin-top: 10px; }
+.race-results tr.you td { font-weight: 700; }
+.race-results th.num, .race-results td.num { padding-left: 12px; }
+.race-results td.time { white-space: nowrap; }
+.spectator-note { margin-top: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .light { transition: background-color 0.12s, border-color 0.12s; }
+  .signal-text.tick { animation: signal-tick 0.45s ease-out; }
+  .lane-rank:not([hidden]) { animation: rank-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
+  .lane.finished .car, .lane.finished .trace { transition: left 0.6s ease-out, width 0.6s ease-out; }
+  /* Wheels turning: the dashed tyre goes round while the car moves. */
+  .lane.moving .car-wheel { animation: wheel-spin 0.4s linear infinite; transform-box: fill-box; transform-origin: center; }
+}
+@keyframes signal-tick { from { transform: scale(1.35); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
+@keyframes rank-pop { from { transform: translateY(-50%) scale(0.3); opacity: 0; } to { transform: translateY(-50%) scale(1); opacity: 1; } }
+@keyframes wheel-spin { to { transform: rotate(360deg); } }
+
 /* ----- small screens ----- */
 @media (max-width: 700px) {
   main { padding: 22px 16px 60px; }
@@ -691,4 +880,15 @@ td.bad { color: var(--red); font-weight: 650; }
   .lesson-card .badge { grid-column: 2; justify-self: start; }
   .lesson-num { font-size: 26px; }
   .exam-side { align-items: flex-start; }
+  .race-board { grid-template-columns: minmax(0, 1fr); }
+  .race-track { padding: 4px 10px; }
+  .lane { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name wpm' 'road road'; padding: 6px 0; }
+  .lane-name { grid-area: name; }
+  .lane-wpm { grid-area: wpm; }
+  .road { grid-area: road; --car-w: 38px; }
+  .car { height: 19px; top: 6px; }
+  .signal-text { font-size: 36px; }
+  .race-results { padding: 18px 14px; }
+  .race-results table { font-size: 14px; }
+  input.text-input { width: 100%; }
 }

@@ -120,6 +120,14 @@ export class TypingSession {
     }
   }
 
+  /**
+   * Starts the clock at `now` instead of at the first key (a race starts at GO for everyone:
+   * the reaction time counts). Ignored once the clock runs.
+   */
+  startClock(now: number): void {
+    this.startedAt ??= now;
+  }
+
   /** Too many characters typed past the first mistake: the user has to erase. */
   get blocked(): boolean {
     return this.errorIndex !== -1 && this.typed.length - this.errorIndex >= MAX_ERROR_RUN;

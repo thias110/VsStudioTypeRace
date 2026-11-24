@@ -3,6 +3,7 @@ import './ui/styles.css';
 import { SNIPPET_LANGUAGES, COMMAND_MODULES } from './data/schema.ts';
 import { renderTypingMode } from './modes/code-mode.ts';
 import { renderExamMode } from './modes/exam-mode.ts';
+import { renderMultiMode } from './modes/multi-mode.ts';
 import { renderShortcutMode } from './modes/shortcut-mode.ts';
 import { renderTodayCard } from './modes/today-card.ts';
 import { renderTutorialMode } from './modes/tutorial-mode.ts';
@@ -38,6 +39,7 @@ const routes: Record<string, (root: HTMLElement, params: URLSearchParams) => Cle
   tutorials: renderTutorialMode,
   shortcuts: renderShortcutMode,
   exam: renderExamMode,
+  multi: renderMultiMode,
   stats: renderStats,
 };
 

@@ -156,6 +156,26 @@ describe('typing log fields (optional)', () => {
   });
 });
 
+describe('multiplayer fields (optional, backward compatible)', () => {
+  it('accepts a race on a typing session, rejects a malformed one', () => {
+    expect(isSessionResult({ ...result, multi: { raceId: 'race-1-abc', rank: 1, players: 3 } })).toBe(true);
+    expect(isSessionResult({ ...result, multi: { raceId: 'race-1', rank: null, players: 2 } })).toBe(true);
+    expect(isSessionResult({ ...result, multi: { raceId: '', rank: 1, players: 2 } })).toBe(false);
+    expect(isSessionResult({ ...result, multi: { raceId: 'r', rank: 3, players: 2 } })).toBe(false);
+    expect(isSessionResult({ ...result, multi: { raceId: 'r', rank: 0, players: 2 } })).toBe(false);
+    expect(isSessionResult({ ...result, multi: 'yes' })).toBe(false);
+    // Older sessions have no such field.
+    expect(isSessionResult(result)).toBe(true);
+  });
+
+  it('keeps a valid name and room settings only', () => {
+    const config = { family: 'commands', source: 'git', schoolOnly: false, difficulty: 'all' };
+    expect(sanitizePreferences({ multi: { name: 'Alice', config } })).toEqual({ multi: { name: 'Alice', config } });
+    expect(sanitizePreferences({ multi: { name: 'x'.repeat(30), config: { ...config, source: 'php' } } })).toEqual({ multi: {} });
+    expect(sanitizePreferences({ stats: { multi: true } })).toEqual({ stats: { multi: true } });
+  });
+});
+
 describe('exam fields (optional)', () => {
   it('accepts an exam id on typing and shortcut sessions, rejects a wrong type', () => {
     expect(isSessionResult({ ...result, examId: 'exam-abc' })).toBe(true);

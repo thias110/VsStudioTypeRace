@@ -15,6 +15,8 @@ import type { BigramLog } from '../engine/typing.ts';
 import type { StatsFilter } from '../stats/aggregate.ts';
 import { applyAnswers, parseSrs, sessionAnswers, srsFromHistory } from '../engine/srs.ts';
 import type { SrsState } from '../engine/srs.ts';
+import { NAME_MAX_LENGTH, isRaceConfig, sanitizeName } from '../net/protocol.ts';
+import type { RaceConfig } from '../net/protocol.ts';
 import { buildBackup, mergeSessions } from './backup.ts';
 import type { ImportMode, SessionBackup } from './backup.ts';
 
@@ -45,6 +47,15 @@ export interface TypingSessionResult {
   paceCheckpointsMs?: number[];
   /** Set when the run was part of an exam (same id for every run of that exam). */
   examId?: string;
+  /** Set when the run was a LAN multiplayer race. */
+  multi?: MultiRaceInfo;
+}
+
+/** A run played in a multiplayer race: its rank (null when the server did not confirm it) among `players`. */
+export interface MultiRaceInfo {
+  raceId: string;
+  rank: number | null;
+  players: number;
 }
 
 export interface ShortcutSessionResult {
@@ -108,12 +119,19 @@ export interface DailyPreferences {
   shortcuts?: number;
 }
 
+/** Multiplayer page: the name and the last room settings. */
+export interface MultiPreferences {
+  name?: string;
+  config?: RaceConfig;
+}
+
 export interface Preferences {
   code?: TypingPreferences;
   commands?: TypingPreferences;
   shortcuts?: ShortcutPreferences;
   daily?: DailyPreferences;
   exam?: ExamPreferences;
+  multi?: MultiPreferences;
   /** Filters of the Statistiques page. */
   stats?: Partial<StatsFilter>;
   /** First-visit banner: closed for good once `dismissed` is true. */
@@ -149,7 +167,7 @@ export interface Repository {
   setTheme(theme: Theme): void;
   /** Last filters of each screen (empty object when nothing is saved). Synchronous, like the theme. */
   getPreferences(): Preferences;
-  /** Replaces the given sections (`code`, `commands`, `shortcuts`, `daily`, `exam`, `stats`, `onboarding`), keeps the others. */
+  /** Replaces the given sections (`code`, `commands`, `shortcuts`, `daily`, `exam`, `multi`, `stats`, `onboarding`), keeps the others. */
   setPreferences(patch: Preferences): void;
   /**
    * Leitner boxes of the shortcuts and commands. Built from the history the first time (so
@@ -196,6 +214,16 @@ function isBigramLog(x: unknown): x is BigramLog {
   );
 }
 
+function isMultiRaceInfo(x: unknown): x is MultiRaceInfo {
+  return (
+    isObject(x) &&
+    isString(x.raceId) && x.raceId.length <= 64 &&
+    (x.rank === null || (Number.isInteger(x.rank) && (x.rank as number) >= 1 && (x.rank as number) <= 100)) &&
+    Number.isInteger(x.players) && (x.players as number) >= 1 && (x.players as number) <= 100 &&
+    (x.rank === null || (x.rank as number) <= (x.players as number))
+  );
+}
+
 function isPaceCheckpoints(x: unknown): x is number[] {
   return (
     Array.isArray(x) &&
@@ -221,7 +249,8 @@ export function isSessionResult(x: unknown): x is SessionResult {
       isObject(x.errorsByChar) &&
       Object.values(x.errorsByChar).every(isNumber) &&
       (x.slowBigrams === undefined || isBigramLog(x.slowBigrams)) &&
-      (x.paceCheckpointsMs === undefined || isPaceCheckpoints(x.paceCheckpointsMs))
+      (x.paceCheckpointsMs === undefined || isPaceCheckpoints(x.paceCheckpointsMs)) &&
+      (x.multi === undefined || isMultiRaceInfo(x.multi))
     );
   }
   if (x.kind === 'shortcuts') {
@@ -289,6 +318,14 @@ function examPreferences(x: unknown): ExamPreferences | undefined {
   };
 }
 
+function multiPreferences(x: unknown): MultiPreferences | undefined {
+  if (!isObject(x)) return undefined;
+  return {
+    ...pick(x, 'name', (v) => typeof v === 'string' && sanitizeName(v) === v && [...v].length <= NAME_MAX_LENGTH),
+    ...pick(x, 'config', isRaceConfig),
+  };
+}
+
 const STATS_SCOPES: readonly unknown[] = ['all', 'code', 'commands', 'shortcuts'];
 const STATS_PERIODS: readonly unknown[] = ['7', '30', 'all'];
 
@@ -299,6 +336,7 @@ function statsPreferences(x: unknown): Partial<StatsFilter> | undefined {
     ...pick(x, 'source', isString),
     ...pick(x, 'period', (v) => STATS_PERIODS.includes(v)),
     ...pick(x, 'exams', (v) => typeof v === 'boolean'),
+    ...pick(x, 'multi', (v) => typeof v === 'boolean'),
   };
 }
 
@@ -316,6 +354,8 @@ export function sanitizePreferences(x: unknown): Preferences {
   if (daily) out.daily = daily;
   const exam = examPreferences(x.exam);
   if (exam) out.exam = exam;
+  const multi = multiPreferences(x.multi);
+  if (multi) out.multi = multi;
   const stats = statsPreferences(x.stats);
   if (stats) out.stats = stats;
   if (isObject(x.onboarding)) out.onboarding = pick(x.onboarding, 'dismissed', (v) => typeof v === 'boolean');

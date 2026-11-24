@@ -23,6 +23,8 @@ import {
   filterSessions,
   hasTypingLog,
   isExamSession,
+  isMultiSession,
+  multiLabel,
   masteryByCategory,
   missedSymbols,
   mostMissedShortcuts,
@@ -260,6 +262,14 @@ export function renderStats(root: HTMLElement): Cleanup {
             { class: 'check' },
             h('input', { type: 'checkbox', checked: filter.exams, onchange: (e: Event) => setFilter({ exams: (e.target as HTMLInputElement).checked }) }),
             ' Inclure les examens (exclus par défaut pour ne pas fausser les moyennes et les records)',
+          )
+        : null,
+      sessions.some(isMultiSession)
+        ? h(
+            'label',
+            { class: 'check' },
+            h('input', { type: 'checkbox', checked: filter.multi, onchange: (e: Event) => setFilter({ multi: (e.target as HTMLInputElement).checked }) }),
+            ' Inclure les courses multijoueur (exclues par défaut pour ne pas fausser les moyennes et les records)',
           )
         : null,
       h('p', { class: 'note', 'aria-live': 'polite' }, `${shown} session${shown > 1 ? 's' : ''} sur ${sessions.length} pour ces filtres.`),
@@ -539,7 +549,7 @@ export function renderStats(root: HTMLElement): Cleanup {
                 if (s.kind === 'typing') {
                   return h('tr', {},
                     h('td', {}, formatDate(s.date)),
-                    h('td', {}, s.examId ? `${sourceLabel(s.language)}, examen` : sourceLabel(s.language)),
+                    h('td', {}, sourceLabel(s.language), s.examId ? ', examen' : '', s.multi ? h('span', { class: 'badge multi' }, multiLabel(s.multi)) : null),
                     h('td', {}, items.get(s.itemId)?.title ?? s.itemId),
                     h('td', { class: 'num' }, `${Math.round(s.wpm)} mots/min, ${formatPercent(s.accuracy)}`),
                     h('td', { class: 'replay' }, replayLink(s, items, shortcuts)),

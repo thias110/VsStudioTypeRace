@@ -24,6 +24,7 @@ export function onboardingBanner(afterClose: () => void): HTMLElement | null {
       h('li', {}, h('strong', {}, 'Tutoriels'), ' : 10 leçons courtes par éditeur. Chaque leçon explique quelques raccourcis qui vont ensemble, puis les fait pratiquer ; elle est réussie à 80 % de bonnes réponses.'),
       h('li', {}, h('strong', {}, 'Raccourcis'), ' : VS Code et Visual Studio, à exécuter au clavier, avec une révision du jour en 5 boîtes.'),
       h('li', {}, h('strong', {}, 'Statistiques'), ' : vitesse, précision, maîtrise, export de l\'historique.'),
+      h('li', {}, h('strong', {}, 'Multijoueur'), ' : courses en réseau local avec tes amis, si l\'un de vous lance le petit serveur du projet (npm run multi).'),
     ),
     h(
       'p',

@@ -41,6 +41,10 @@ export interface TypingEditorOptions {
   onEscape: () => void;
   /** Enter once the text is finished (next item). */
   onEnterAfterFinish?: () => void;
+  /** False while typing is not allowed yet (race countdown): the keys are ignored. */
+  canType?: () => boolean;
+  /** A key was ignored because `canType` said no. */
+  onRefused?: () => void;
 }
 
 export interface TypingEditor {
@@ -138,12 +142,19 @@ export function createTypingEditor(opts: TypingEditorOptions): TypingEditor {
     return session;
   }
 
+  /** Typing allowed now (always, except before the start of a race). */
+  function allowed(): boolean {
+    if (!opts.canType || opts.canType()) return true;
+    opts.onRefused?.();
+    return false;
+  }
+
   // ----- input -----
   function feed(): void {
     if (!session) return;
     const text = input.value;
     input.value = '';
-    if (!text || session.finished) return;
+    if (!text || session.finished || !allowed()) return;
     session.type(text, performance.now());
     changed();
   }
@@ -162,6 +173,10 @@ export function createTypingEditor(opts: TypingEditorOptions): TypingEditor {
         e.preventDefault();
         opts.onEnterAfterFinish();
       }
+      return;
+    }
+    if ((e.key === 'Tab' || e.key === 'Backspace') && !allowed()) {
+      e.preventDefault();
       return;
     }
     if (e.key === 'Tab') {
@@ -205,6 +220,7 @@ export function createTypingEditor(opts: TypingEditorOptions): TypingEditor {
       focus();
       if (e.key === 'Enter' && session && !session.finished) {
         e.preventDefault();
+        if (!allowed()) return;
         session.type('\n', performance.now());
         changed();
       } else if (!producesText(e.key)) {
