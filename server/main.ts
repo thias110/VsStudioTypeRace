@@ -3,7 +3,7 @@
 import { networkInterfaces } from 'node:os';
 import { join } from 'node:path';
 import { lanAddresses } from './addresses.ts';
-import { loadRaceItems } from './catalog.ts';
+import { loadQuizCategories, loadRaceItems } from './catalog.ts';
 import { startMultiServer } from './multi-server.ts';
 
 const HELP = `Serveur multijoueur VsStudioTypeRace (réseau local)
@@ -51,10 +51,11 @@ async function main(): Promise<void> {
   }
   const root = join(import.meta.dirname, '..');
   const items = loadRaceItems(join(root, 'data'));
+  const quiz = loadQuizCategories(join(root, 'data'));
   const time = () => new Date().toLocaleTimeString('fr-CH');
   let server;
   try {
-    server = await startMultiServer({ port: args.port, host: args.host, distDir: join(root, 'dist'), items, log: (m) => console.log(`[${time()}] ${m}`) });
+    server = await startMultiServer({ port: args.port, host: args.host, distDir: join(root, 'dist'), items, quiz, log: (m) => console.log(`[${time()}] ${m}`) });
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     console.error(code === 'EADDRINUSE' ? `Le port ${args.port} est déjà utilisé : essaie « npm run multi:serve -- --port 4180 ».` : `Démarrage impossible : ${String(err)}`);
@@ -64,6 +65,7 @@ async function main(): Promise<void> {
   console.log('');
   console.log('Serveur multijoueur VsStudioTypeRace');
   console.log(`  ${items.length} textes de course (extraits et commandes)`);
+  console.log(`  ${quiz.reduce((n, c) => n + c.questions.length, 0)} questions de quiz (${quiz.length} catégories)`);
   console.log(`  Sur ce PC :            http://localhost:${server.port}/#/multi`);
   if (args.host !== '0.0.0.0' && args.host !== '127.0.0.1') console.log(`  Adresse demandée :     http://${args.host}:${server.port}/#/multi`);
   for (const a of lan) console.log(`  Réseau local (${a.name}) : http://${a.address}:${server.port}/#/multi`);

@@ -1020,3 +1020,23 @@ li.you .lane-chip { background: var(--red); }
   .race-results table { font-size: 14px; }
   input.text-input { width: 100%; }
 }
+
+/* ----- quiz in a LAN room (multi-quiz.ts) ----- */
+.quiz-multi { margin-top: 16px; }
+.quiz-multi-grid { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px 24px; align-items: start; }
+.quiz-multi-side h2 { margin: 0 0 8px; }
+.quiz-score { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; grid-template-areas: 'chip name points' 'chip mark points'; column-gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.quiz-score .lane-chip { grid-area: chip; }
+.quiz-score-name { grid-area: name; overflow-wrap: anywhere; }
+.quiz-score .badge { grid-area: mark; justify-self: start; }
+.quiz-score-mark { grid-area: mark; color: var(--graphite); }
+.quiz-score .badge + .quiz-score-mark { display: none; }
+.quiz-score-points { grid-area: points; font-variant-numeric: tabular-nums; }
+.quiz-score.you .quiz-score-name { font-weight: 700; }
+.quiz-score.out { opacity: 0.6; }
+.quiz-multi-results { margin-top: 16px; }
+.quiz-multi-results .table { --bs-table-bg: transparent; --bs-table-color: var(--ink); --bs-table-border-color: var(--rule); max-width: 48rem; }
+.quiz-multi-results tr.you td { font-weight: 700; }
+@media (max-width: 760px) {
+  .quiz-multi-grid { grid-template-columns: minmax(0, 1fr); }
+}

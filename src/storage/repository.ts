@@ -17,8 +17,8 @@ import type { BigramLog } from '../engine/typing.ts';
 import type { StatsFilter } from '../stats/aggregate.ts';
 import { applyAnswers, parseSrs, sessionAnswers, srsFromHistory } from '../engine/srs.ts';
 import type { SrsState } from '../engine/srs.ts';
-import { NAME_MAX_LENGTH, isRaceConfig, sanitizeName } from '../net/protocol.ts';
-import type { RaceConfig } from '../net/protocol.ts';
+import { NAME_MAX_LENGTH, isRoomConfig, sanitizeName } from '../net/protocol.ts';
+import type { RoomConfig } from '../net/protocol.ts';
 import { buildBackup, mergeById, mergeSessions } from './backup.ts';
 import type { ImportMode, SessionBackup } from './backup.ts';
 
@@ -153,7 +153,7 @@ export interface QuizPreferences {
 /** Multiplayer page: the name and the last room settings. */
 export interface MultiPreferences {
   name?: string;
-  config?: RaceConfig;
+  config?: RoomConfig;
 }
 
 export interface Preferences {
@@ -366,7 +366,7 @@ function multiPreferences(x: unknown): MultiPreferences | undefined {
   if (!isObject(x)) return undefined;
   return {
     ...pick(x, 'name', (v) => typeof v === 'string' && sanitizeName(v) === v && [...v].length <= NAME_MAX_LENGTH),
-    ...pick(x, 'config', isRaceConfig),
+    ...pick(x, 'config', isRoomConfig),
   };
 }
 

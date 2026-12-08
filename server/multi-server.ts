@@ -23,7 +23,7 @@ import {
 } from '../src/net/protocol.ts';
 import type { ClientMessage, ErrorCode, ServerPayloads, ServerType } from '../src/net/protocol.ts';
 import { Lobby } from '../src/net/room.ts';
-import type { Room } from '../src/net/room.ts';
+import type { QuizBank, Room } from '../src/net/room.ts';
 import type { RaceItem } from '../src/net/race-items.ts';
 
 export interface MultiServerOptions {
@@ -32,6 +32,8 @@ export interface MultiServerOptions {
   /** Built app to serve; null: WebSocket only (tests, `npm run dev` with the proxy). */
   distDir: string | null;
   items: readonly RaceItem[];
+  /** Quiz categories (data/quiz/); none: quiz rooms cannot start. */
+  quiz?: readonly QuizBank[];
   maxConnections?: number;
   maxConnectionsPerIp?: number;
   /** Server clock (ms); injectable for tests. */
@@ -105,7 +107,7 @@ export function startMultiServer(opts: MultiServerOptions): Promise<MultiServer>
   const maxConnections = opts.maxConnections ?? DEFAULT_MAX_CONNECTIONS;
   const maxPerIp = opts.maxConnectionsPerIp ?? DEFAULT_MAX_PER_IP;
   let counter = 0;
-  const lobby = new Lobby({ items: opts.items, random: Math.random, newId: (prefix) => `${prefix}-${(++counter).toString(36)}-${token(3)}` });
+  const lobby = new Lobby({ items: opts.items, quiz: opts.quiz ?? [], random: Math.random, newId: (prefix) => `${prefix}-${(++counter).toString(36)}-${token(3)}` });
   const players = new Map<string, Player>();
   const byToken = new Map<string, Player>();
   const connections = new Set<Connection>();
@@ -129,9 +131,24 @@ export function startMultiServer(opts: MultiServerOptions): Promise<MultiServer>
     for (const p of view.players) send(players.get(p.id)?.connection, 'room:snapshot', { room: view, you: p.id });
   }
 
-  /** What a player arriving (or coming back) needs to see the race in progress. */
+  /** What a player arriving (or coming back) needs to see the race (or the quiz) in progress. */
   function catchUp(c: Connection, room: Room): void {
     send(c, 'room:snapshot', { room: room.view(), you: c.playerId! });
+    const game = room.quiz;
+    if (game) {
+      if (room.phase === 'countdown' || room.phase === 'racing') {
+        send(c, 'quiz:start', { gameId: game.gameId, total: game.total, startAtServerMs: game.startAt });
+        const q = game.questionView();
+        if (q) send(c, 'quiz:question', q);
+        for (const effect of game.effectsOf(c.playerId!)) send(c, 'quiz:joker_result', effect);
+        const rev = game.revealView();
+        if (rev) send(c, 'quiz:reveal', rev);
+      } else if (room.phase === 'results') {
+        const end = game.endView();
+        if (end) send(c, 'quiz:end', end);
+      }
+      return;
+    }
     if (room.phase === 'countdown' || room.phase === 'racing') {
       const cd = room.countdown();
       if (cd) send(c, 'race:countdown', cd);
@@ -200,6 +217,12 @@ export function startMultiServer(opts: MultiServerOptions): Promise<MultiServer>
         const r = room.start(player.id, t);
         if (!r.ok) return sendError(c, r.code);
         snapshot(room);
+        const game = room.quiz;
+        if (game && room.view().itemId === null) {
+          toRoom(room, 'quiz:start', { gameId: game.gameId, total: game.total, startAtServerMs: game.startAt });
+          log(`Quiz lancé dans « ${room.name} » (${game.total} questions).`);
+          return;
+        }
         toRoom(room, 'race:countdown', room.countdown()!);
         log(`Course lancée dans « ${room.name} » (${room.view().itemId}).`);
         return;
@@ -223,6 +246,23 @@ export function startMultiServer(opts: MultiServerOptions): Promise<MultiServer>
       case 'race:rematch':
         if (!room) return sendError(c, 'not_in_room');
         return done(room.rematch(player.id));
+      case 'quiz:answer': {
+        if (!room) return sendError(c, 'not_in_room');
+        const { gameId, index } = msg.payload;
+        const input = 'choice' in msg.payload ? { choice: msg.payload.choice } : { text: msg.payload.text };
+        const r = room.quizAnswer(player.id, gameId, index, input, t);
+        if (!r.ok) return sendError(c, r.code);
+        // Everyone sees who has answered (not what); the reveal comes at the next tick.
+        toRoom(room, 'quiz:answered', { gameId, index, answered: room.quiz!.answered() });
+        return;
+      }
+      case 'quiz:joker': {
+        if (!room) return sendError(c, 'not_in_room');
+        const r = room.quizJoker(player.id, msg.payload.gameId, msg.payload.index, msg.payload.joker, t);
+        if (!r.ok) return sendError(c, r.code);
+        send(c, 'quiz:joker_result', r.effect);
+        return;
+      }
     }
   }
 
@@ -294,10 +334,24 @@ export function startMultiServer(opts: MultiServerOptions): Promise<MultiServer>
           const p = players.get(e.playerId);
           if (p) forget(p);
         }
+        if (e.type === 'question') {
+          const q = room.quiz?.questionView();
+          if (q) toRoom(room, 'quiz:question', q);
+        }
+        if (e.type === 'reveal') {
+          const rev = room.quiz?.revealView();
+          if (rev) toRoom(room, 'quiz:reveal', rev);
+        }
         if (e.type === 'results') {
-          const res = room.results(t);
-          if (res) toRoom(room, 'race:results', res);
-          log(`Course terminée dans « ${room.name} ».`);
+          const end = room.quiz?.endView();
+          if (end) {
+            toRoom(room, 'quiz:end', end);
+            log(`Quiz terminé dans « ${room.name} ».`);
+          } else {
+            const res = room.results(t);
+            if (res) toRoom(room, 'race:results', res);
+            log(`Course terminée dans « ${room.name} ».`);
+          }
         }
       }
       if (room.size > 0) snapshot(room);
