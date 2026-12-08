@@ -155,6 +155,8 @@ Le tag `ecole` marque les extraits écrits comme dans les cours du CFPT (relevé
 
 S'y ajoutent 61 extraits tirés du code de l'utilisateur (décembre 2026), avec le module en tag : `aweb` (API PHP, session, PDO, liste de contacts en JavaScript), `ajs` (JavaScript), `aprog` et `m165` (C#), `m295`, `m114`, `docker`. Le code est celui fourni, au plus près : accents translittérés (`é` → `e`, `♠` → `'\u2660'`), notes « CORRIGÉ » et nom d'auteur retirés, espaces de fin retirés, indentation ramenée à des multiples de 4, lignes de plus de 100 caractères repliées. Les extraits longs sont découpés en morceaux qui se suivent (`-1`, `-2`… dans l'`id`). Les fonctions qu'ils appellent sans les définir (`selectUser`, `userGetByToken`, `LireToutLesMessage`…) sont laissées telles quelles.
 
+Chaque vendredi, la mise à jour depuis les cours (`generation/README.md`) peut ajouter des extraits **générés** dans le même style : tags `ecole` et `genere`, identifiant `<langage>-gen-…`. Les questions de quiz générées ont un identifiant `quiz-<catégorie>-gen-…`. Tout passe par une PR, fusionnée chaque vendredi si les vérifications passent.
+
 ### Clavier suisse romand (QWERTZ)
 
 Les `keys` reprennent la documentation officielle, écrite pour un clavier US. Les raccourcis dont la touche principale est un symbole (`/`, `` ` ``, `[`, `]`, `\`, `,`, `.`, `;`, `'`, `-`, `=`) dépendent du clavier : l'application les détecte elle-même et les propose en reconnaissance seulement, tant que la vraie touche n'a pas été confirmée. Voir `layout-to-verify.md`.

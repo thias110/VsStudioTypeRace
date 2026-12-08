@@ -12,11 +12,12 @@ VsStudioTypeRace: a local, single-user typing trainer for developers, inspired b
 - `data/layout-to-verify.md` - symbol shortcuts whose Swiss French key is not confirmed (recognition mode only until filled).
 - `docs/01-…07-*.md` - earlier reverse engineering of data.typeracer.com (inspiration only, the app never calls it).
 - `docs/09-multijoueur.md` - how to try the LAN races and quiz rooms on two real PCs (firewall, checklist).
+- `generation/` - the weekly update from the user's courses on Google Drive (`sources.json`: folders read and excluded; `README.md`: the procedure the Friday scheduled task follows).
 - `fusion/01-analyse.md`, `02-plan.md`, `03-recap.md` - the CodeDuel merge (quiz, Bootstrap): analysis, plan, what was done and what to test by hand.
 
 ## Rules
 
-- Never invent a shortcut or a command flag: every entry needs an official `source` URL where it is written as is. Quiz questions (`data/quiz/`) are the one exception: `source` is optional there and a question without one is shown « non sourcée ». Do not invent quiz questions either.
+- Never invent a shortcut or a command flag: every entry needs an official `source` URL where it is written as is. Quiz questions (`data/quiz/`) are the one exception: `source` is optional there and a question without one is shown « non sourcée ». Do not invent quiz questions either, except through the weekly course update (`generation/README.md`): generated snippets carry the `genere` tag, generated questions a `-gen-` id, and they only reach `main` through the Friday PR, which is merged automatically once `npm run check` passes (the user's choice) and stays reviewable afterwards.
 - `browserCapturable` must match `BROWSER_RESERVED` in `src/data/schema.ts` (the validator enforces it).
 - All data and persistence access goes through `src/storage/repository.ts`. Screens never import `src/data/catalog.ts` or touch localStorage.
 - `src/engine/` stays pure (no DOM, no storage) so it can be unit-tested.
