@@ -2,7 +2,7 @@
 
 ## Project
 
-VsStudioTypeRace: a local, single-user typing trainer for developers, inspired by TypeRacer. Users type code snippets and command lines, and practise VS Code / Visual Studio keyboard shortcuts. UI and data are in French. No accounts, no deployment: the solo app is 100 % local (localStorage). The only server is the optional LAN multiplayer server (`npm run multi`, `server/`), for races between friends on the same private network; it is never exposed to the Internet and stores nothing.
+VsStudioTypeRace: a local, single-user typing trainer for developers, inspired by TypeRacer. Users type code snippets and command lines, practise VS Code / Visual Studio keyboard shortcuts, and play a programming quiz (merged from the user's CodeDuel app, see `fusion/`). UI and data are in French. No accounts, no deployment: the solo app is 100 % local (localStorage). The only server is the optional LAN multiplayer server (`npm run multi`, `server/`), for races and quiz games between friends on the same private network; it is never exposed to the Internet and stores nothing.
 
 ## Where things are
 
@@ -11,15 +11,17 @@ VsStudioTypeRace: a local, single-user typing trainer for developers, inspired b
 - `data/README.md` - data format. `src/data/schema.ts` is the executable version; `npm run validate-data` must pass.
 - `data/layout-to-verify.md` - symbol shortcuts whose Swiss French key is not confirmed (recognition mode only until filled).
 - `docs/01-…07-*.md` - earlier reverse engineering of data.typeracer.com (inspiration only, the app never calls it).
-- `docs/09-multijoueur.md` - how to try the LAN races on two real PCs (firewall, checklist).
+- `docs/09-multijoueur.md` - how to try the LAN races and quiz rooms on two real PCs (firewall, checklist).
+- `fusion/01-analyse.md`, `02-plan.md`, `03-recap.md` - the CodeDuel merge (quiz, Bootstrap): analysis, plan, what was done and what to test by hand.
 
 ## Rules
 
-- Never invent a shortcut or a command flag: every entry needs an official `source` URL where it is written as is.
+- Never invent a shortcut or a command flag: every entry needs an official `source` URL where it is written as is. Quiz questions (`data/quiz/`) are the one exception: `source` is optional there and a question without one is shown « non sourcée ». Do not invent quiz questions either.
 - `browserCapturable` must match `BROWSER_RESERVED` in `src/data/schema.ts` (the validator enforces it).
 - All data and persistence access goes through `src/storage/repository.ts`. Screens never import `src/data/catalog.ts` or touch localStorage.
 - `src/engine/` stays pure (no DOM, no storage) so it can be unit-tested.
-- Multiplayer: the protocol, its strict validation and the game rules (`src/net/protocol.ts`, `room.ts`, `race-items.ts`, `live.ts`, `race-view.ts`) are pure as well (no DOM, no network) and shared with the server. `src/net/client.ts` is the only browser WebSocket code; `server/` is the Node transport (it reads `data/` without modifying it). Any protocol change bumps `PROTOCOL_VERSION` and keeps `parseClientMessage` strict (exact keys, bounded values). Names are always rendered with `textContent`.
+- Multiplayer: the protocol, its strict validation and the game rules (`src/net/protocol.ts`, `room.ts`, `race-items.ts`, `live.ts`, `race-view.ts`, `quiz-game.ts`) are pure as well (no DOM, no network) and shared with the server. `src/net/client.ts` is the only browser WebSocket code; `server/` is the Node transport (it reads `data/` without modifying it). Any protocol change bumps `PROTOCOL_VERSION` and keeps `parseClientMessage` strict (exact keys, bounded values). Names are always rendered with `textContent`. In a quiz game the server keeps the right answers: never send one before the reveal.
+- Style: Bootstrap 5.3, CSS only, installed with npm and imported by Vite (never a CDN); its `--bs-*` variables are bridged to the app colours in `src/ui/styles.css`. Tables go through `dataTable` / `dataTableWith` (`src/ui/dom.ts`) so they get `<thead>` / `<tbody>`.
 - Do not add features outside `docs/00-plan.md` without asking the user.
 
 ## Commands

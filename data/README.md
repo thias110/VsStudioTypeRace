@@ -153,6 +153,8 @@ Une question a soit `answers`, soit `typed`. Minimum : 10 questions par catégor
 
 Le tag `ecole` marque les extraits écrits comme dans les cours du CFPT (relevé fait sur les projets de l'utilisateur en novembre 2026) : M223 (Slim 4 + `slim/php-view`, Active Record maison avec `AbstractModel`), 3M321 (API PHP sans framework, JWT avec `firebase/php-jwt`, Docker/Traefik/Prometheus), M295 (API REST PHP, fonctions en français), MSTest en C#. Le mode Code les propose seuls par défaut.
 
+S'y ajoutent 61 extraits tirés du code de l'utilisateur (décembre 2026), avec le module en tag : `aweb` (API PHP, session, PDO, liste de contacts en JavaScript), `ajs` (JavaScript), `aprog` et `m165` (C#), `m295`, `m114`, `docker`. Le code est celui fourni, au plus près : accents translittérés (`é` → `e`, `♠` → `'\u2660'`), notes « CORRIGÉ » et nom d'auteur retirés, espaces de fin retirés, indentation ramenée à des multiples de 4, lignes de plus de 100 caractères repliées. Les extraits longs sont découpés en morceaux qui se suivent (`-1`, `-2`… dans l'`id`). Les fonctions qu'ils appellent sans les définir (`selectUser`, `userGetByToken`, `LireToutLesMessage`…) sont laissées telles quelles.
+
 ### Clavier suisse romand (QWERTZ)
 
 Les `keys` reprennent la documentation officielle, écrite pour un clavier US. Les raccourcis dont la touche principale est un symbole (`/`, `` ` ``, `[`, `]`, `\`, `,`, `.`, `;`, `'`, `-`, `=`) dépendent du clavier : l'application les détecte elle-même et les propose en reconnaissance seulement, tant que la vraie touche n'a pas été confirmée. Voir `layout-to-verify.md`.

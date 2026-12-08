@@ -229,6 +229,8 @@ Demande : jouer avec des amis sur des PC différents du même réseau local, ave
 
 Demande : reprendre dans l'application le quiz « battle » de CodeDuel (autre application de l'utilisateur, en JavaScript sans build) et passer le style à Bootstrap. Analyse et plan détaillés : `fusion/01-analyse.md`, `fusion/02-plan.md`.
 
+Statut : **terminée le 2026-12-08** (étapes 0 à 9 du plan de fusion, plus les 61 extraits CFPT fournis par l'utilisateur). Récapitulatif et essais à faire à la main : `fusion/03-recap.md`.
+
 | Sujet | Décision |
 |---|---|
 | Repris | Quiz solo et multijoueur LAN ; modes Classique (15 s), Blitz (7 s, bonus de vitesse ×1,6), Mort subite (une faute = éliminé), Marathon (25 s, deux fois plus de questions) ; jokers 50/50, Indice, Points ×2, +5 s (une fois par partie) ; réponses tapées (majuscules, accents, espaces et ponctuation ignorés) ; défi du jour (10 questions, même tirage pour tous, série) ; records solo par catégorie et par mode. |
@@ -238,7 +240,8 @@ Demande : reprendre dans l'application le quiz « battle » de CodeDuel (autre a
 | Logique | Pure et testée : `src/engine/quiz.ts` (règles), `src/net/quiz-game.ts` (partie côté serveur). En multijoueur le serveur tire les questions, garde les bonnes réponses (jamais envoyées avant la révélation), calcule les jokers 50/50 et Indice et compte les points. |
 | Multijoueur | Même serveur (`npm run multi`), `PROTOCOL_VERSION` 2, mêmes limites (6 joueurs, 4 salons). Le salon choisit « Course de frappe » ou « Quiz ». |
 | Stockage | Résultats de quiz sous `vstr:quiz:v1` via `repository.ts`, séparés des sessions de frappe (pas dans les statistiques de vitesse), inclus dans l'export (champ facultatif `quiz`). |
-| Style | Bootstrap 5.3 (CSS seulement) installé par npm et intégré par Vite, jamais par CDN. Ses variables sont reliées aux couleurs « Chronométrage » (clair et sombre). |
+| Style | Bootstrap 5.3 (CSS seulement) installé par npm et intégré par Vite, jamais par CDN. Ses variables sont reliées aux couleurs « Chronométrage » (clair et sombre). Navbar repliable sous 992 px, boutons, listes, champs et tableaux Bootstrap sur tous les écrans. |
+| Extraits CFPT | 61 snippets `ecole` tirés des 22 extraits fournis par l'utilisateur (aweb, ajs, aprog, M165, M295, M114, Docker), tag du module en plus. Accents translittérés, notes « CORRIGÉ » et nom d'auteur retirés, extraits longs découpés ; le code reste celui de l'utilisateur, qui prime sur le style documenté en Phase 5. |
 
 ## Questions ouvertes
 

@@ -1,6 +1,6 @@
 # VsStudioTypeRace
 
-Entraînement à la vitesse pour développeurs, inspiré de TypeRacer : taper du code et des commandes, et exécuter les raccourcis de VS Code et de Visual Studio. Outil local et mono-utilisateur : tout l'entraînement solo marche sans serveur. Seule exception, facultative : un petit serveur de réseau local (`npm run multi`) pour faire la course entre amis sur des PC différents.
+Entraînement à la vitesse pour développeurs, inspiré de TypeRacer : taper du code et des commandes, exécuter les raccourcis de VS Code et de Visual Studio, et répondre à un quiz de programmation (repris de CodeDuel, autre application de l'auteur). Outil local et mono-utilisateur : tout l'entraînement solo marche sans serveur. Seule exception, facultative : un petit serveur de réseau local (`npm run multi`) pour faire la course ou le quiz entre amis sur des PC différents.
 
 ## Lancer
 
@@ -17,12 +17,13 @@ Le site s'ouvre sur http://localhost:5173 (Chrome ou Edge recommandés).
 
 | Page | Contenu |
 |---|---|
-| **Code** | Taper un extrait (PHP, SQL, Dockerfile, YAML, HTML/CSS, C#, Python, JavaScript). Coloration syntaxique, fautes en rouge, retour arrière obligatoire, WPM et précision en direct. Un « fantôme » (l'anneau sur la piste) avance au rythme réel de ton meilleur passage sur le même extrait (ralentissements compris, grâce aux points de passage enregistrés à 10 %, 20 %… 100 % du texte ; rythme régulier pour les anciens records), et le résultat dit si tu as battu ton record. L'option « Style école seulement » (cochée par défaut) ne propose que les extraits écrits comme au CFPT (tag `ecole` : Slim + PhpRenderer, Active Record maison, API 3M321, M295, MSTest…). |
+| **Code** | Taper un extrait (PHP, SQL, Dockerfile, YAML, HTML/CSS, C#, Python, JavaScript). Coloration syntaxique, fautes en rouge, retour arrière obligatoire, WPM et précision en direct. Un « fantôme » (l'anneau sur la piste) avance au rythme réel de ton meilleur passage sur le même extrait (ralentissements compris, grâce aux points de passage enregistrés à 10 %, 20 %… 100 % du texte ; rythme régulier pour les anciens records), et le résultat dit si tu as battu ton record. L'option « Style école seulement » (cochée par défaut) ne propose que les extraits écrits comme au CFPT (tag `ecole` : Slim + PhpRenderer, Active Record maison, API 3M321, M295, MSTest, et les extraits des projets CFPT de l'utilisateur : API PHP aweb, JavaScript ajs, C# aprog et M165, M114, Docker ; le module est en tag). |
 | **Tutoriels** | Un parcours de 10 leçons par éditeur (VS Code, Visual Studio) : chaque leçon explique quelques raccourcis qui vont ensemble, puis les fait pratiquer. Une leçon est réussie à 80 % de bonnes réponses ; la suivante est proposée automatiquement. |
 | **Commandes** | Même moteur pour Git, bash (WSL Ubuntu) et PowerShell. Chaque commande renvoie à sa documentation officielle. |
 | **Raccourcis** | Frappe réelle : l'action s'affiche, on exécute le raccourci, le temps est mesuré. Reconnaissance : choisir la bonne combinaison parmi 4, pour les raccourcis que le navigateur intercepte (`Ctrl+W`, `Ctrl+Tab`…) ou dont la touche suisse n'est pas confirmée. Option **expérimentale** (Chrome / Edge, désactivée par défaut) : « Capturer les raccourcis du navigateur en plein écran » (API Keyboard Lock), voir plus bas. |
 | **Examen** | Épreuve chronométrée de 3 ou 5 minutes, sans pause : extraits de code (langage et « style école » au choix) ou commandes à la suite jusqu'à la fin du temps, ou 15 raccourcis mixtes (frappe réelle si possible, sinon reconnaissance). Compte à rebours, barre de temps, progression ; verdict réussi / échoué (≥ 90 % de précision en frappe, ≥ 80 % de bonnes réponses en raccourcis, une question sans réponse compte comme fausse ; un abandon est un échec), détail par extrait ou par question, « Rejouer ». Chaque passage est enregistré comme une session normale avec un `examId`. |
-| **Multijoueur** | Course en réseau local (2 à 6 joueurs par salon, 4 salons au plus) : même texte (extraits de code ou commandes, filtre « style école » comme en Code), compte à rebours de 3 secondes avec des feux de départ, une voie et une voiture par joueur qui avance avec sa progression, vitesse et classement en direct, 45 secondes pour finir après le premier arrivé, écran de résultats et revanche. Nécessite le serveur `npm run multi` lancé sur un des PC (voir plus bas). |
+| **Quiz** | Questions à choix multiple (et à réponse tapée, si une catégorie en contient) sur 12 langages et 17 modules CFPT, ou sur un mélange. 5, 10, 15 ou 20 questions. Modes Classique (15 s par question), Blitz (7 s, bonus de vitesse ×1,6), Mort subite (une faute et c'est fini), Marathon (25 s, deux fois plus de questions). 500 points par bonne réponse plus jusqu'à 500 de bonus de vitesse. Jokers 50/50, Indice, Points ×2 et +5 s, une fois chacun par partie. Défi du jour (10 questions, les mêmes pour tous ce jour-là, série de jours) et records par catégorie et par mode. Les questions importées n'ont pas de source : elles sont marquées « non sourcée ». |
+| **Multijoueur** | Course ou quiz en réseau local (2 à 6 joueurs par salon, 4 salons au plus) : même texte (extraits de code ou commandes, filtre « style école » comme en Code), compte à rebours de 3 secondes avec des feux de départ, une voie et une voiture par joueur qui avance avec sa progression, vitesse et classement en direct, 45 secondes pour finir après le premier arrivé, écran de résultats et revanche. En salon « Quiz », le maître choisit la catégorie, le nombre de questions et le mode ; le serveur tire les questions, chronomètre les réponses et compte les points, puis affiche le classement. Nécessite le serveur `npm run multi` lancé sur un des PC (voir plus bas). |
 | **Statistiques** | Filtres par type (Code, Commandes, Raccourcis), langage / module / éditeur et période (7 jours, 30 jours, tout). Vitesse et précision sur un axe du temps, extraits et commandes en courbes séparées ; infobulles à la souris et au clavier (flèches dans le graphique). Maîtrise par catégorie de raccourcis et leçons réussies par éditeur. Symboles et raccourcis les plus ratés, transitions les plus lentes entre deux caractères (bi-grammes, à partir des extraits tapés depuis l'étape 3), records, historique avec un lien « Rejouer ». Export / import de l'historique en JSON (fusion sans doublons ou remplacement). Les sessions d'examen sont exclues par défaut (case « Inclure les examens ») pour ne pas fausser les moyennes et les records ; l'historique les marque « examen ». |
 
 **Aujourd'hui** (en haut de la page Code) : objectif du jour (5 extraits OU 20 raccourcis par défaut, réglable), série de jours consécutifs avec au moins une session, et défi du jour (1 extrait, 1 commande, 5 raccourcis), le même toute la journée (date locale).
@@ -35,9 +36,9 @@ Au premier passage, un bandeau présente les pages et le mode reconnaissance ; i
 
 Filtres : difficulté, thème (tag) et recherche par titre en Code / Commandes, difficulté en Raccourcis ; les derniers filtres de chaque page sont retenus. « Mes points faibles » (Raccourcis) tire 70 % de raccourcis ratés ou lents et 30 % au hasard ; « Privilégier mes caractères ratés » (Code / Commandes) fait sortir plus souvent les extraits riches en caractères ratés ; après un exercice de tutoriel, « Revoir mes erreurs » reprend les raccourcis manqués.
 
-Le site s'ouvre en mode sombre ; le bouton en haut à droite passe en mode clair, et le choix est retenu.
+Le style s'appuie sur Bootstrap 5.3 (CSS seulement, installé par npm et intégré par Vite, aucun CDN), aux couleurs de l'application. Sous 992 px de large, les onglets se replient derrière le bouton « Menu ». Le site s'ouvre en mode sombre ; le bouton en haut à droite passe en mode clair, et le choix est retenu.
 
-Les résultats sont enregistrés dans le navigateur (localStorage : `vstr:sessions:v1`, `vstr:theme:v1`, `vstr:prefs:v1` pour les filtres, l'objectif du jour et le bandeau d'accueil, `vstr:srs:v1` pour les boîtes de Leitner, reconstruites depuis l'historique si elles manquent). Ils restent après un rechargement, mais sont propres à ce navigateur : l'export JSON de la page Statistiques sert à les sauvegarder ou à les reprendre ailleurs.
+Les résultats sont enregistrés dans le navigateur (localStorage : `vstr:sessions:v1`, `vstr:theme:v1`, `vstr:prefs:v1` pour les filtres, l'objectif du jour et le bandeau d'accueil, `vstr:srs:v1` pour les boîtes de Leitner, reconstruites depuis l'historique si elles manquent, `vstr:quiz:v1` pour les résultats et records du quiz, à part des sessions de frappe). Ils restent après un rechargement, mais sont propres à ce navigateur : l'export JSON de la page Statistiques sert à les sauvegarder ou à les reprendre ailleurs.
 
 Clavier : Tab insère l'indentation attendue, Retour arrière corrige, Ctrl+Retour arrière efface un mot, Échap recommence (sauf en examen), Entrée passe à la suite.
 
@@ -57,12 +58,13 @@ npm run multi
   Réseau local (Wi-Fi) : http://192.168.1.20:4173/#/multi
 ```
 
-Chaque joueur ouvre l'adresse « Réseau local » dans Chrome ou Edge, choisit un pseudo, crée ou rejoint un salon, clique « Je suis prêt » ; le maître du salon lance la course. Options : `npm run multi:serve -- --port 4180` (sans reconstruire, autre port), `--host 127.0.0.1` (ce PC seulement). En développement : `npm run multi:serve` dans un terminal et `npm run dev` dans un autre (Vite relaie `/ws` vers le port 4173).
+Chaque joueur ouvre l'adresse « Réseau local » dans Chrome ou Edge, choisit un pseudo, crée ou rejoint un salon (« Course de frappe » ou « Quiz »), clique « Je suis prêt » ; le maître du salon lance la partie. Options : `npm run multi:serve -- --port 4180` (sans reconstruire, autre port), `--host 127.0.0.1` (ce PC seulement). En développement : `npm run multi:serve` dans un terminal et `npm run dev` dans un autre (Vite relaie `/ws` vers le port 4173).
 
 - **Pare-feu Windows** : à la première ouverture, Windows demande d'autoriser Node.js. Coche **Réseaux privés** seulement, jamais « Réseaux publics ». Le Wi-Fi utilisé doit être déclaré « privé » dans Windows.
 - **Jamais sur Internet** : pas de redirection de port sur la box, pas de serveur public. Le serveur vise un réseau local de confiance (maison, salle de classe) : il limite la taille des messages (4 Ko), le nombre de connexions et le débit (20 messages par seconde), valide strictement chaque message et refuse les pages d'un autre site, mais ce n'est pas un anti-triche : il vérifie seulement la vraisemblance (350 mots/min au plus, durée annoncée à ±1,5 s de celle qu'il mesure, rien avant le départ).
 - **Même version partout** : le serveur désigne le texte par son identifiant, chaque navigateur le prend dans son propre catalogue. Tous les PC doivent ouvrir l'application servie par le serveur (c'est le cas avec l'adresse « Réseau local »).
 - **Déroulé** : arriver pendant une course fait de toi un spectateur jusqu'à la suivante ; partir (ou perdre la connexion plus de 15 secondes) compte comme « parti » sans bloquer les autres ; une coupure de moins de 15 secondes garde ta place. Si le maître du salon part, la main passe au joueur suivant ; il peut aussi la donner.
+- **Quiz en salon** : une question n'est jamais envoyée avec sa réponse ; la bonne réponse n'arrive qu'à la révélation. Les jokers se jouent une fois par partie et seul leur auteur en voit l'effet. En Mort subite, les joueurs encore en jeu sont classés devant. Le résultat est enregistré avec les résultats de quiz (avec le rang) mais ne compte pas pour les records solo.
 - **Historique** : chaque course terminée est enregistrée dans ton navigateur comme une session normale, avec un champ `multi` (`raceId`, rang, nombre de joueurs). Les statistiques les excluent par défaut (case « Inclure les courses multijoueur ») ; l'historique les marque « course multi, 2e sur 4 ». Le serveur ne garde rien.
 - **Accessibilité** : feux et compte à rebours annoncés une fois (« Départ dans 3 secondes », « Partez ! »), puis seulement les arrivées, les abandons, le début des 45 dernières secondes et le nouveau meneur (au plus toutes les 10 secondes) ; animations coupées avec `prefers-reduced-motion`.
 
@@ -89,18 +91,19 @@ Accessibilité de l'examen : le temps restant est annoncé aux lecteurs d'écran
 ## Organisation
 
 ```
-data/        extraits, commandes, raccourcis et tutoriels (JSON) ; format dans data/README.md
+data/        extraits, commandes, raccourcis, tutoriels et questions du quiz (quiz/) en JSON ; format dans data/README.md
 scripts/     validate-data.ts
 server/      serveur multijoueur facultatif (Node : fichiers de dist/ + WebSocket, lit data/ sans le modifier)
 src/
   data/      schéma et validateurs (partagés avec le script), chargement des JSON
   storage/   repository.ts : SEULE couche d'accès aux données et à la sauvegarde
-  engine/    logique pure, testée : frappe, combinaisons de touches, métriques, sessions, examen (exam.ts), Keyboard Lock (keyboard-lock.ts)
-  net/       multijoueur : protocole et validation, salon et classement, horloge, interpolation (purs, partagés avec server/), client WebSocket
-  modes/     écrans Code / Commandes, Tutoriels, Raccourcis, Examen, Multijoueur (partagés : shortcut-drill.ts, typing-editor.ts)
+  engine/    logique pure, testée : frappe, combinaisons de touches, métriques, sessions, examen (exam.ts), Keyboard Lock (keyboard-lock.ts), quiz (quiz.ts : modes, points, jokers, réponses tapées)
+  net/       multijoueur : protocole et validation, salon et classement, partie de quiz (quiz-game.ts), horloge, interpolation (purs, partagés avec server/), client WebSocket
+  modes/     écrans Code / Commandes, Tutoriels, Raccourcis, Examen, Quiz, Multijoueur (partagés : shortcut-drill.ts, typing-editor.ts, quiz-board.ts)
   stats/     agrégations, graphique SVG, page Statistiques
   ui/        helpers DOM, coloration Prism, libellés, styles
 docs/        plan (00-plan.md) et rétro-ingénierie de TypeRacer
+fusion/      analyse, plan et récapitulatif de la fusion avec CodeDuel (quiz et Bootstrap)
 ```
 
 Pour brancher un backend plus tard : fournir une autre implémentation de l'interface `Repository` (`src/storage/repository.ts`). Les écrans n'ont pas à changer. Le serveur multijoueur n'en est pas un : il ne stocke rien, l'historique reste dans chaque navigateur.

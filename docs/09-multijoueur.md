@@ -1,5 +1,7 @@
 # Multijoueur : guide d'essai sur deux vrais PC
 
+Depuis la fusion avec CodeDuel (Phase 9), un salon joue soit une course de frappe, soit un quiz. Le protocole est passé en version 2 : tous les PC doivent ouvrir l'application servie par le même serveur, une page restée en version 1 est refusée.
+
 Ce guide sert à vérifier le mode multijoueur dans les conditions réelles : deux PC Windows (ou plus) sur le même réseau local. Les tests automatiques (`npm run check`) couvrent la logique et le serveur avec des clients simulés, et la page a été essayée avec trois navigateurs sur une même machine ; **rien n'a encore été essayé sur deux vrais PC, en Wi-Fi, avec le pare-feu Windows, un clavier suisse ou un lecteur d'écran**. C'est l'objet de cette liste.
 
 ## 1. Préparer le PC serveur
@@ -48,6 +50,20 @@ Cocher au fur et à mesure ; noter le navigateur, la version de Windows et le ty
 | 12 | Fermer l'onglet du maître du salon dans le salon | La main passe à l'autre joueur |
 | 13 | Arrêter le serveur (Ctrl+C) | « Serveur multijoueur injoignable » avec l'aide, après environ 15 s de tentatives |
 
+### Quiz en salon
+
+| # | Action | Résultat attendu |
+|---|---|---|
+| Q1 | PC 1 crée un salon, choisit « Quiz », une catégorie, 5 questions, mode Classique | Le salon affiche « Quiz » et la catégorie sur le PC 2 |
+| Q2 | Les deux sont prêts, le maître lance | « Début imminent », puis la même question en même temps sur les deux écrans, avec le même compte à rebours |
+| Q3 | PC 2 répond vite, PC 1 attend | Chez PC 1, PC 2 est marqué « a répondu » ; la bonne réponse n'est montrée à personne avant la révélation |
+| Q4 | PC 1 joue le 50/50 | Deux mauvaises réponses disparaissent chez PC 1 seulement ; le joker est grisé jusqu'à la fin de la partie |
+| Q5 | Laisser passer le temps sans répondre | Révélation : bonne réponse marquée, « Temps écoulé » chez PC 1, points de chacun dans le tableau, puis question suivante |
+| Q6 | Dernière question | Classement final identique sur les deux PC ; « Revanche » ramène au salon |
+| Q7 | Fin de partie, puis page Quiz sur chaque PC | « Victoire ! Tu termines 1er sur 2. » (ou « 2e sur 2 ») ; les records solo de la page Quiz n'ont pas changé ; le résultat figure dans l'export JSON de la page Statistiques (champ `multi` du résultat de quiz) |
+| Q8 | Refaire en Mort subite, PC 2 se trompe exprès | PC 2 est éliminé et regarde la suite ; PC 1, encore en jeu, est classé devant |
+| Q9 | Couper le Wi-Fi du PC 2 5 s pendant une question | Retour dans la même partie, sur la question en cours |
+
 ## 3. Accessibilité à vérifier à la main
 
 - **Clavier seul** : Tab jusqu'au pseudo, aux salons, « Je suis prêt », « Lancer la course » ; au départ, la zone de frappe a le focus ; Maj+Tab en sort.
@@ -60,3 +76,4 @@ Cocher au fur et à mesure ; noter le navigateur, la version de Windows et le ty
 - Il garde les salons en mémoire ; **rien n'est écrit sur le disque**. Chaque joueur enregistre sa propre course dans son navigateur.
 - Il vérifie la vraisemblance (350 mots/min au plus, durée annoncée à ±1,5 s de la sienne, pas de progression avant le départ) mais **n'est pas un anti-triche** : entre amis sur un réseau de confiance seulement.
 - Reprise après coupure : 15 s, tant que l'onglet reste ouvert (recharger la page crée un nouveau joueur).
+- En quiz, il tire les questions dans `data/quiz/`, garde les bonnes réponses, mesure lui-même le temps de réponse, calcule les jokers 50/50 et Indice et compte les points. Il annonce au démarrage le nombre de questions chargées (« 688 questions de quiz (29 catégories) »).
