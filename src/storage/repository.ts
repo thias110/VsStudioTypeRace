@@ -1,15 +1,17 @@
 // The ONLY data access layer: training content and saved sessions both go through
 // `Repository`. Today: JSON bundled by Vite + the browser's localStorage. A future
 // backend only has to provide another implementation; the screens do not change.
-import { bundledShortcuts, bundledTutorials, bundledTypingItems } from '../data/catalog.ts';
+import { bundledQuizCategories, bundledShortcuts, bundledTutorials, bundledTypingItems } from '../data/catalog.ts';
 import { IDES } from '../data/schema.ts';
-import type { CommandModule, Ide, Shortcut, SnippetLanguage, Tutorial, TypingItem } from '../data/schema.ts';
+import type { CommandModule, Ide, QuizCategory, Shortcut, SnippetLanguage, Tutorial, TypingItem } from '../data/schema.ts';
 import { isDayKey } from '../engine/day.ts';
 import { boundedGoalValue } from '../engine/daily.ts';
 import type { DifficultyFilter } from '../engine/filters.ts';
 import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
 import { EXAM_MINUTES } from '../engine/exam.ts';
 import type { ExamKind, ExamMinutes } from '../engine/exam.ts';
+import { QUIZ_COUNTS, isQuizModeId } from '../engine/quiz.ts';
+import type { QuizModeId } from '../engine/quiz.ts';
 import { MAX_STORED_BIGRAMS, PACE_CHECKPOINTS } from '../engine/typing.ts';
 import type { BigramLog } from '../engine/typing.ts';
 import type { StatsFilter } from '../stats/aggregate.ts';
@@ -78,6 +80,28 @@ export interface ShortcutSessionResult {
 
 export type SessionResult = TypingSessionResult | ShortcutSessionResult;
 
+/** A finished quiz game (kept apart from the typing sessions: not in the speed statistics). */
+export interface QuizResult {
+  id: string;
+  /** ISO date of the end of the game. */
+  date: string;
+  /** A category id, or QUIZ_MIX_ALL / QUIZ_MIX_CFPT. */
+  category: string;
+  mode: QuizModeId;
+  questions: number;
+  correct: number;
+  score: number;
+  /** Longest run of right answers. */
+  bestStreak: number;
+  /** Day key (YYYY-MM-DD) when the game was the challenge of the day. */
+  daily?: string;
+  /** Multiplayer game: final rank among the players. */
+  multi?: { rank: number; players: number };
+}
+
+/** Oldest results are dropped above this. */
+export const MAX_QUIZ_RESULTS = 1000;
+
 export type Theme = 'dark' | 'light';
 
 /** Last filters of the Code and Commandes screens. Every field is optional. */
@@ -119,6 +143,13 @@ export interface DailyPreferences {
   shortcuts?: number;
 }
 
+/** Last settings of the Quiz screen. */
+export interface QuizPreferences {
+  category?: string;
+  mode?: QuizModeId;
+  count?: number;
+}
+
 /** Multiplayer page: the name and the last room settings. */
 export interface MultiPreferences {
   name?: string;
@@ -132,6 +163,7 @@ export interface Preferences {
   daily?: DailyPreferences;
   exam?: ExamPreferences;
   multi?: MultiPreferences;
+  quiz?: QuizPreferences;
   /** Filters of the Statistiques page. */
   stats?: Partial<StatsFilter>;
   /** First-visit banner: closed for good once `dismissed` is true. */
@@ -176,6 +208,14 @@ export interface Repository {
   getSrs(): Promise<SrsState>;
   /** Stores the boxes (after each answer of a review). False when the storage is full or blocked. */
   saveSrs(state: SrsState): Promise<boolean>;
+  /** Quiz categories: languages first, then CFPT modules. */
+  listQuizCategories(): Promise<QuizCategory[]>;
+  /** Saves a finished quiz game. Never rejects: false when the storage is full or blocked. */
+  saveQuizResult(result: QuizResult): Promise<boolean>;
+  /** Oldest first. */
+  listQuizResults(): Promise<QuizResult[]>;
+  /** Forgets the quiz results only (the typing history is kept). */
+  clearQuizResults(): Promise<void>;
 }
 
 // ----- validation of what localStorage gives back (edited by hand, older app, other tab…) -----
@@ -340,6 +380,38 @@ function statsPreferences(x: unknown): Partial<StatsFilter> | undefined {
   };
 }
 
+function isCount(x: unknown, max: number): x is number {
+  return Number.isInteger(x) && (x as number) >= 0 && (x as number) <= max;
+}
+
+/** True when `x` has every field the Quiz screen reads, with the right type and bounds. */
+export function isQuizResult(x: unknown): x is QuizResult {
+  if (!isObject(x)) return false;
+  const multi = x.multi;
+  return (
+    isString(x.id) && x.id.length <= 64 &&
+    isString(x.date) && !Number.isNaN(Date.parse(x.date)) &&
+    isString(x.category) && x.category.length <= 64 &&
+    isQuizModeId(x.mode) &&
+    isCount(x.questions, 1000) && x.questions >= 1 &&
+    isCount(x.correct, x.questions) &&
+    isCount(x.score, 10_000_000) &&
+    isCount(x.bestStreak, x.questions) &&
+    (x.daily === undefined || isDayKey(x.daily)) &&
+    (multi === undefined ||
+      (isObject(multi) && isCount(multi.players, 100) && multi.players >= 1 && isCount(multi.rank, multi.players) && multi.rank >= 1))
+  );
+}
+
+function quizPreferences(x: unknown): QuizPreferences | undefined {
+  if (!isObject(x)) return undefined;
+  return {
+    ...pick(x, 'category', (v) => isString(v) && v.length <= 64),
+    ...pick(x, 'mode', isQuizModeId),
+    ...pick(x, 'count', (v) => (QUIZ_COUNTS as readonly unknown[]).includes(v)),
+  };
+}
+
 /** Keeps only the known fields with the right type (the stored value may be edited, or older). */
 export function sanitizePreferences(x: unknown): Preferences {
   if (!isObject(x)) return {};
@@ -356,6 +428,8 @@ export function sanitizePreferences(x: unknown): Preferences {
   if (exam) out.exam = exam;
   const multi = multiPreferences(x.multi);
   if (multi) out.multi = multi;
+  const quiz = quizPreferences(x.quiz);
+  if (quiz) out.quiz = quiz;
   const stats = statsPreferences(x.stats);
   if (stats) out.stats = stats;
   if (isObject(x.onboarding)) out.onboarding = pick(x.onboarding, 'dismissed', (v) => typeof v === 'boolean');
@@ -366,6 +440,7 @@ const STORAGE_KEY = 'vstr:sessions:v1';
 const THEME_KEY = 'vstr:theme:v1';
 const PREFS_KEY = 'vstr:prefs:v1';
 const SRS_KEY = 'vstr:srs:v1';
+const QUIZ_KEY = 'vstr:quiz:v1';
 
 /** Bundled content + localStorage. `storage` is injectable for tests. */
 export function createLocalRepository(storage: Storage = window.localStorage): Repository {
@@ -423,6 +498,26 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
       storage.removeItem(SRS_KEY);
     } catch {
       // Blocked storage: nothing was stored either.
+    }
+  }
+
+  /** Saved quiz results; malformed entries are skipped. */
+  function readQuiz(): QuizResult[] {
+    try {
+      const raw = storage.getItem(QUIZ_KEY);
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter(isQuizResult) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeQuiz(results: QuizResult[]): boolean {
+    try {
+      storage.setItem(QUIZ_KEY, JSON.stringify(results.slice(-MAX_QUIZ_RESULTS)));
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -489,6 +584,22 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
     },
     async saveSrs(state) {
       return writeSrs(state);
+    },
+    async listQuizCategories() {
+      return bundledQuizCategories();
+    },
+    async saveQuizResult(result) {
+      return writeQuiz([...readQuiz(), result]);
+    },
+    async listQuizResults() {
+      return readQuiz();
+    },
+    async clearQuizResults() {
+      try {
+        storage.removeItem(QUIZ_KEY);
+      } catch {
+        // Blocked storage: nothing was stored either.
+      }
     },
     getTheme: readTheme,
     getPreferences: readPreferences,

@@ -652,6 +652,86 @@ caption { text-align: left; font-weight: 700; padding: 10px 0 4px; }
 .goal-field { display: inline-flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--graphite); }
 input.goal-input { width: 7em; }
 
+/* ----- Bootstrap buttons in our colours (.btn-ink = black/white action, .btn-outline-ink = neutral) ----- */
+.btn { --bs-btn-font-weight: 550; --bs-btn-border-radius: var(--radius-key); }
+.btn-ink {
+  --bs-btn-color: var(--on-ink);
+  --bs-btn-bg: var(--ink);
+  --bs-btn-border-color: var(--ink);
+  --bs-btn-hover-color: var(--on-ink);
+  --bs-btn-hover-bg: var(--ink-hover);
+  --bs-btn-hover-border-color: var(--ink-hover);
+  --bs-btn-active-color: var(--on-ink);
+  --bs-btn-active-bg: var(--ink-hover);
+  --bs-btn-active-border-color: var(--ink-hover);
+  --bs-btn-disabled-color: var(--on-ink);
+  --bs-btn-disabled-bg: var(--ink);
+  --bs-btn-disabled-border-color: var(--ink);
+}
+.btn-outline-ink {
+  --bs-btn-color: var(--ink);
+  --bs-btn-bg: var(--surface);
+  --bs-btn-border-color: var(--rule);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-hover-bg: var(--surface);
+  --bs-btn-hover-border-color: var(--ink);
+  --bs-btn-active-color: var(--on-ink);
+  --bs-btn-active-bg: var(--ink);
+  --bs-btn-active-border-color: var(--ink);
+  --bs-btn-disabled-color: var(--ink);
+  --bs-btn-disabled-bg: var(--surface);
+  --bs-btn-disabled-border-color: var(--rule);
+}
+/* Our focus ring (3px of ink) instead of Bootstrap's blue glow. */
+.btn:focus-visible, .btn-check:focus-visible + .btn, .form-select:focus, .form-control:focus {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: none;
+  border-color: var(--ink);
+}
+.form-select, .form-control { background-color: var(--surface); color: var(--ink); border-color: var(--rule); }
+.form-control::placeholder { color: var(--graphite); }
+
+/* ----- quiz ----- */
+.quiz-field { max-width: 32rem; }
+.quiz-mode-card small { font-weight: 400; opacity: 0.85; }
+.quiz-play-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.quiz-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-bottom: 8px; }
+.quiz-counter { font-weight: 650; }
+.quiz-seconds { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 20px; }
+.quiz-status { margin-left: auto; color: var(--graphite); font-weight: 600; }
+.quiz-timer { --bs-progress-height: 8px; --bs-progress-bg: var(--rule-soft); --bs-progress-bar-bg: var(--ink); margin-bottom: 18px; }
+.quiz-timer .progress-bar { transition: none; }
+.quiz-timer.hurry { --bs-progress-bar-bg: var(--red); }
+.quiz-category { color: var(--graphite); font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.quiz-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
+.quiz-question { font-size: 26px; font-weight: 700; margin: 0 0 14px; }
+.quiz-question:focus { outline: none; }
+.quiz-code { background: var(--slab); color: var(--slab-text); border-radius: var(--radius-slab); overflow: auto; margin-bottom: 10px; max-width: 100%; }
+.quiz-code .code { font-size: 16px; padding: 16px 20px; }
+.quiz-source { color: var(--graphite); margin: 0 0 14px; }
+.quiz-option { width: 100%; height: 100%; text-align: left; display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; white-space: normal; }
+.quiz-key { flex: none; width: 26px; height: 26px; border: 1px solid currentColor; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.quiz-option-text { overflow-wrap: anywhere; }
+.quiz-option { --bs-btn-disabled-opacity: 0.55; }
+.quiz-option.is-picked { border-color: var(--ink); border-width: 2px; }
+.quiz-option.is-removed { text-decoration: line-through; --bs-btn-disabled-opacity: 0.35; }
+/* Revealed: Bootstrap draws disabled buttons from these variables. */
+.quiz-option.is-correct { --bs-btn-disabled-bg: var(--green-wash); --bs-btn-disabled-border-color: var(--green); --bs-btn-disabled-color: var(--ink); --bs-btn-disabled-opacity: 1; border-width: 2px; }
+.quiz-option.is-wrong { --bs-btn-disabled-bg: var(--red-wash); --bs-btn-disabled-border-color: var(--red); --bs-btn-disabled-color: var(--ink); --bs-btn-disabled-opacity: 1; border-width: 2px; }
+.quiz-option.is-correct .quiz-key { background: var(--green); border-color: var(--green); color: var(--on-ink); }
+.quiz-option.is-wrong .quiz-key { background: var(--red); border-color: var(--red); color: var(--on-red); }
+.quiz-typed { max-width: 32rem; }
+.quiz-typed.is-correct .form-control { border-color: var(--green); border-width: 2px; }
+.quiz-typed.is-wrong .form-control { border-color: var(--red); border-width: 2px; }
+.quiz-hint { margin: 8px 0 0; font-weight: 600; }
+.quiz-jokers { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 6px; }
+.quiz-jokers .btn.used { text-decoration: line-through; }
+.quiz-feedback { min-height: 1.5em; font-weight: 650; margin: 10px 0 0; }
+.quiz-feedback.good { color: var(--green); }
+.quiz-feedback.bad { color: var(--red); }
+.quiz-readout { margin: 12px 0 18px; }
+
 /* ----- syntax colours (VS Code Dark+) on the slab ----- */
 .token.comment, .token.prolog, .token.doctype, .token.cdata { color: #6a9955; }
 .token.keyword, .token.boolean, .token.constant, .token.tag, .token.important, .token.null, .token.nil { color: #569cd6; }

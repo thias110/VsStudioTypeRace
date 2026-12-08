@@ -47,6 +47,22 @@ export const TYPED_ANSWER_MAX_LENGTH = 60;
 export const QUIZ_COUNTS = [5, 10, 15, 20] as const;
 export const DEFAULT_QUIZ_COUNT = 10;
 
+/** Pseudo-categories: every question, or every CFPT module. */
+export const QUIZ_MIX_ALL = 'mix';
+export const QUIZ_MIX_CFPT = 'mix-cfpt';
+
+/** Questions of a category choice: one category, or a mix. Unknown id: none. */
+export function quizPool<Q>(categories: readonly { id: string; group: string; questions: readonly Q[] }[], choice: string): Q[] {
+  if (choice === QUIZ_MIX_ALL) return categories.flatMap((c) => c.questions);
+  if (choice === QUIZ_MIX_CFPT) return categories.filter((c) => c.group === 'cfpt').flatMap((c) => c.questions);
+  return [...(categories.find((c) => c.id === choice)?.questions ?? [])];
+}
+
+/** Category of a question, from its id ("quiz-<category>-<n>"). */
+export function quizCategoryOf(questionId: string): string {
+  return questionId.replace(/^quiz-/, '').replace(/-\d+$/, '');
+}
+
 /** A question as stored in data/quiz/ (the right answer is the first of `answers`). */
 export interface QuizSourceQuestion {
   id: string;

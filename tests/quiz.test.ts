@@ -11,7 +11,11 @@ import {
   jokerApplies,
   jokerRemovals,
   normalizeAnswer,
+  QUIZ_MIX_ALL,
+  QUIZ_MIX_CFPT,
   pickQuestions,
+  quizCategoryOf,
+  quizPool,
   prepareQuestion,
   questionCount,
   quizStandings,
@@ -167,5 +171,23 @@ describe('standings', () => {
       { id: 'c', name: 'Bea', score: 500 },
     ]);
     expect(r.map((p) => [p.id, p.rank])).toEqual([['b', 1], ['c', 2], ['a', 2]]);
+  });
+});
+
+describe('pools', () => {
+  const cats = [
+    { id: 'php', group: 'langage', questions: ['p1', 'p2'] },
+    { id: 'm114', group: 'cfpt', questions: ['m1'] },
+    { id: 'm426', group: 'cfpt', questions: ['n1', 'n2'] },
+  ];
+  it('picks a category or a mix', () => {
+    expect(quizPool(cats, 'php')).toEqual(['p1', 'p2']);
+    expect(quizPool(cats, QUIZ_MIX_ALL)).toHaveLength(5);
+    expect(quizPool(cats, QUIZ_MIX_CFPT)).toEqual(['m1', 'n1', 'n2']);
+    expect(quizPool(cats, 'nope')).toEqual([]);
+  });
+  it('reads the category of a question id', () => {
+    expect(quizCategoryOf('quiz-m114-007')).toBe('m114');
+    expect(quizCategoryOf('quiz-js-001')).toBe('js');
   });
 });
