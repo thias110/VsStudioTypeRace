@@ -1,0 +1,260 @@
+{
+  "id": "css",
+  "name": "CSS",
+  "group": "langage",
+  "color": "#33A9DC",
+  "questions": [
+    {
+      "id": "quiz-css-001",
+      "question": "Que signifie CSS ?",
+      "answers": [
+        "Cascading Style Sheets",
+        "Cascading Script Sheets",
+        "Computer Style Sheets",
+        "Creative Styling System"
+      ]
+    },
+    {
+      "id": "quiz-css-002",
+      "question": "Quel sélecteur cible l'élément avec id=\"menu\" ?",
+      "answers": [
+        "#menu",
+        ".menu",
+        "menu",
+        "*menu"
+      ]
+    },
+    {
+      "id": "quiz-css-003",
+      "question": "Quelle propriété change la couleur du texte ?",
+      "answers": [
+        "color",
+        "font-color",
+        "text-color",
+        "foreground"
+      ]
+    },
+    {
+      "id": "quiz-css-004",
+      "question": "Quelle propriété définit l'espace INTÉRIEUR entre le contenu et la bordure ?",
+      "answers": [
+        "padding",
+        "margin",
+        "gap",
+        "border-spacing"
+      ]
+    },
+    {
+      "id": "quiz-css-005",
+      "question": "Quel sélecteur a la plus forte spécificité ?",
+      "answers": [
+        "#titre",
+        ".titre.sous",
+        "h1.titre",
+        "body h1.titre"
+      ]
+    },
+    {
+      "id": "quiz-css-006",
+      "question": "Quelle unité est relative à la taille de police de l'élément racine ?",
+      "answers": [
+        "rem",
+        "em",
+        "px",
+        "vh"
+      ]
+    },
+    {
+      "id": "quiz-css-007",
+      "question": "Quelle valeur de position fixe un élément par rapport à la fenêtre ?",
+      "answers": [
+        "fixed",
+        "absolute",
+        "sticky",
+        "relative"
+      ]
+    },
+    {
+      "id": "quiz-css-008",
+      "question": "Dans un conteneur flex (flex-direction: row), quelle propriété aligne les éléments verticalement ?",
+      "answers": [
+        "align-items",
+        "justify-content",
+        "justify-items",
+        "vertical-align"
+      ]
+    },
+    {
+      "id": "quiz-css-009",
+      "question": "Quelle règle adapte le style selon la taille d'écran ?",
+      "answers": [
+        "@media",
+        "@screen",
+        "@responsive",
+        "@viewport"
+      ]
+    },
+    {
+      "id": "quiz-css-010",
+      "question": "Quelle pseudo-classe s'applique au survol de la souris ?",
+      "answers": [
+        ":hover",
+        ":focus",
+        ":active",
+        ":over"
+      ]
+    },
+    {
+      "id": "quiz-css-011",
+      "question": "De quelle couleur est le texte ?",
+      "code": "p { color: red; }\n.info { color: green; }\n#note { color: blue; }\n\n<p class=\"info\" id=\"note\">Texte</p>",
+      "answers": [
+        "blue",
+        "red",
+        "green",
+        "Noir (par défaut)"
+      ]
+    },
+    {
+      "id": "quiz-css-012",
+      "question": "Quelle déclaration active une grille CSS ?",
+      "answers": [
+        "display: grid",
+        "grid: on",
+        "layout: grid",
+        "display: table"
+      ]
+    },
+    {
+      "id": "quiz-css-013",
+      "question": "Quel sélecteur cible les éléments avec class=\"btn\" ?",
+      "answers": [
+        ".btn",
+        "#btn",
+        "btn",
+        "[btn]"
+      ]
+    },
+    {
+      "id": "quiz-css-014",
+      "question": "Quelle propriété définit l'espace EXTÉRIEUR d'un élément ?",
+      "answers": [
+        "margin",
+        "padding",
+        "border",
+        "outline"
+      ]
+    },
+    {
+      "id": "quiz-css-015",
+      "question": "Quelle propriété change la police d'écriture ?",
+      "answers": [
+        "font-family",
+        "font-style",
+        "font-variant",
+        "font-face"
+      ]
+    },
+    {
+      "id": "quiz-css-016",
+      "question": "Que fait box-sizing: border-box ?",
+      "answers": [
+        "width inclut padding et bordure",
+        "width inclut padding, bordure et marge",
+        "width exclut padding et bordure",
+        "width inclut seulement le padding"
+      ]
+    },
+    {
+      "id": "quiz-css-017",
+      "question": "Quelle propriété arrondit les coins ?",
+      "answers": [
+        "border-radius",
+        "corner-radius",
+        "border-round",
+        "round-corner"
+      ]
+    },
+    {
+      "id": "quiz-css-018",
+      "question": "Quelle déclaration masque le contenu qui dépasse ?",
+      "answers": [
+        "overflow: hidden",
+        "display: none",
+        "visibility: hidden",
+        "clip-path: none"
+      ]
+    },
+    {
+      "id": "quiz-css-019",
+      "question": "Quelle différence entre display: none et visibility: hidden ?",
+      "answers": [
+        "none retire la place, hidden la garde",
+        "hidden retire la place, none la garde",
+        "Les deux retirent la place occupée",
+        "Les deux gardent la place occupée"
+      ]
+    },
+    {
+      "id": "quiz-css-020",
+      "question": "Quelle propriété gère la superposition des éléments positionnés ?",
+      "answers": [
+        "z-index",
+        "order",
+        "layer",
+        "position"
+      ]
+    },
+    {
+      "id": "quiz-css-021",
+      "question": "En flexbox (row), quelle propriété aligne verticalement les éléments ?",
+      "answers": [
+        "align-items",
+        "justify-content",
+        "vertical-align",
+        "text-align"
+      ]
+    },
+    {
+      "id": "quiz-css-022",
+      "question": "Comment déclarer une variable CSS ?",
+      "answers": [
+        "--couleur: red;",
+        "$couleur: red;",
+        "@couleur: red;",
+        "var(--couleur): red;"
+      ]
+    },
+    {
+      "id": "quiz-css-023",
+      "question": "Comment utiliser la variable --couleur ?",
+      "answers": [
+        "var(--couleur)",
+        "$(--couleur)",
+        "attr(--couleur)",
+        "env(--couleur)"
+      ]
+    },
+    {
+      "id": "quiz-css-024",
+      "question": "Que cible ce sélecteur ?",
+      "code": "nav > a { … }",
+      "answers": [
+        "Les <a> enfants directs de <nav>",
+        "Tous les <a> descendants de <nav>",
+        "Le <a> placé juste après <nav>",
+        "Les <a> frères suivants de <nav>"
+      ]
+    },
+    {
+      "id": "quiz-css-025",
+      "question": "Quelle propriété anime en douceur le changement d'une valeur ?",
+      "answers": [
+        "transition",
+        "transform",
+        "will-change",
+        "translate"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "id": "m321",
+  "name": "M321 — Systèmes distribués : JWT & RabbitMQ",
+  "group": "cfpt",
+  "color": "#a855f7",
+  "badge": "M321",
+  "questions": [
+    {
+      "id": "quiz-m321-001",
+      "question": "Pourquoi une session PHP ne fonctionne-t-elle pas avec deux instances du backend ?",
+      "answers": [
+        "La session est stockée dans le conteneur qui l'a créée",
+        "Le cookie PHPSESSID n'est envoyé qu'à la première instance",
+        "Traefik supprime les cookies quand il alterne les instances",
+        "Chaque instance chiffre la session avec une clé différente"
+      ]
+    },
+    {
+      "id": "quiz-m321-002",
+      "question": "Quelles sont les trois parties d'un JWT ?",
+      "answers": [
+        "En-tête, payload, signature",
+        "En-tête, payload, clé secrète",
+        "En-tête, signature, date d'expiration",
+        "Payload, clé publique, signature"
+      ]
+    },
+    {
+      "id": "quiz-m321-003",
+      "question": "Quel caractère sépare les trois parties d'un JWT ?",
+      "answers": [
+        "Un point (.)",
+        "Une virgule (,)",
+        "Deux-points (:)",
+        "Une barre oblique (/)"
+      ]
+    },
+    {
+      "id": "quiz-m321-004",
+      "question": "Le payload d'un JWT est-il secret ?",
+      "answers": [
+        "Non : il est signé mais pas chiffré, donc lisible",
+        "Oui : il est chiffré avec la clé JWT_SECRET en HS256",
+        "Oui : seule la signature permet de le décoder en clair",
+        "Non : mais il est chiffré dès qu'on utilise RS256"
+      ]
+    },
+    {
+      "id": "quiz-m321-005",
+      "question": "Quel encodage est utilisé pour les parties d'un JWT ?",
+      "answers": [
+        "base64url, sans = final",
+        "base64 standard avec = final",
+        "base64url chiffré par AES",
+        "hexadécimal en minuscules"
+      ]
+    },
+    {
+      "id": "quiz-m321-006",
+      "question": "Pour un jeton valable 1 heure, que vaut exp ?",
+      "answers": [
+        "iat + 3600",
+        "iat + 3 600 000",
+        "iat + 60",
+        "iat × 3600"
+      ]
+    },
+    {
+      "id": "quiz-m321-007",
+      "question": "Pourquoi la deuxième instance accepte-t-elle un jeton qu'elle n'a pas émis ?",
+      "answers": [
+        "Elle vérifie la signature avec la même JWT_SECRET",
+        "Elle retrouve le jeton dans la table des sessions partagée",
+        "Elle interroge la première instance via Traefik pour valider",
+        "Elle déchiffre le payload avec la clé publique de l'émetteur"
+      ]
+    },
+    {
+      "id": "quiz-m321-008",
+      "question": "Une requête arrive sans jeton valide sur une route protégée. Quel code HTTP ?",
+      "answers": [
+        "401",
+        "403",
+        "400",
+        "407"
+      ]
+    },
+    {
+      "id": "quiz-m321-009",
+      "question": "Un utilisateur au rôle user tente de supprimer un post. Quel code HTTP ?",
+      "answers": [
+        "403",
+        "401",
+        "405",
+        "409"
+      ]
+    },
+    {
+      "id": "quiz-m321-010",
+      "question": "Que fait la ligne substr($authHeader, 7) ?",
+      "code": "$authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';\nif (!str_starts_with($authHeader, 'Bearer ')) {\n    return false;\n}\n$token = substr($authHeader, 7);",
+      "answers": [
+        "Elle retire le préfixe « Bearer » pour garder le jeton",
+        "Elle garde les 7 premiers caractères de l'en-tête",
+        "Elle retire l'en-tête du JWT jusqu'au premier point",
+        "Elle retire « Authorization: » devant la valeur reçue"
+      ]
+    },
+    {
+      "id": "quiz-m321-011",
+      "question": "Que fait cette fonction ?",
+      "code": "function generateJWT(array $payload, int $duree = 3600): string\n{\n    $payload['iat'] = time();\n    $payload['exp'] = time() + $duree;\n    return JWT::encode($payload, getenv('JWT_SECRET'), 'HS256');\n}",
+      "answers": [
+        "Elle ajoute iat et exp puis signe le jeton en HS256",
+        "Elle ajoute iat et exp puis chiffre le jeton en HS256",
+        "Elle ajoute iat et exp puis vérifie la signature HS256",
+        "Elle ajoute iat et exp puis signe le jeton en RS256"
+      ]
+    },
+    {
+      "id": "quiz-m321-012",
+      "question": "Que retourne validateJWT() si le jeton est expiré ou mal signé ?",
+      "code": "try {\n    return (array) JWT::decode($token,\n        new Key(getenv('JWT_SECRET'), 'HS256'));\n} catch (Throwable $e) {\n    return false;\n}",
+      "answers": [
+        "false",
+        "null",
+        "true",
+        "Le payload décodé"
+      ]
+    },
+    {
+      "id": "quiz-m321-013",
+      "question": "Quel en-tête HTTP le frontend envoie-t-il pour transmettre le jeton ?",
+      "answers": [
+        "Authorization: Bearer <jeton>",
+        "Authentication: Bearer <jeton>",
+        "Authorization: Basic <jeton>",
+        "Cookie: Authorization=<jeton>"
+      ]
+    },
+    {
+      "id": "quiz-m321-014",
+      "question": "Une fois le labo JWT terminé, où se trouve l'état « qui est connecté » ?",
+      "answers": [
+        "Dans le jeton, côté client",
+        "Dans la session PHP de l'instance 1",
+        "Dans le cache de Traefik",
+        "Dans la base, table Sessions"
+      ]
+    },
+    {
+      "id": "quiz-m321-015",
+      "question": "Que signifie RBAC ?",
+      "answers": [
+        "Contrôle d'accès basé sur les rôles",
+        "Contrôle d'accès basé sur les attributs",
+        "Contrôle d'accès basé sur l'adresse IP",
+        "Contrôle d'accès basé sur les listes"
+      ]
+    },
+    {
+      "id": "quiz-m321-016",
+      "question": "Quelle est la différence entre authentification et autorisation ?",
+      "answers": [
+        "Authentification : qui vous êtes ; autorisation : ce que vous pouvez faire",
+        "Authentification : ce que vous pouvez faire ; autorisation : qui vous êtes",
+        "Authentification : ce que vous savez ; autorisation : ce que vous possédez",
+        "Authentification : côté client ; autorisation : uniquement côté serveur"
+      ]
+    },
+    {
+      "id": "quiz-m321-017",
+      "question": "À quoi sert un refresh token ?",
+      "answers": [
+        "Obtenir un nouveau jeton d'accès sans se reconnecter",
+        "Prolonger la validité d'un jeton en modifiant son exp",
+        "Régénérer la clé JWT_SECRET sans redémarrer le backend",
+        "Recharger le payload du jeton depuis la base de données"
+      ]
+    },
+    {
+      "id": "quiz-m321-018",
+      "question": "InstaCFPT veut « Se connecter avec le compte de l'école ». Quelle solution convient ?",
+      "answers": [
+        "Déléguer à un fournisseur d'identité OpenID Connect",
+        "Importer les comptes de l'école dans la table Users",
+        "Partager la JWT_SECRET de l'école avec InstaCFPT",
+        "Partager les sessions PHP avec le serveur de l'école"
+      ]
+    },
+    {
+      "id": "quiz-m321-019",
+      "question": "Pourquoi Authorization est-il nommé explicitement dans le middleware CORS de Traefik ?",
+      "answers": [
+        "Le joker * ne couvre pas l'en-tête Authorization",
+        "Authorization est un en-tête simple que CORS ignore",
+        "Traefik retire les en-têtes non nommés en HTTP/2",
+        "Le navigateur n'envoie Authorization qu'en HTTPS"
+      ]
+    },
+    {
+      "id": "quiz-m321-020",
+      "question": "Que fait ce bloc dans docker-compose.yml ?",
+      "code": "backend:\n  build: ./backend\n  deploy:\n    replicas: 2",
+      "answers": [
+        "Il lance deux instances du backend, alternées par Traefik",
+        "Il lance un backend et une copie de secours inactive",
+        "Il lance deux backends qui partagent un même conteneur",
+        "Il lance deux instances, chacune sur un port hôte différent"
+      ]
+    },
+    {
+      "id": "quiz-m321-021",
+      "question": "RabbitMQ : des messages sont envoyés sans aucun consommateur. Que deviennent-ils ?",
+      "answers": [
+        "Ils restent en file à l'état Ready",
+        "Ils attendent dans l'exchange",
+        "Ils expirent à la fin du délai d'ack par défaut",
+        "Ils reviennent au producteur"
+      ]
+    },
+    {
+      "id": "quiz-m321-022",
+      "question": "Que faut-il pour qu'un message survive à un redémarrage de RabbitMQ ?",
+      "code": "$msg = new AMQPMessage('Hello World!', ['delivery_mode' => 2]);\n$channel->basic_publish($msg, '', 'hello');",
+      "answers": [
+        "File durable et message en delivery_mode 2",
+        "File durable seulement, sans option message",
+        "Message persistant dans une file non durable",
+        "Exchange durable et consommateur en auto-ack"
+      ]
+    },
+    {
+      "id": "quiz-m321-023",
+      "question": "Que fait un exchange de type fanout ?",
+      "code": "$channel->exchange_declare('logs', 'fanout', false, false, false);\n$channel->basic_publish($msg, 'logs');",
+      "answers": [
+        "Il copie le message dans chaque file liée",
+        "Il route selon la clé de routage exacte",
+        "Il route selon un motif avec * et #",
+        "Il distribue les messages en round-robin aux files"
+      ]
+    },
+    {
+      "id": "quiz-m321-024",
+      "question": "On publie sur un exchange qui n'a aucune file liée. Que se passe-t-il ?",
+      "answers": [
+        "Le message est perdu, l'exchange ne stocke rien",
+        "Le message attend dans l'exchange qu'une file soit liée",
+        "RabbitMQ crée une file par défaut et l'y dépose",
+        "Le message est renvoyé au producteur avec un nack"
+      ]
+    },
+    {
+      "id": "quiz-m321-025",
+      "question": "Dans le docker-compose de RabbitMQ, à quoi sert le port 15672 ?",
+      "code": "rabbitmq:\n  image: rabbitmq:3.13-management\n  ports:\n    - \"5672:5672\"\n    - \"15672:15672\"",
+      "answers": [
+        "L'interface web de gestion",
+        "Le protocole AMQP des clients",
+        "Le protocole AMQP chiffré en TLS",
+        "L'API de clustering entre nœuds"
+      ]
+    }
+  ]
+}

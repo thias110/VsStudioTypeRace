@@ -1,0 +1,259 @@
+{
+  "id": "slim",
+  "name": "Slim (PHP)",
+  "group": "langage",
+  "color": "#65a30d",
+  "questions": [
+    {
+      "id": "quiz-slim-001",
+      "question": "Qu'est-ce que Slim ?",
+      "answers": [
+        "Un micro-framework PHP",
+        "Un moteur de templates PHP",
+        "Un ORM pour PHP",
+        "Un serveur HTTP en PHP"
+      ]
+    },
+    {
+      "id": "quiz-slim-002",
+      "question": "Comment installe-t-on Slim 4 ?",
+      "answers": [
+        "composer require slim/slim",
+        "composer install slim/slim",
+        "composer require slim/framework",
+        "pecl install slim"
+      ]
+    },
+    {
+      "id": "quiz-slim-003",
+      "question": "Comment crée-t-on l'application dans Slim 4 ?",
+      "answers": [
+        "AppFactory::create()",
+        "AppFactory::getInstance()",
+        "App::create()",
+        "Slim::createApp()"
+      ]
+    },
+    {
+      "id": "quiz-slim-004",
+      "question": "Quelle méthode déclare une route répondant aux requêtes GET ?",
+      "answers": [
+        "$app->get()",
+        "$app->route(\"GET\")",
+        "$app->on(\"get\")",
+        "$app->listen(\"get\")"
+      ]
+    },
+    {
+      "id": "quiz-slim-005",
+      "question": "Que reçoit un handler de route Slim 4 ?",
+      "answers": [
+        "$request, $response, $args",
+        "$request, $response, $next",
+        "$request, $handler",
+        "$req, $res, $params"
+      ]
+    },
+    {
+      "id": "quiz-slim-006",
+      "question": "Comment récupérer {id} dans cette route ?",
+      "code": "$app->get('/users/{id}', function ($request, $response, $args) {\n    // ???\n});",
+      "answers": [
+        "$args['id']",
+        "$_GET['id']",
+        "$request->id",
+        "$response['id']"
+      ]
+    },
+    {
+      "id": "quiz-slim-007",
+      "question": "Comment écrire dans le corps de la réponse ?",
+      "answers": [
+        "$response->getBody()->write($txt)",
+        "$response->getBody()->append($txt)",
+        "$response->withBody($txt)",
+        "$response->write($txt)"
+      ]
+    },
+    {
+      "id": "quiz-slim-008",
+      "question": "Quelle méthode démarre l'application Slim ?",
+      "answers": [
+        "$app->run()",
+        "$app->start()",
+        "$app->listen()",
+        "$app->serve()"
+      ]
+    },
+    {
+      "id": "quiz-slim-009",
+      "question": "Sur quel standard PSR reposent les objets Request et Response ?",
+      "answers": [
+        "PSR-7",
+        "PSR-4",
+        "PSR-12",
+        "PSR-3"
+      ]
+    },
+    {
+      "id": "quiz-slim-010",
+      "question": "Quel standard PSR définit les middlewares utilisés par Slim 4 ?",
+      "answers": [
+        "PSR-15",
+        "PSR-7",
+        "PSR-11",
+        "PSR-1"
+      ]
+    },
+    {
+      "id": "quiz-slim-011",
+      "question": "Quelle méthode regroupe plusieurs routes sous un même préfixe ?",
+      "answers": [
+        "$app->group()",
+        "$app->prefix()",
+        "$app->bundle()",
+        "$app->namespace()"
+      ]
+    },
+    {
+      "id": "quiz-slim-012",
+      "question": "Comment indiquer qu'une réponse contient du JSON ?",
+      "answers": [
+        "->withHeader('Content-Type', 'application/json')",
+        "->withAttribute('Content-Type', 'application/json')",
+        "->setHeader('Content-Type', 'application/json')",
+        "->withHeader('Accept', 'application/json')"
+      ]
+    },
+    {
+      "id": "quiz-slim-013",
+      "question": "Quelle méthode déclare une route POST ?",
+      "answers": [
+        "$app->post()",
+        "$app->put()",
+        "$app->send()",
+        "$app->create()"
+      ]
+    },
+    {
+      "id": "quiz-slim-014",
+      "question": "Quelle méthode déclare une route pour une liste de verbes HTTP choisis ?",
+      "answers": [
+        "$app->map(['GET', 'POST'], …)",
+        "$app->any(['GET', 'POST'], …)",
+        "$app->route(['GET', 'POST'], …)",
+        "$app->group(['GET', 'POST'], …)"
+      ]
+    },
+    {
+      "id": "quiz-slim-015",
+      "question": "Comment récupérer les données d'un formulaire POST ?",
+      "answers": [
+        "$request->getParsedBody()",
+        "$request->getBody()",
+        "$request->getQueryParams()",
+        "$request->getAttribute('body')"
+      ]
+    },
+    {
+      "id": "quiz-slim-016",
+      "question": "Comment lire ?page=2 dans l'URL ?",
+      "answers": [
+        "$request->getQueryParams()",
+        "$args['page']",
+        "$request->getParsedBody()",
+        "$request->getAttribute('page')"
+      ]
+    },
+    {
+      "id": "quiz-slim-017",
+      "question": "Comment renvoyer un code HTTP 404 ?",
+      "answers": [
+        "$response->withStatus(404)",
+        "$response->setStatus(404)",
+        "$response->withHeader(404)",
+        "http_response_code(404)"
+      ]
+    },
+    {
+      "id": "quiz-slim-018",
+      "question": "Pourquoi utilise-t-on withHeader() et pas setHeader() ?",
+      "answers": [
+        "Les objets PSR-7 sont immuables",
+        "Les objets PSR-7 sont des singletons",
+        "setHeader() est réservé aux middlewares",
+        "setHeader() est déprécié depuis PHP 8"
+      ]
+    },
+    {
+      "id": "quiz-slim-019",
+      "question": "Quel middleware Slim gère et affiche les erreurs ?",
+      "answers": [
+        "$app->addErrorMiddleware()",
+        "$app->addRoutingMiddleware()",
+        "$app->addDebugMiddleware()",
+        "$app->addExceptionHandler()"
+      ]
+    },
+    {
+      "id": "quiz-slim-020",
+      "question": "Quel middleware décode automatiquement un corps JSON ?",
+      "answers": [
+        "$app->addBodyParsingMiddleware()",
+        "$app->addJsonParsingMiddleware()",
+        "$app->addRoutingMiddleware()",
+        "$app->addContentLengthMiddleware()"
+      ]
+    },
+    {
+      "id": "quiz-slim-021",
+      "question": "Comment ajouter un middleware à toute l'application ?",
+      "answers": [
+        "$app->add($mw)",
+        "$app->use($mw)",
+        "$app->middleware($mw)",
+        "$app->group($mw)"
+      ]
+    },
+    {
+      "id": "quiz-slim-022",
+      "question": "Quel fichier Composer faut-il inclure au début de index.php ?",
+      "answers": [
+        "require __DIR__ . '/../vendor/autoload.php';",
+        "require __DIR__ . '/../vendor/slim/slim.php';",
+        "require __DIR__ . '/../composer.json';",
+        "require __DIR__ . '/../vendor/composer.php';"
+      ]
+    },
+    {
+      "id": "quiz-slim-023",
+      "question": "Quelle implémentation PSR-7 est souvent installée avec Slim 4 ?",
+      "answers": [
+        "slim/psr7",
+        "guzzle/psr",
+        "psr/http-message",
+        "slim/middleware"
+      ]
+    },
+    {
+      "id": "quiz-slim-024",
+      "question": "Quel standard PSR décrit les conteneurs d'injection de dépendances ?",
+      "answers": [
+        "PSR-11",
+        "PSR-7",
+        "PSR-15",
+        "PSR-4"
+      ]
+    },
+    {
+      "id": "quiz-slim-025",
+      "question": "Vers quel dossier pointe généralement la racine web d'un projet Slim ?",
+      "answers": [
+        "public/",
+        "vendor/",
+        "src/",
+        "routes/"
+      ]
+    }
+  ]
+}

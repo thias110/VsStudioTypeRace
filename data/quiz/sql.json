@@ -1,0 +1,260 @@
+{
+  "id": "sql",
+  "name": "SQL",
+  "group": "langage",
+  "color": "#29A3C2",
+  "questions": [
+    {
+      "id": "quiz-sql-001",
+      "question": "Quelle commande récupère des données d'une table ?",
+      "answers": [
+        "SELECT",
+        "GET",
+        "FETCH",
+        "EXTRACT"
+      ]
+    },
+    {
+      "id": "quiz-sql-002",
+      "question": "Quelle clause filtre les lignes avant tout regroupement ?",
+      "answers": [
+        "WHERE",
+        "HAVING",
+        "FILTER",
+        "GROUP BY"
+      ]
+    },
+    {
+      "id": "quiz-sql-003",
+      "question": "Quelle clause trie les résultats ?",
+      "answers": [
+        "ORDER BY",
+        "SORT BY",
+        "GROUP BY",
+        "ARRANGE BY"
+      ]
+    },
+    {
+      "id": "quiz-sql-004",
+      "question": "Quel mot-clé supprime les doublons dans un SELECT ?",
+      "answers": [
+        "DISTINCT",
+        "DIFFERENT",
+        "SINGLE",
+        "NO DUPLICATE"
+      ]
+    },
+    {
+      "id": "quiz-sql-005",
+      "question": "Quelle clause filtre les groupes après un GROUP BY ?",
+      "answers": [
+        "HAVING",
+        "WHERE",
+        "FILTER",
+        "LIMIT"
+      ]
+    },
+    {
+      "id": "quiz-sql-006",
+      "question": "Quelle jointure ne retourne que les lignes ayant une correspondance dans les deux tables ?",
+      "answers": [
+        "INNER JOIN",
+        "LEFT JOIN",
+        "FULL OUTER JOIN",
+        "CROSS JOIN"
+      ]
+    },
+    {
+      "id": "quiz-sql-007",
+      "question": "Quel joker de LIKE représente zéro, un ou plusieurs caractères ?",
+      "answers": [
+        "%",
+        "_",
+        "*",
+        "?"
+      ]
+    },
+    {
+      "id": "quiz-sql-008",
+      "question": "Quelle commande ajoute une nouvelle ligne ?",
+      "answers": [
+        "INSERT INTO",
+        "UPDATE ... SET",
+        "ALTER TABLE ADD",
+        "APPEND INTO"
+      ]
+    },
+    {
+      "id": "quiz-sql-009",
+      "question": "Comment tester si une colonne vaut NULL ?",
+      "answers": [
+        "IS NULL",
+        "= NULL",
+        "LIKE NULL",
+        "IN (NULL)"
+      ]
+    },
+    {
+      "id": "quiz-sql-010",
+      "question": "Que retourne cette requête ?",
+      "code": "SELECT COUNT(*) FROM users;",
+      "answers": [
+        "Le nombre de lignes de users",
+        "Le nombre de valeurs non NULL",
+        "Le nombre de colonnes de users",
+        "Toutes les lignes de users"
+      ]
+    },
+    {
+      "id": "quiz-sql-011",
+      "question": "Quelle contrainte identifie de manière unique chaque ligne d'une table ?",
+      "answers": [
+        "PRIMARY KEY",
+        "FOREIGN KEY",
+        "INDEX",
+        "CHECK"
+      ]
+    },
+    {
+      "id": "quiz-sql-012",
+      "question": "Quelle commande modifie des lignes existantes ?",
+      "answers": [
+        "UPDATE",
+        "ALTER TABLE",
+        "MODIFY",
+        "CHANGE"
+      ]
+    },
+    {
+      "id": "quiz-sql-013",
+      "question": "Quelle commande supprime certaines lignes selon une condition ?",
+      "answers": [
+        "DELETE FROM",
+        "DROP ROWS",
+        "TRUNCATE WHERE",
+        "REMOVE FROM"
+      ]
+    },
+    {
+      "id": "quiz-sql-014",
+      "question": "Quelle commande supprime une table entière (structure comprise) ?",
+      "answers": [
+        "DROP TABLE",
+        "DELETE TABLE",
+        "TRUNCATE TABLE",
+        "REMOVE TABLE"
+      ]
+    },
+    {
+      "id": "quiz-sql-015",
+      "question": "Quelle fonction calcule une moyenne ?",
+      "answers": [
+        "AVG()",
+        "MEAN()",
+        "AVERAGE()",
+        "MEDIAN()"
+      ]
+    },
+    {
+      "id": "quiz-sql-016",
+      "question": "Quelle clause limite le nombre de résultats en MySQL ?",
+      "answers": [
+        "LIMIT",
+        "TOP",
+        "ROWNUM",
+        "MAXROWS"
+      ]
+    },
+    {
+      "id": "quiz-sql-017",
+      "question": "Quelle contrainte référence la clé primaire d'une autre table ?",
+      "answers": [
+        "FOREIGN KEY",
+        "PRIMARY KEY",
+        "UNIQUE KEY",
+        "CHECK"
+      ]
+    },
+    {
+      "id": "quiz-sql-018",
+      "question": "Que retourne un LEFT JOIN ?",
+      "answers": [
+        "Toutes les lignes de gauche, même sans correspondance",
+        "Seulement les lignes qui ont une correspondance",
+        "Toutes les lignes de droite, même sans correspondance",
+        "Toutes les lignes des deux tables, même sans correspondance"
+      ]
+    },
+    {
+      "id": "quiz-sql-019",
+      "question": "Quelle clause regroupe des lignes pour calculer des agrégats ?",
+      "answers": [
+        "GROUP BY",
+        "ORDER BY",
+        "HAVING",
+        "DISTINCT"
+      ]
+    },
+    {
+      "id": "quiz-sql-020",
+      "question": "Quel opérateur teste si une valeur est dans une liste ?",
+      "answers": [
+        "IN",
+        "BETWEEN",
+        "LIKE",
+        "CONTAINS"
+      ]
+    },
+    {
+      "id": "quiz-sql-021",
+      "question": "Quel opérateur teste une plage de valeurs ?",
+      "answers": [
+        "BETWEEN",
+        "IN",
+        "RANGE",
+        "FROM … TO"
+      ]
+    },
+    {
+      "id": "quiz-sql-022",
+      "question": "Quelle commande crée une table ?",
+      "answers": [
+        "CREATE TABLE",
+        "ALTER TABLE",
+        "INSERT TABLE",
+        "DEFINE TABLE"
+      ]
+    },
+    {
+      "id": "quiz-sql-023",
+      "question": "Quelle commande ajoute une colonne à une table existante ?",
+      "answers": [
+        "ALTER TABLE … ADD",
+        "UPDATE TABLE … ADD",
+        "INSERT INTO … COLUMN",
+        "MODIFY TABLE … ADD"
+      ]
+    },
+    {
+      "id": "quiz-sql-024",
+      "question": "Que retourne cette requête ?",
+      "code": "SELECT nom FROM users WHERE nom LIKE 'A%';",
+      "answers": [
+        "Les noms commençant par A",
+        "Les noms se terminant par A",
+        "Les noms contenant au moins un A",
+        "Les noms égaux à \"A%\""
+      ]
+    },
+    {
+      "id": "quiz-sql-025",
+      "question": "À quoi sert AS dans une requête SELECT ?",
+      "answers": [
+        "Donner un alias à une colonne ou une table",
+        "Renommer définitivement la colonne dans la table",
+        "Indiquer la colonne à utiliser pour le tri",
+        "Filtrer les lignes selon une condition"
+      ]
+    }
+  ]
+}

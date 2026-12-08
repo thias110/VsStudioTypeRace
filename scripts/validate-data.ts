@@ -1,6 +1,6 @@
 // Validates every JSON file in data/. Run with: npm run validate-data
 // Exits with code 1 on the first run that finds any error.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   CATEGORIES,
@@ -12,6 +12,8 @@ import {
   validateCommand,
   validateShortcut,
   validateSnippet,
+  validateQuizCategory,
+  validateQuizQuestion,
   validateTutorial,
 } from '../src/data/schema.ts';
 import type { Shortcut, Tutorial } from '../src/data/schema.ts';
@@ -23,6 +25,8 @@ const MIN_COMMANDS = 15;
 const MIN_SHORTCUTS = 40;
 const MIN_CATEGORIES = 5;
 const MIN_TUTORIALS = 6;
+/** A default quiz game has 10 questions. */
+const MIN_QUIZ_QUESTIONS = 10;
 
 let errorCount = 0;
 const seenIds = new Map<string, string>();
@@ -143,6 +147,32 @@ for (const ide of IDES) {
   const taught = new Set((items as Tutorial[]).flatMap((t) => (Array.isArray(t.steps) ? t.steps.map((s) => s.shortcut) : [])));
   console.log(`  ${rel} : ${items.length} leçons, ${taught.size} raccourcis enseignés sur ${shortcutIds.size}`);
 }
+
+console.log('Quiz');
+const quizDir = join(DATA_DIR, 'quiz');
+const quizFiles = existsSync(quizDir) ? readdirSync(quizDir).filter((f) => f.endsWith('.json')).sort() : [];
+if (quizFiles.length === 0) fail('quiz/', 'aucune catégorie');
+let quizTotal = 0;
+let quizUnsourced = 0;
+for (const file of quizFiles) {
+  const rel = `quiz/${file}`;
+  const fileId = file.replace(/\.json$/, '');
+  let cat: unknown;
+  try {
+    cat = JSON.parse(readFileSync(join(quizDir, file), 'utf8'));
+  } catch (e) {
+    fail(rel, `JSON invalide : ${(e as Error).message}`);
+    continue;
+  }
+  for (const err of validateQuizCategory(cat, fileId)) fail(rel, err);
+  const questions = (cat as { questions?: unknown }).questions;
+  if (!Array.isArray(questions)) continue;
+  checkItems(rel, questions, (x) => validateQuizQuestion(x, fileId));
+  if (questions.length < MIN_QUIZ_QUESTIONS) fail(rel, `${questions.length} questions, minimum ${MIN_QUIZ_QUESTIONS}`);
+  quizTotal += questions.length;
+  quizUnsourced += questions.filter((q) => !(q as { source?: unknown })?.source).length;
+}
+console.log(`  ${quizFiles.length} catégories, ${quizTotal} questions (${quizUnsourced} non sourcées)`);
 
 if (errorCount > 0) {
   console.error(`\n${errorCount} erreur(s).`);

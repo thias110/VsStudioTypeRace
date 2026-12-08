@@ -1,0 +1,200 @@
+{
+  "id": "tests",
+  "name": "M450 — Plan de tests",
+  "group": "cfpt",
+  "color": "#0891b2",
+  "badge": "TEST",
+  "questions": [
+    {
+      "id": "quiz-tests-001",
+      "question": "Quel document concerne l'EXÉCUTION des tests et non leur préparation ?",
+      "answers": [
+        "Le journal de tests",
+        "Le plan de tests",
+        "Le cas de test",
+        "La procédure de test"
+      ]
+    },
+    {
+      "id": "quiz-tests-002",
+      "question": "Que contient un cas de test ?",
+      "answers": [
+        "Les conditions, les données et le résultat attendu",
+        "Les conditions, les données et le résultat obtenu",
+        "Les étapes numérotées à suivre pour exécuter le test",
+        "Les exigences couvertes et le bilan de la campagne"
+      ]
+    },
+    {
+      "id": "quiz-tests-003",
+      "question": "Que décrit une procédure de test ?",
+      "answers": [
+        "Les étapes numérotées pour exécuter le test",
+        "Les données d'entrée et le résultat attendu",
+        "Les écarts constatés entre attendu et obtenu",
+        "Les exigences couvertes par la campagne de tests"
+      ]
+    },
+    {
+      "id": "quiz-tests-004",
+      "question": "Que contient une fiche d'anomalie ?",
+      "answers": [
+        "Un défaut constaté pendant l'exécution",
+        "Un écart prévu entre deux versions du cahier",
+        "Une exigence qui n'est couverte par aucun test",
+        "Une donnée de test invalide utilisée exprès"
+      ]
+    },
+    {
+      "id": "quiz-tests-005",
+      "question": "Qu'est-ce qu'une situation nominale ?",
+      "answers": [
+        "Un usage normal avec des données valides",
+        "Un usage avec des données invalides attendues",
+        "Un usage aux valeurs limites du domaine",
+        "Un usage prévu qui doit afficher un message d'erreur"
+      ]
+    },
+    {
+      "id": "quiz-tests-006",
+      "question": "L'affichage mobile s'active sous 768 px. Quelles largeurs tester en valeurs limites ?",
+      "answers": [
+        "767 px et 768 px",
+        "768 px et 769 px",
+        "320 px et 1920 px",
+        "700 px et 800 px"
+      ]
+    },
+    {
+      "id": "quiz-tests-007",
+      "question": "Une note doit être entre 1 et 5 étoiles. Quelles valeurs testent les limites ?",
+      "answers": [
+        "0, 1, 5 et 6",
+        "1 et 5 seulement",
+        "1, 2, 4 et 5",
+        "0 et 6 seulement"
+      ]
+    },
+    {
+      "id": "quiz-tests-008",
+      "question": "Pourquoi pas de colonne « résultat obtenu » dans ce plan de tests ?",
+      "answers": [
+        "Les tests ne sont pas exécutés dans cette activité",
+        "Le résultat obtenu figure déjà dans le cas de test",
+        "Le résultat obtenu va seulement dans la fiche d'anomalie",
+        "Le plan de tests est rempli par le client après livraison"
+      ]
+    },
+    {
+      "id": "quiz-tests-009",
+      "question": "Une exigence du cahier des charges est imprécise. Que faire ?",
+      "answers": [
+        "Signaler l'ambiguïté et questionner le commanditaire",
+        "Choisir la règle la plus logique et l'appliquer au test",
+        "Tester les deux interprétations sans rien signaler",
+        "Retirer l'exigence du tableau de couverture"
+      ]
+    },
+    {
+      "id": "quiz-tests-010",
+      "question": "Comment vérifier que les mots de passe sont protégés en base (T2) ?",
+      "answers": [
+        "Lire le code et la base : password_hash, rien en clair",
+        "Se connecter avec le bon puis avec un mauvais mot de passe",
+        "Vérifier que le champ du formulaire est de type password",
+        "Vérifier que la connexion se fait en HTTPS sur le login"
+      ]
+    },
+    {
+      "id": "quiz-tests-011",
+      "question": "Avec quelle donnée teste-t-on la résistance aux injections SQL au login ?",
+      "answers": [
+        "' OR '1'='1",
+        "<script>alert(1)</script>",
+        "admin@exemple.ch",
+        "../../etc/passwd"
+      ]
+    },
+    {
+      "id": "quiz-tests-012",
+      "question": "Que signifie un formulaire « sticky » ?",
+      "answers": [
+        "Il garde les valeurs saisies après une erreur",
+        "Il reste visible en haut lors du défilement",
+        "Il mémorise les saisies dans un cookie",
+        "Il se resoumet tout seul après correction"
+      ]
+    },
+    {
+      "id": "quiz-tests-013",
+      "question": "À quelle question répond le mandat ?",
+      "answers": [
+        "Pourquoi et pour quoi développer l'application ?",
+        "Que doit respecter ou permettre l'application ?",
+        "Comment tester chaque fonctionnalité livrée ?",
+        "Quelles technologies utiliser pour l'application ?"
+      ]
+    },
+    {
+      "id": "quiz-tests-014",
+      "question": "À quelle question répond le cahier des charges ?",
+      "answers": [
+        "Que doit respecter ou permettre l'application ?",
+        "Pourquoi et pour quoi développer l'application ?",
+        "Quels tests prouvent que l'application fonctionne ?",
+        "Quand et par qui l'application sera-t-elle livrée ?"
+      ]
+    },
+    {
+      "id": "quiz-tests-015",
+      "question": "Un exemple du cahier des charges montre un cas particulier. Comment l'utiliser ?",
+      "answers": [
+        "Pour comprendre le comportement, sans en tirer de nouvelle exigence",
+        "Comme une règle générale à appliquer à tous les cas similaires",
+        "Comme le résultat attendu unique de tous les tests concernés",
+        "Comme une exigence supplémentaire à ajouter au tableau de couverture"
+      ]
+    },
+    {
+      "id": "quiz-tests-016",
+      "question": "À quoi sert le tableau de couverture ?",
+      "answers": [
+        "Relier chaque exigence à un ou plusieurs tests",
+        "Relier chaque test au défaut qu'il a révélé",
+        "Mesurer le pourcentage de lignes de code exécutées",
+        "Relier chaque exigence au développeur qui l'a codée"
+      ]
+    },
+    {
+      "id": "quiz-tests-017",
+      "question": "Qu'est-ce qu'un bon test selon le cours ?",
+      "answers": [
+        "Un tiers peut le rejouer et juger le résultat objectivement",
+        "Il passe à chaque exécution, quelle que soit la version testée",
+        "Il couvre plusieurs exigences à la fois pour gagner du temps",
+        "Son auteur peut le rejouer et juger du résultat selon son expérience"
+      ]
+    },
+    {
+      "id": "quiz-tests-018",
+      "question": "Comment vérifier la conformité du code à PSR-12 (T1) ?",
+      "code": "vendor/bin/phpcs --standard=PSR12 src public",
+      "answers": [
+        "Par analyse statique avec PHP_CodeSniffer",
+        "Par un test fonctionnel dans le navigateur",
+        "Par l'exécution des tests unitaires PHPUnit sur src/",
+        "Par la validation W3C du HTML généré"
+      ]
+    },
+    {
+      "id": "quiz-tests-019",
+      "question": "Un test identique à un autre avec un nouvel ID compte-t-il comme un nouveau test ?",
+      "answers": [
+        "Non, un doublon ne compte pas",
+        "Oui, chaque ID compte pour un test",
+        "Oui, s'il est exécuté par un autre testeur",
+        "Oui, s'il porte sur une autre page"
+      ]
+    }
+  ]
+}

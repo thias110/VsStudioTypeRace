@@ -1,0 +1,258 @@
+{
+  "id": "html",
+  "name": "HTML",
+  "group": "langage",
+  "color": "#E34F26",
+  "questions": [
+    {
+      "id": "quiz-html-001",
+      "question": "Que signifie HTML ?",
+      "answers": [
+        "HyperText Markup Language",
+        "HighText Machine Language",
+        "Hyperlink Text Markup Language",
+        "HyperText Modeling Language"
+      ]
+    },
+    {
+      "id": "quiz-html-002",
+      "question": "Quelle balise crée un lien hypertexte ?",
+      "answers": [
+        "<a>",
+        "<link>",
+        "<href>",
+        "<nav>"
+      ]
+    },
+    {
+      "id": "quiz-html-003",
+      "question": "Quelle balise représente le titre de plus haut niveau ?",
+      "answers": [
+        "<h1>",
+        "<h6>",
+        "<head>",
+        "<title>"
+      ]
+    },
+    {
+      "id": "quiz-html-004",
+      "question": "Quel attribut fournit un texte alternatif à une image ?",
+      "answers": [
+        "alt",
+        "title",
+        "src",
+        "desc"
+      ]
+    },
+    {
+      "id": "quiz-html-005",
+      "question": "Quelle balise crée une liste numérotée ?",
+      "answers": [
+        "<ol>",
+        "<ul>",
+        "<li>",
+        "<dl>"
+      ]
+    },
+    {
+      "id": "quiz-html-006",
+      "question": "Quelle est la déclaration de type de document HTML5 ?",
+      "answers": [
+        "<!DOCTYPE html>",
+        "<!DOCTYPE HTML5>",
+        "<html version=\"5\">",
+        "<?xml html5?>"
+      ]
+    },
+    {
+      "id": "quiz-html-007",
+      "question": "Quel élément sémantique contient les liens de navigation principaux ?",
+      "answers": [
+        "<nav>",
+        "<menu>",
+        "<navigation>",
+        "<links>"
+      ]
+    },
+    {
+      "id": "quiz-html-008",
+      "question": "Quel type d'input valide automatiquement une adresse e-mail ?",
+      "answers": [
+        "type=\"email\"",
+        "type=\"mail\"",
+        "type=\"text\"",
+        "type=\"address\""
+      ]
+    },
+    {
+      "id": "quiz-html-009",
+      "question": "Dans quelle partie du document se place la balise <title> ?",
+      "answers": [
+        "<head>",
+        "<body>",
+        "<header>",
+        "<footer>"
+      ]
+    },
+    {
+      "id": "quiz-html-010",
+      "question": "Quel attribut ouvre un lien dans un nouvel onglet ?",
+      "answers": [
+        "target=\"_blank\"",
+        "target=\"_self\"",
+        "target=\"_parent\"",
+        "rel=\"noopener\""
+      ]
+    },
+    {
+      "id": "quiz-html-011",
+      "question": "Quelle balise définit une ligne dans un tableau ?",
+      "answers": [
+        "<tr>",
+        "<td>",
+        "<th>",
+        "<row>"
+      ]
+    },
+    {
+      "id": "quiz-html-012",
+      "question": "Quel attribut rend un champ de formulaire obligatoire ?",
+      "answers": [
+        "required",
+        "mandatory",
+        "pattern",
+        "aria-required"
+      ]
+    },
+    {
+      "id": "quiz-html-013",
+      "question": "Quelle balise insère une image ?",
+      "answers": [
+        "<img>",
+        "<image>",
+        "<figure>",
+        "<pic>"
+      ]
+    },
+    {
+      "id": "quiz-html-014",
+      "question": "Quelle balise crée une liste à puces ?",
+      "answers": [
+        "<ul>",
+        "<ol>",
+        "<li>",
+        "<dl>"
+      ]
+    },
+    {
+      "id": "quiz-html-015",
+      "question": "Quel attribut de <a> indique la destination du lien ?",
+      "answers": [
+        "href",
+        "src",
+        "link",
+        "action"
+      ]
+    },
+    {
+      "id": "quiz-html-016",
+      "question": "Quelle balise crée un formulaire ?",
+      "answers": [
+        "<form>",
+        "<input>",
+        "<fieldset>",
+        "<submit>"
+      ]
+    },
+    {
+      "id": "quiz-html-017",
+      "question": "Quel élément associe un texte descriptif à un champ ?",
+      "answers": [
+        "<label>",
+        "<legend>",
+        "<caption>",
+        "<title>"
+      ]
+    },
+    {
+      "id": "quiz-html-018",
+      "question": "Quelle balise sert à créer un paragraphe ?",
+      "answers": [
+        "<p>",
+        "<para>",
+        "<text>",
+        "<br>"
+      ]
+    },
+    {
+      "id": "quiz-html-019",
+      "question": "Quel élément représente le contenu principal unique de la page ?",
+      "answers": [
+        "<main>",
+        "<section>",
+        "<body>",
+        "<article>"
+      ]
+    },
+    {
+      "id": "quiz-html-020",
+      "question": "Quel attribut de <form> définit l'URL de destination ?",
+      "answers": [
+        "action",
+        "method",
+        "target",
+        "href"
+      ]
+    },
+    {
+      "id": "quiz-html-021",
+      "question": "Quelle balise affiche une liste déroulante ?",
+      "answers": [
+        "<select>",
+        "<option>",
+        "<dropdown>",
+        "<menu>"
+      ]
+    },
+    {
+      "id": "quiz-html-022",
+      "question": "Quelle balise meta rend une page responsive sur mobile ?",
+      "answers": [
+        "<meta name=\"viewport\" …>",
+        "<meta name=\"responsive\" …>",
+        "<meta name=\"device\" …>",
+        "<meta http-equiv=\"viewport\" …>"
+      ]
+    },
+    {
+      "id": "quiz-html-023",
+      "question": "Quelle balise indique un texte de forte importance ?",
+      "answers": [
+        "<strong>",
+        "<b>",
+        "<em>",
+        "<important>"
+      ]
+    },
+    {
+      "id": "quiz-html-024",
+      "question": "Quel attribut peut être partagé par plusieurs éléments pour le style ?",
+      "answers": [
+        "class",
+        "id",
+        "name",
+        "key"
+      ]
+    },
+    {
+      "id": "quiz-html-025",
+      "question": "Quelle balise intègre une autre page web dans la page ?",
+      "answers": [
+        "<iframe>",
+        "<frame>",
+        "<include>",
+        "<import>"
+      ]
+    }
+  ]
+}

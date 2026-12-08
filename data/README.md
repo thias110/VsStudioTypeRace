@@ -119,6 +119,36 @@ Windows intercepte aussi les combinaisons avec la touche Windows, `Alt+Tab`, `Ct
 
 Une leçon ne crée aucun raccourci : elle ne fait que référencer ceux qui existent déjà avec leur source. Minimum : 6 leçons par IDE.
 
+## `quiz/<catégorie>.json` : questions du quiz
+
+Une catégorie par fichier (le nom du fichier = `id`). Converties une fois depuis CodeDuel (12 langages et 17 modules CFPT).
+
+```json
+{
+  "id": "m114",
+  "name": "M114 — Codage, compression, chiffrement",
+  "group": "cfpt",
+  "color": "#06b6d4",
+  "badge": "M114",
+  "questions": [
+    { "id": "quiz-m114-001", "question": "…", "code": "facultatif", "answers": ["bonne réponse", "faux", "faux", "faux"] },
+    { "id": "quiz-m114-002", "question": "…", "typed": ["réponse affichée", "variante acceptée"] }
+  ]
+}
+```
+
+| Champ | Règle |
+|---|---|
+| `group` | `langage` ou `cfpt` |
+| `color` | `#rrggbb` (pastille de la catégorie) |
+| `badge` | facultatif, 8 caractères au plus (sigle du module) |
+| `questions[].id` | unique dans tout `data/`, préfixé par `quiz-<catégorie>-` |
+| `answers` | choix multiple : 2 à 6 réponses distinctes, **la bonne en premier** (mélangées à l'affichage) |
+| `typed` | réponse tapée : la réponse affichée à la révélation puis les variantes ; majuscules, accents, espaces et ponctuation sont ignorés |
+| `source` | facultatif pour le quiz (URL https) ; une question sans source est affichée « non sourcée ». Les raccourcis et commandes, eux, gardent leur source obligatoire. |
+
+Une question a soit `answers`, soit `typed`. Minimum : 10 questions par catégorie.
+
 ## Extraits « style école »
 
 Le tag `ecole` marque les extraits écrits comme dans les cours du CFPT (relevé fait sur les projets de l'utilisateur en novembre 2026) : M223 (Slim 4 + `slim/php-view`, Active Record maison avec `AbstractModel`), 3M321 (API PHP sans framework, JWT avec `firebase/php-jwt`, Docker/Traefik/Prometheus), M295 (API REST PHP, fonctions en français), MSTest en C#. Le mode Code les propose seuls par défaut.

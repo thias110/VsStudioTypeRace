@@ -1,0 +1,249 @@
+{
+  "id": "m426",
+  "name": "M426 — Scrum & méthodes agiles",
+  "group": "cfpt",
+  "color": "#10b981",
+  "badge": "SCRM",
+  "questions": [
+    {
+      "id": "quiz-m426-001",
+      "question": "Qui ordonne et priorise le Product Backlog ?",
+      "answers": [
+        "Le Product Owner",
+        "Le Scrum Master",
+        "Les développeurs",
+        "Les parties prenantes"
+      ]
+    },
+    {
+      "id": "quiz-m426-002",
+      "question": "Quel est le rôle principal du Scrum Master ?",
+      "answers": [
+        "Faciliter, lever les obstacles, faire appliquer Scrum",
+        "Prioriser le backlog et accepter les stories terminées",
+        "Répartir les tâches et suivre l'avancement de chacun",
+        "Représenter le client et rédiger les user stories"
+      ]
+    },
+    {
+      "id": "quiz-m426-003",
+      "question": "Quelle est la durée maximale d'un sprint ?",
+      "answers": [
+        "Un mois",
+        "Deux semaines",
+        "Six semaines",
+        "Trois mois"
+      ]
+    },
+    {
+      "id": "quiz-m426-004",
+      "question": "Combien de temps dure au maximum le Daily Scrum ?",
+      "answers": [
+        "15 minutes",
+        "30 minutes",
+        "5 minutes",
+        "1 heure"
+      ]
+    },
+    {
+      "id": "quiz-m426-005",
+      "question": "À quoi sert la Sprint Review ?",
+      "answers": [
+        "Inspecter l'incrément avec les parties prenantes",
+        "Améliorer le fonctionnement de l'équipe entre développeurs",
+        "Sélectionner les éléments du prochain sprint",
+        "Valider la Definition of Done avec le Scrum Master"
+      ]
+    },
+    {
+      "id": "quiz-m426-006",
+      "question": "À quoi sert la Rétrospective ?",
+      "answers": [
+        "Améliorer la façon de travailler de l'équipe",
+        "Montrer l'incrément terminé aux parties prenantes",
+        "Sélectionner les stories du prochain sprint",
+        "Réestimer les stories restantes du backlog"
+      ]
+    },
+    {
+      "id": "quiz-m426-007",
+      "question": "Que contient le Sprint Backlog ?",
+      "answers": [
+        "Les éléments choisis et le plan pour les réaliser",
+        "Tous les éléments du produit, ordonnés par le Product Owner",
+        "Les stories terminées pendant le sprint et leurs critères",
+        "Les obstacles relevés au Daily et leur responsable"
+      ]
+    },
+    {
+      "id": "quiz-m426-008",
+      "question": "Quel est le format classique d'une user story ?",
+      "answers": [
+        "En tant que…, je veux…, afin de…",
+        "Étant donné…, quand…, alors…",
+        "Si…, alors…, sinon…",
+        "En tant que…, je dois…, avant le…"
+      ]
+    },
+    {
+      "id": "quiz-m426-009",
+      "question": "Laquelle est une user story bien formulée ?",
+      "answers": [
+        "En tant qu'utilisateur, je veux voir le nombre de tâches, afin de savoir ce qu'il me reste",
+        "En tant que développeur, je veux ajouter count() dans index.php, afin de compter les tâches",
+        "En tant qu'utilisateur, je veux le nombre de tâches",
+        "Je veux que index.php affiche le nombre de tâches restantes, afin de finir le sprint"
+      ]
+    },
+    {
+      "id": "quiz-m426-010",
+      "question": "Qu'est-ce que la Definition of Done ?",
+      "answers": [
+        "Des critères partagés pour qu'un élément soit terminé",
+        "Des critères propres à chaque story, fixés par le PO",
+        "La date de fin du sprint fixée au Sprint Planning",
+        "La liste des stories que l'équipe s'engage à livrer"
+      ]
+    },
+    {
+      "id": "quiz-m426-011",
+      "question": "Quelle condition fait typiquement partie de la Definition of Done du projet to-do ?",
+      "answers": [
+        "La stack démarre et un autre membre a fait la revue",
+        "Le développeur a testé sur son poste et pousse sur main",
+        "Le Product Owner a lu le code et validé le commit",
+        "Le Scrum Master a approuvé la MR de chaque développeur"
+      ]
+    },
+    {
+      "id": "quiz-m426-012",
+      "question": "Qu'est-ce qu'un critère d'acceptation ?",
+      "answers": [
+        "Une condition vérifiable pour que le PO accepte la story",
+        "Une condition commune à toutes les stories pour qu'elles soient finies",
+        "Une estimation en points validée par toute l'équipe",
+        "Une tâche technique à terminer avant la fin du sprint"
+      ]
+    },
+    {
+      "id": "quiz-m426-013",
+      "question": "Serpents et échelles : quel critère d'acceptation teste la règle d'arrivée exacte (arrivée = 25) ?",
+      "answers": [
+        "Sur la case 23 avec un 4, le pion reste sur la case 23",
+        "Sur la case 23 avec un 4, le pion gagne la partie",
+        "Sur la case 23 avec un 4, le pion s'arrête sur la case 25",
+        "Sur la case 23 avec un 4, le pion avance sur la case 27"
+      ]
+    },
+    {
+      "id": "quiz-m426-014",
+      "question": "Qu'est-ce que l'incrément en Scrum ?",
+      "answers": [
+        "Le résultat utilisable produit pendant le sprint",
+        "Les éléments ajoutés au Product Backlog pendant le sprint",
+        "Le nombre de points ajoutés à la vélocité",
+        "La liste des tâches terminées au Daily"
+      ]
+    },
+    {
+      "id": "quiz-m426-015",
+      "question": "À quoi sert le Planning Poker ?",
+      "answers": [
+        "Estimer les stories en équipe, en relatif",
+        "Estimer en heures le travail de chaque développeur",
+        "Prioriser les stories du backlog par vote d'équipe",
+        "Répartir les stories entre les développeurs"
+      ]
+    },
+    {
+      "id": "quiz-m426-016",
+      "question": "Que mesurent les story points ?",
+      "answers": [
+        "L'effort relatif d'une story",
+        "La durée en heures d'une story",
+        "La valeur métier d'une story",
+        "La priorité d'une story dans le backlog"
+      ]
+    },
+    {
+      "id": "quiz-m426-017",
+      "question": "Qu'est-ce que la vélocité d'une équipe ?",
+      "answers": [
+        "Les story points réalisés par sprint",
+        "Les points engagés au Sprint Planning",
+        "Les stories ajoutées au backlog par sprint",
+        "Les heures travaillées par sprint"
+      ]
+    },
+    {
+      "id": "quiz-m426-018",
+      "question": "Quels sont les trois piliers de Scrum ?",
+      "answers": [
+        "Transparence, inspection, adaptation",
+        "Engagement, courage, respect",
+        "Transparence, engagement, adaptation",
+        "Inspection, focus, ouverture"
+      ]
+    },
+    {
+      "id": "quiz-m426-019",
+      "question": "Que montre un burndown chart ?",
+      "answers": [
+        "Le travail restant au fil des jours du sprint",
+        "Le travail terminé cumulé au fil des sprints",
+        "La vélocité moyenne des derniers sprints",
+        "Le nombre de stories ajoutées pendant le sprint"
+      ]
+    },
+    {
+      "id": "quiz-m426-020",
+      "question": "Dans INVEST, que signifie le T ?",
+      "answers": [
+        "Testable",
+        "Terminée",
+        "Traçable",
+        "Temporelle"
+      ]
+    },
+    {
+      "id": "quiz-m426-021",
+      "question": "Que décide-t-on au Sprint Planning ?",
+      "answers": [
+        "L'objectif du sprint et les éléments à réaliser",
+        "Les améliorations de processus pour le sprint suivant",
+        "L'ordre définitif de tout le Product Backlog",
+        "L'acceptation de l'incrément du sprint précédent"
+      ]
+    },
+    {
+      "id": "quiz-m426-022",
+      "question": "Qui participe au Daily Scrum ?",
+      "answers": [
+        "Les développeurs de l'équipe",
+        "Le Product Owner seul",
+        "Toute l'équipe et le client",
+        "Le Scrum Master seul"
+      ]
+    },
+    {
+      "id": "quiz-m426-023",
+      "question": "Qu'est-ce qu'une epic ?",
+      "answers": [
+        "Une grande story à découper en stories plus petites",
+        "Une story urgente à traiter dans le sprint en cours",
+        "Un groupe de sprints planifiés pour une même version",
+        "Une story technique sans valeur pour l'utilisateur"
+      ]
+    },
+    {
+      "id": "quiz-m426-024",
+      "question": "Quelle taille est recommandée pour une équipe Scrum ?",
+      "answers": [
+        "10 personnes ou moins",
+        "3 personnes au maximum",
+        "15 à 20 personnes",
+        "Au moins 12 personnes"
+      ]
+    }
+  ]
+}

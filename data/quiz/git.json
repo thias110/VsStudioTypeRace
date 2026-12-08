@@ -1,0 +1,258 @@
+{
+  "id": "git",
+  "name": "Git",
+  "group": "langage",
+  "color": "#F05032",
+  "questions": [
+    {
+      "id": "quiz-git-001",
+      "question": "Quelle commande initialise un nouveau dépôt Git ?",
+      "answers": [
+        "git init",
+        "git clone",
+        "git create",
+        "git new"
+      ]
+    },
+    {
+      "id": "quiz-git-002",
+      "question": "Quelle commande ajoute des fichiers à la zone de staging ?",
+      "answers": [
+        "git add",
+        "git commit",
+        "git push",
+        "git index"
+      ]
+    },
+    {
+      "id": "quiz-git-003",
+      "question": "Quelle commande enregistre les modifications indexées avec un message ?",
+      "answers": [
+        "git commit -m \"msg\"",
+        "git push -m \"msg\"",
+        "git add -m \"msg\"",
+        "git checkout -m \"msg\""
+      ]
+    },
+    {
+      "id": "quiz-git-004",
+      "question": "Quelle commande affiche l'état des fichiers modifiés ?",
+      "answers": [
+        "git status",
+        "git state",
+        "git info",
+        "git log"
+      ]
+    },
+    {
+      "id": "quiz-git-005",
+      "question": "Quelle commande crée une branche ET bascule dessus ?",
+      "answers": [
+        "git switch -c feature",
+        "git branch -c feature",
+        "git checkout feature",
+        "git merge feature"
+      ]
+    },
+    {
+      "id": "quiz-git-006",
+      "question": "Quelle commande récupère ET fusionne les changements du dépôt distant ?",
+      "answers": [
+        "git pull",
+        "git fetch",
+        "git push",
+        "git clone"
+      ]
+    },
+    {
+      "id": "quiz-git-007",
+      "question": "Quelle commande envoie les commits locaux vers le dépôt distant ?",
+      "answers": [
+        "git push",
+        "git fetch",
+        "git commit",
+        "git publish"
+      ]
+    },
+    {
+      "id": "quiz-git-008",
+      "question": "Quelle commande copie un dépôt distant en local ?",
+      "answers": [
+        "git clone",
+        "git fork",
+        "git pull",
+        "git copy"
+      ]
+    },
+    {
+      "id": "quiz-git-009",
+      "question": "Quel fichier liste les fichiers que Git doit ignorer ?",
+      "answers": [
+        ".gitignore",
+        ".gitconfig",
+        ".gitattributes",
+        ".ignore"
+      ]
+    },
+    {
+      "id": "quiz-git-010",
+      "question": "Quelle commande met de côté des modifications non commitées ?",
+      "answers": [
+        "git stash",
+        "git save",
+        "git hide",
+        "git shelve"
+      ]
+    },
+    {
+      "id": "quiz-git-011",
+      "question": "Quelle commande annule un commit en créant un nouveau commit inverse ?",
+      "answers": [
+        "git revert",
+        "git reset --hard",
+        "git restore",
+        "git checkout HEAD~1"
+      ]
+    },
+    {
+      "id": "quiz-git-012",
+      "question": "Quelle commande affiche l'historique des commits ?",
+      "answers": [
+        "git log",
+        "git show",
+        "git history",
+        "git blame"
+      ]
+    },
+    {
+      "id": "quiz-git-013",
+      "question": "Quelle commande affiche les modifications non indexées ?",
+      "answers": [
+        "git diff",
+        "git status",
+        "git diff --staged",
+        "git log -p"
+      ]
+    },
+    {
+      "id": "quiz-git-014",
+      "question": "Quelle commande fusionne une branche dans la branche courante ?",
+      "answers": [
+        "git merge",
+        "git cherry-pick",
+        "git switch",
+        "git join"
+      ]
+    },
+    {
+      "id": "quiz-git-015",
+      "question": "Quelle commande liste les branches locales ?",
+      "answers": [
+        "git branch",
+        "git branch -r",
+        "git switch",
+        "git list"
+      ]
+    },
+    {
+      "id": "quiz-git-016",
+      "question": "Quelle commande récupère les changements distants SANS fusionner ?",
+      "answers": [
+        "git fetch",
+        "git pull",
+        "git clone",
+        "git pull --rebase"
+      ]
+    },
+    {
+      "id": "quiz-git-017",
+      "question": "Comment ajouter un dépôt distant nommé origin ?",
+      "answers": [
+        "git remote add origin <url>",
+        "git remote set-url origin <url>",
+        "git add remote origin <url>",
+        "git push -u origin <url>"
+      ]
+    },
+    {
+      "id": "quiz-git-018",
+      "question": "Que fait git reset --hard HEAD ?",
+      "answers": [
+        "Annule les modifs suivies non commitées",
+        "Crée un commit qui annule le dernier commit",
+        "Supprime aussi les fichiers non suivis",
+        "Retire les fichiers de l'index sans toucher au disque"
+      ]
+    },
+    {
+      "id": "quiz-git-019",
+      "question": "Que fait git restore fichier.txt ?",
+      "answers": [
+        "Annule les modifs non indexées du fichier",
+        "Retire le fichier de l'index, garde les modifs",
+        "Récupère la version distante du fichier",
+        "Supprime le fichier du dépôt et du disque"
+      ]
+    },
+    {
+      "id": "quiz-git-020",
+      "question": "Qu'est-ce qu'un conflit de fusion ?",
+      "answers": [
+        "Deux branches modifient les mêmes lignes",
+        "Une branche locale en retard sur la distante",
+        "Deux commits avec le même message et le même auteur",
+        "Un fichier modifié localement mais pas encore indexé"
+      ]
+    },
+    {
+      "id": "quiz-git-021",
+      "question": "Quelle commande crée une étiquette de version ?",
+      "answers": [
+        "git tag v1.0",
+        "git branch v1.0",
+        "git release v1.0",
+        "git label v1.0"
+      ]
+    },
+    {
+      "id": "quiz-git-022",
+      "question": "Que fait git rebase ?",
+      "answers": [
+        "Réapplique des commits sur une autre base",
+        "Fusionne deux branches avec un commit de merge",
+        "Annule des commits en créant leur inverse",
+        "Recrée le dépôt local depuis le distant"
+      ]
+    },
+    {
+      "id": "quiz-git-023",
+      "question": "Comment modifier le message du dernier commit ?",
+      "answers": [
+        "git commit --amend",
+        "git commit --edit",
+        "git rebase --amend",
+        "git revert --edit"
+      ]
+    },
+    {
+      "id": "quiz-git-024",
+      "question": "Que fait git cherry-pick <hash> ?",
+      "answers": [
+        "Applique un commit précis sur la branche courante",
+        "Annule un commit précis sur la branche courante",
+        "Déplace la branche courante sur un commit précis",
+        "Crée une branche à partir d'un commit précis"
+      ]
+    },
+    {
+      "id": "quiz-git-025",
+      "question": "Que désigne HEAD ?",
+      "answers": [
+        "Le commit actuellement extrait",
+        "Le dernier commit de la branche main",
+        "Le dernier commit du dépôt distant",
+        "Le tout premier commit du dépôt"
+      ]
+    }
+  ]
+}

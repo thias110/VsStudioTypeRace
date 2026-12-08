@@ -1,0 +1,259 @@
+{
+  "id": "docker",
+  "name": "Docker",
+  "group": "langage",
+  "color": "#2496ED",
+  "questions": [
+    {
+      "id": "quiz-docker-001",
+      "question": "Quel fichier décrit comment construire une image Docker ?",
+      "answers": [
+        "Dockerfile",
+        "docker-compose.yml",
+        ".dockerignore",
+        "docker.json"
+      ]
+    },
+    {
+      "id": "quiz-docker-002",
+      "question": "Quelle commande liste les conteneurs en cours d'exécution ?",
+      "answers": [
+        "docker ps",
+        "docker ls",
+        "docker list",
+        "docker images"
+      ]
+    },
+    {
+      "id": "quiz-docker-003",
+      "question": "Quelle commande construit une image à partir du dossier courant ?",
+      "answers": [
+        "docker build -t app .",
+        "docker commit -t app .",
+        "docker run --build .",
+        "docker create app ."
+      ]
+    },
+    {
+      "id": "quiz-docker-004",
+      "question": "Quelle instruction définit l'image de base dans un Dockerfile ?",
+      "answers": [
+        "FROM",
+        "BASE",
+        "IMAGE",
+        "PARENT"
+      ]
+    },
+    {
+      "id": "quiz-docker-005",
+      "question": "Quel outil lance plusieurs conteneurs à partir d'un fichier YAML ?",
+      "answers": [
+        "Docker Compose",
+        "Docker Hub",
+        "Dockerfile",
+        "Docker Desktop"
+      ]
+    },
+    {
+      "id": "quiz-docker-006",
+      "question": "Que fait l'option -p 8080:80 ?",
+      "answers": [
+        "Hôte 8080 → conteneur 80",
+        "Hôte 80 → conteneur 8080",
+        "Expose les ports 8080 et 80 du conteneur",
+        "Conteneur 8080 → conteneur 80"
+      ]
+    },
+    {
+      "id": "quiz-docker-007",
+      "question": "Quel mécanisme conserve les données après suppression d'un conteneur ?",
+      "answers": [
+        "Un volume",
+        "Un layer",
+        "Un tag",
+        "Un network"
+      ]
+    },
+    {
+      "id": "quiz-docker-008",
+      "question": "Quelle option lance un conteneur en arrière-plan ?",
+      "answers": [
+        "-d",
+        "-it",
+        "-b",
+        "--rm"
+      ]
+    },
+    {
+      "id": "quiz-docker-009",
+      "question": "Quelle est la différence entre une image et un conteneur ?",
+      "answers": [
+        "Un conteneur est une instance d'une image",
+        "Une image est une instance d'un conteneur",
+        "Une image est un conteneur arrêté",
+        "Un conteneur est une image compressée"
+      ]
+    },
+    {
+      "id": "quiz-docker-010",
+      "question": "Quelle commande ouvre un shell dans un conteneur déjà lancé ?",
+      "answers": [
+        "docker exec -it web bash",
+        "docker run -it web bash",
+        "docker attach -it web bash",
+        "docker start -ai web bash"
+      ]
+    },
+    {
+      "id": "quiz-docker-011",
+      "question": "Quelle instruction définit la commande par défaut, remplaçable simplement via docker run <image> <commande> ?",
+      "answers": [
+        "CMD",
+        "ENTRYPOINT",
+        "RUN",
+        "EXEC"
+      ]
+    },
+    {
+      "id": "quiz-docker-012",
+      "question": "Quand la ligne RUN est-elle exécutée ?",
+      "code": "FROM node:20-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm install\nCOPY . .\nCMD [\"node\", \"index.js\"]",
+      "answers": [
+        "Lors du docker build",
+        "Lors de chaque docker run",
+        "Lors du premier docker start",
+        "Lors du docker push"
+      ]
+    },
+    {
+      "id": "quiz-docker-013",
+      "question": "Quelle commande télécharge une image depuis un registry ?",
+      "answers": [
+        "docker pull",
+        "docker fetch",
+        "docker push",
+        "docker load"
+      ]
+    },
+    {
+      "id": "quiz-docker-014",
+      "question": "Quelle commande liste les images locales ?",
+      "answers": [
+        "docker images",
+        "docker ps -a",
+        "docker list",
+        "docker search"
+      ]
+    },
+    {
+      "id": "quiz-docker-015",
+      "question": "Quelle commande arrête proprement un conteneur ?",
+      "answers": [
+        "docker stop",
+        "docker kill",
+        "docker pause",
+        "docker rm -f"
+      ]
+    },
+    {
+      "id": "quiz-docker-016",
+      "question": "Quelle commande supprime un conteneur ?",
+      "answers": [
+        "docker rm",
+        "docker rmi",
+        "docker prune",
+        "docker down"
+      ]
+    },
+    {
+      "id": "quiz-docker-017",
+      "question": "Quelle commande supprime une image ?",
+      "answers": [
+        "docker rmi",
+        "docker rm",
+        "docker delete",
+        "docker purge"
+      ]
+    },
+    {
+      "id": "quiz-docker-018",
+      "question": "Quelle instruction copie des fichiers locaux dans l'image ?",
+      "answers": [
+        "COPY",
+        "MOVE",
+        "PUT",
+        "VOLUME"
+      ]
+    },
+    {
+      "id": "quiz-docker-019",
+      "question": "Quelle instruction définit le dossier de travail ?",
+      "answers": [
+        "WORKDIR",
+        "RUN cd",
+        "WORKSPACE",
+        "PWD"
+      ]
+    },
+    {
+      "id": "quiz-docker-020",
+      "question": "Quelle instruction documente le port écouté par le conteneur ?",
+      "answers": [
+        "EXPOSE",
+        "PUBLISH",
+        "PORT",
+        "LISTEN"
+      ]
+    },
+    {
+      "id": "quiz-docker-021",
+      "question": "Quelle instruction définit une variable d'environnement du conteneur ?",
+      "answers": [
+        "ENV",
+        "ARG",
+        "SET",
+        "EXPORT"
+      ]
+    },
+    {
+      "id": "quiz-docker-022",
+      "question": "Quelle commande affiche les logs d'un conteneur ?",
+      "answers": [
+        "docker logs",
+        "docker inspect",
+        "docker events",
+        "docker top"
+      ]
+    },
+    {
+      "id": "quiz-docker-023",
+      "question": "Quelle commande crée et démarre tous les services d'un fichier compose ?",
+      "answers": [
+        "docker compose up",
+        "docker compose run",
+        "docker compose build",
+        "docker run compose"
+      ]
+    },
+    {
+      "id": "quiz-docker-024",
+      "question": "Quel fichier exclut des fichiers du contexte de build ?",
+      "answers": [
+        ".dockerignore",
+        ".gitignore",
+        ".buildignore",
+        ".composeignore"
+      ]
+    },
+    {
+      "id": "quiz-docker-025",
+      "question": "Dans compose, quel mot-clé impose l'ordre de démarrage entre services ?",
+      "answers": [
+        "depends_on",
+        "healthcheck",
+        "extends",
+        "wait_for"
+      ]
+    }
+  ]
+}

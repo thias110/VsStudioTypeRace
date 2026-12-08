@@ -1,0 +1,256 @@
+{
+  "id": "aprog2",
+  "name": "APROG2 — C# : tris, comparaisons & LINQ",
+  "group": "cfpt",
+  "color": "#4f46e5",
+  "badge": "AP2",
+  "questions": [
+    {
+      "id": "quiz-aprog2-001",
+      "question": "Que se passe-t-il avec Array.Sort(tableau) si la classe Voiture n'implémente pas IComparable ?",
+      "answers": [
+        "Une exception est levée à l'exécution",
+        "Une erreur de compilation est signalée",
+        "Le tableau est trié selon la 1re propriété",
+        "Le tableau reste dans l'ordre d'insertion"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-002",
+      "question": "Quelle méthode faut-il écrire quand une classe implémente IComparable<Voiture> ?",
+      "answers": [
+        "CompareTo",
+        "Compare",
+        "Equals",
+        "GetHashCode"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-003",
+      "question": "Que doit retourner CompareTo si l'objet courant est plus petit que l'autre ?",
+      "answers": [
+        "Un nombre négatif",
+        "Un nombre positif",
+        "0",
+        "false"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-004",
+      "question": "Qu'affiche ce code ?",
+      "code": "int a = 5;\nint b = 8;\nConsole.WriteLine(a.CompareTo(b));",
+      "answers": [
+        "-1",
+        "-3",
+        "1",
+        "3"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-005",
+      "question": "Dans quel ordre la liste est-elle triée ?",
+      "code": "static int ComparePuissance(Voiture v1, Voiture v2)\n{\n    return v1.Puissance - v2.Puissance;\n}\nliste.Sort(ComparePuissance);",
+      "answers": [
+        "Puissance croissante",
+        "Puissance décroissante",
+        "Ordre d'insertion conservé",
+        "Ordre alphabétique de marque"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-006",
+      "question": "Comment trier par puissance décroissante avec une fonction de comparaison ?",
+      "answers": [
+        "return v2.Puissance - v1.Puissance;",
+        "return v1.Puissance - v2.Puissance;",
+        "return -v2.Puissance - v1.Puissance;",
+        "return v1.Puissance.CompareTo(v2.Puissance);"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-007",
+      "question": "Après ce code, dans quel état est « liste » ?",
+      "code": "var tri = liste.OrderBy(v => v.Puissance);",
+      "answers": [
+        "Inchangée, tri est une nouvelle séquence",
+        "Triée par puissance croissante, sur place",
+        "Triée par puissance décroissante, sur place",
+        "Vidée : ses éléments sont déplacés dans tri"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-008",
+      "question": "Quelle méthode LINQ trie dans l'ordre décroissant ?",
+      "answers": [
+        "OrderByDescending",
+        "ThenByDescending",
+        "SortDescending",
+        "OrderByReverse"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-009",
+      "question": "Avec LINQ, comment ajouter un 2e critère de tri après OrderBy ?",
+      "answers": [
+        "ThenBy / ThenByDescending",
+        "Un second OrderBy",
+        "AndBy / AndByDescending",
+        "Where / OrderByDescending"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-010",
+      "question": "Quelle marque s'affiche en premier ?",
+      "code": "// (marque, annee, puissance)\n// A 2020 1600 | B 2015 1500\n// C 2020 1750 | D 2015 1104\nvar r = liste.OrderBy(v => v.Annee)\n             .ThenByDescending(v => v.Puissance);\nConsole.WriteLine(r.First().Marque);",
+      "answers": [
+        "B",
+        "A",
+        "C",
+        "D"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-011",
+      "question": "Que représente « v => v.Puissance » ?",
+      "answers": [
+        "Une lambda qui renvoie la puissance de v",
+        "Un test « v supérieur ou égal à Puissance »",
+        "Une affectation de Puissance à la variable v",
+        "Un délégué qui modifie la puissance de v"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-012",
+      "question": "Quelle est l'erreur dans cette boucle de tri à bulles ?",
+      "code": "for (int i = 0; i < t.Length - 1; i++)\n{\n    for (int j = 0; i < t.Length - j - 1; j++)\n    {\n        if (t[j].Annee > t[j + 1].Annee)\n        { /* échange */ }\n    }\n}",
+      "answers": [
+        "La condition teste i au lieu de j",
+        "j doit commencer à 1 et non à 0",
+        "Il manque un return après l'échange",
+        "Il faut comparer avec >= au lieu de >"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-013",
+      "question": "Dans un tri à bulles, quels éléments compare-t-on à chaque étape ?",
+      "answers": [
+        "Deux éléments voisins t[j] et t[j+1]",
+        "Le premier et le dernier élément",
+        "L'élément courant et le minimum trouvé",
+        "L'élément courant et le pivot choisi"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-014",
+      "question": "Pourquoi utilise-t-on une variable « tmp » dans un tri à bulles ?",
+      "answers": [
+        "Échanger deux cases sans perdre de valeur",
+        "Mémoriser l'indice du plus petit élément trouvé",
+        "Compter le nombre d'échanges effectués",
+        "Stocker la longueur du tableau"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-015",
+      "question": "Que signifie « public int Puissance { get; private set; } » ?",
+      "answers": [
+        "Lisible partout, modifiable seulement dans la classe",
+        "Modifiable partout, lisible seulement dans la classe",
+        "Lisible et modifiable seulement dans la classe",
+        "Lisible partout, modifiable une seule fois"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-016",
+      "question": "Que fait « public Voiture() : this(\"\", \"\", 0) » ?",
+      "answers": [
+        "Appelle l'autre constructeur de la classe",
+        "Appelle le constructeur de la classe parente",
+        "Crée une deuxième instance de Voiture",
+        "Réinitialise une voiture déjà existante"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-017",
+      "question": "Pourquoi redéfinit-on ToString() avec « override » dans Voiture ?",
+      "answers": [
+        "Afficher l'objet de façon lisible",
+        "Pouvoir comparer deux voitures avec Equals",
+        "Convertir une chaîne en Voiture",
+        "Rendre la classe sérialisable"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-018",
+      "question": "Quelle est la bonne différence entre un tableau et une List<T> en C# ?",
+      "answers": [
+        "Le tableau a une taille fixe, la liste grandit avec Add",
+        "La liste a une taille fixe, le tableau grandit avec Add",
+        "Le tableau se trie avec Sort, la liste seulement avec LINQ",
+        "Le tableau utilise Count, la liste utilise Length"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-019",
+      "question": "Qu'affiche ce code ?",
+      "code": "int[] ages = { 6, 5, 3, 12, 4, 10 };\nvar vieux = ages.Where(a => a > 5);\nConsole.WriteLine(vieux.Count());",
+      "answers": [
+        "3",
+        "2",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-020",
+      "question": "Qu'affiche ce code ?",
+      "code": "var poids = new List<double> { 190, 130, 2.1, 320, 22 };\nConsole.WriteLine(poids.Max());",
+      "answers": [
+        "320",
+        "190",
+        "2.1",
+        "3"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-021",
+      "question": "Quelle méthode LINQ sert à filtrer une liste selon une condition ?",
+      "answers": [
+        "Where",
+        "Select",
+        "OrderBy",
+        "First"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-022",
+      "question": "Que faut-il ajouter pour obtenir une List<Animal> à partir d'un Where(...) ?",
+      "answers": [
+        ".ToList()",
+        ".ToArray()",
+        ".ToString()",
+        "Rien, c'est déjà une List"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-023",
+      "question": "Dans une application WinForms, que fait « dgvAnimals.DataSource = liste; » ?",
+      "answers": [
+        "Affiche la liste dans le DataGridView",
+        "Copie le DataGridView dans la liste",
+        "Enregistre la liste dans la base de données",
+        "Trie la liste selon la première colonne"
+      ]
+    },
+    {
+      "id": "quiz-aprog2-024",
+      "question": "Qu'est-ce qu'un enum, comme « enum Gender { Male, Femelle } » ?",
+      "answers": [
+        "Un type aux valeurs nommées et fixes",
+        "Une liste de chaînes qu'on peut compléter",
+        "Une classe dont on hérite pour chaque genre",
+        "Une constante unique de type string"
+      ]
+    }
+  ]
+}

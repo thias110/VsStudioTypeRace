@@ -1,0 +1,263 @@
+{
+  "id": "php",
+  "name": "PHP",
+  "group": "langage",
+  "color": "#777BB3",
+  "questions": [
+    {
+      "id": "quiz-php-001",
+      "question": "Quel symbole précède toujours le nom d'une variable en PHP ?",
+      "answers": [
+        "$",
+        "@",
+        "&",
+        "#"
+      ]
+    },
+    {
+      "id": "quiz-php-002",
+      "question": "Quel opérateur sert à concaténer deux chaînes en PHP ?",
+      "answers": [
+        ".",
+        "+",
+        "&",
+        ".."
+      ]
+    },
+    {
+      "id": "quiz-php-003",
+      "question": "Qu'affiche ce code ?",
+      "code": "<?php\necho strlen(\"Hello\");",
+      "answers": [
+        "5",
+        "4",
+        "6",
+        "Hello"
+      ]
+    },
+    {
+      "id": "quiz-php-004",
+      "question": "Quelle superglobale contient les données d'un formulaire envoyé en POST ?",
+      "answers": [
+        "$_POST",
+        "$_GET",
+        "$POST",
+        "$_FORM"
+      ]
+    },
+    {
+      "id": "quiz-php-005",
+      "question": "Quelle fonction faut-il appeler avant d'utiliser $_SESSION ?",
+      "answers": [
+        "session_start()",
+        "session_open()",
+        "session_begin()",
+        "session_init()"
+      ]
+    },
+    {
+      "id": "quiz-php-006",
+      "question": "Quel opérateur compare la valeur ET le type ?",
+      "answers": [
+        "===",
+        "==",
+        "<=>",
+        "instanceof"
+      ]
+    },
+    {
+      "id": "quiz-php-007",
+      "question": "Qu'affiche ce code ?",
+      "code": "<?php\n$a = [1, 2, [3, 4]];\necho count($a);",
+      "answers": [
+        "3",
+        "4",
+        "2",
+        "Array"
+      ]
+    },
+    {
+      "id": "quiz-php-008",
+      "question": "Quel mot-clé permet à une classe d'hériter d'une autre ?",
+      "answers": [
+        "extends",
+        "implements",
+        "inherits",
+        "use"
+      ]
+    },
+    {
+      "id": "quiz-php-009",
+      "question": "Qu'affiche ce code ?",
+      "code": "<?php\n$nom = null;\necho $nom ?? \"invité\";",
+      "answers": [
+        "invité",
+        "null",
+        "Une chaîne vide",
+        "Un warning"
+      ]
+    },
+    {
+      "id": "quiz-php-010",
+      "question": "Quelle fonction est recommandée pour hacher un mot de passe ?",
+      "answers": [
+        "password_hash()",
+        "password_crypt()",
+        "hash_password()",
+        "md5()"
+      ]
+    },
+    {
+      "id": "quiz-php-011",
+      "question": "Comment accède-t-on à une propriété d'un objet ?",
+      "answers": [
+        "$obj->prop",
+        "$obj.prop",
+        "$obj::prop",
+        "$obj['prop']"
+      ]
+    },
+    {
+      "id": "quiz-php-012",
+      "question": "Quelle fonction transforme un tableau PHP en chaîne JSON ?",
+      "answers": [
+        "json_encode()",
+        "json_decode()",
+        "serialize()",
+        "var_export()"
+      ]
+    },
+    {
+      "id": "quiz-php-013",
+      "question": "Quelle fonction affiche la structure et le type d'une variable ?",
+      "answers": [
+        "var_dump()",
+        "print_r()",
+        "gettype()",
+        "settype()"
+      ]
+    },
+    {
+      "id": "quiz-php-014",
+      "question": "Comment déclare-t-on une fonction ?",
+      "answers": [
+        "function maFonction() {}",
+        "fn maFonction() => {}",
+        "function: maFonction() {}",
+        "func maFonction() {}"
+      ]
+    },
+    {
+      "id": "quiz-php-015",
+      "question": "Qu'affiche ce code ?",
+      "code": "<?php\n$x = \"5\";\necho $x + 5;",
+      "answers": [
+        "10",
+        "55",
+        "\"55\"",
+        "5 5"
+      ]
+    },
+    {
+      "id": "quiz-php-016",
+      "question": "Quelle fonction vérifie qu'une variable existe et n'est pas null ?",
+      "answers": [
+        "isset()",
+        "empty()",
+        "is_null()",
+        "array_key_exists()"
+      ]
+    },
+    {
+      "id": "quiz-php-017",
+      "question": "Quelle structure de boucle est faite pour parcourir un tableau ?",
+      "answers": [
+        "foreach",
+        "for...in",
+        "for...of",
+        "do...while"
+      ]
+    },
+    {
+      "id": "quiz-php-018",
+      "question": "Quel mot-clé permet à une classe d'utiliser une interface ?",
+      "answers": [
+        "implements",
+        "extends",
+        "use",
+        "instanceof"
+      ]
+    },
+    {
+      "id": "quiz-php-019",
+      "question": "Comment inclure un fichier une seule fois, avec erreur fatale s'il manque ?",
+      "answers": [
+        "require_once",
+        "include_once",
+        "require",
+        "include"
+      ]
+    },
+    {
+      "id": "quiz-php-020",
+      "question": "Qu'affiche ce code ?",
+      "code": "<?php\n$t = [\"x\" => \"a\", \"y\" => \"b\"];\necho $t[\"y\"];",
+      "answers": [
+        "b",
+        "a",
+        "y",
+        "Array"
+      ]
+    },
+    {
+      "id": "quiz-php-021",
+      "question": "Quelle classe native permet de se connecter à plusieurs SGBD de façon portable ?",
+      "answers": [
+        "PDO",
+        "mysqli",
+        "SQLite3",
+        "PgSql\\Connection"
+      ]
+    },
+    {
+      "id": "quiz-php-022",
+      "question": "Quel est l'intérêt principal des requêtes préparées ?",
+      "answers": [
+        "Bloquer les injections SQL",
+        "Mettre en cache les résultats",
+        "Échapper le HTML en sortie",
+        "Chiffrer les données stockées"
+      ]
+    },
+    {
+      "id": "quiz-php-023",
+      "question": "Quelle fonction protège l'affichage contre le XSS ?",
+      "answers": [
+        "htmlspecialchars()",
+        "addslashes()",
+        "mysqli_real_escape_string()",
+        "html_entity_decode()"
+      ]
+    },
+    {
+      "id": "quiz-php-024",
+      "question": "Quel mot-clé désigne l'objet courant dans une méthode ?",
+      "answers": [
+        "$this",
+        "self",
+        "$self",
+        "static"
+      ]
+    },
+    {
+      "id": "quiz-php-025",
+      "question": "Quelle fonction découpe une chaîne en tableau selon un séparateur ?",
+      "answers": [
+        "explode()",
+        "implode()",
+        "str_split()",
+        "strtok()"
+      ]
+    }
+  ]
+}

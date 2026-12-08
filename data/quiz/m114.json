@@ -1,0 +1,240 @@
+{
+  "id": "m114",
+  "name": "M114 — Codage, compression, chiffrement",
+  "group": "cfpt",
+  "color": "#06b6d4",
+  "badge": "M114",
+  "questions": [
+    {
+      "id": "quiz-m114-001",
+      "question": "Qu'affiche ce code ?",
+      "code": "const v = {I:1, V:5, X:10, L:50, C:100, D:500, M:1000};\nlet r = 'XIV', total = 0;\nfor (let i = 0; i < r.length; i++) {\n  let v1 = v[r[i]], v2 = v[r[i+1]] || 0;\n  if (v1 < v2) total -= v1; else total += v1;\n}\nconsole.log(total);",
+      "answers": [
+        "14",
+        "16",
+        "15",
+        "4"
+      ]
+    },
+    {
+      "id": "quiz-m114-002",
+      "question": "Comment s'écrit 49 en chiffres romains ?",
+      "answers": [
+        "XLIX",
+        "IL",
+        "XXXXIX",
+        "LIC"
+      ]
+    },
+    {
+      "id": "quiz-m114-003",
+      "question": "Comment s'écrit 1990 en chiffres romains ?",
+      "answers": [
+        "MCMXC",
+        "MDCCCCXC",
+        "MXM",
+        "MCMLXL"
+      ]
+    },
+    {
+      "id": "quiz-m114-004",
+      "question": "Qu'affiche console.log(parseInt('1010', 2)) ?",
+      "answers": [
+        "10",
+        "1010",
+        "5",
+        "12"
+      ]
+    },
+    {
+      "id": "quiz-m114-005",
+      "question": "Comment s'écrit 13 (décimal) en binaire ?",
+      "answers": [
+        "1101",
+        "1011",
+        "1110",
+        "1001"
+      ]
+    },
+    {
+      "id": "quiz-m114-006",
+      "question": "Qu'affiche console.log((255).toString(16)) ?",
+      "answers": [
+        "ff",
+        "255",
+        "fff",
+        "11111111"
+      ]
+    },
+    {
+      "id": "quiz-m114-007",
+      "question": "Que vaut 0x1F en décimal ?",
+      "answers": [
+        "31",
+        "15",
+        "16",
+        "115"
+      ]
+    },
+    {
+      "id": "quiz-m114-008",
+      "question": "Combien de valeurs différentes peut-on coder avec 8 bits ?",
+      "answers": [
+        "256",
+        "255",
+        "128",
+        "512"
+      ]
+    },
+    {
+      "id": "quiz-m114-009",
+      "question": "Un chiffre hexadécimal correspond à combien de bits ?",
+      "answers": [
+        "4 bits",
+        "8 bits",
+        "2 bits",
+        "16 bits"
+      ]
+    },
+    {
+      "id": "quiz-m114-010",
+      "question": "Quel est le code ASCII (décimal) de la lettre « A » majuscule ?",
+      "answers": [
+        "65",
+        "97",
+        "41",
+        "1"
+      ]
+    },
+    {
+      "id": "quiz-m114-011",
+      "question": "Sur combien de bits le code ASCII standard est-il défini ?",
+      "answers": [
+        "7 bits (128 caractères)",
+        "8 bits (256 caractères)",
+        "16 bits (65 536 caractères)",
+        "6 bits (64 caractères)"
+      ]
+    },
+    {
+      "id": "quiz-m114-012",
+      "question": "Qu'est-ce qui caractérise UTF-8 ?",
+      "answers": [
+        "Encodage Unicode de 1 à 4 octets par caractère",
+        "Encodage fixe de 1 octet, limité à 256 caractères",
+        "Encodage Unicode fixe de 2 octets par caractère",
+        "Encodage Unicode fixe de 4 octets par caractère"
+      ]
+    },
+    {
+      "id": "quiz-m114-013",
+      "question": "Quel format utilise une compression AVEC perte ?",
+      "answers": [
+        "JPEG",
+        "PNG",
+        "ZIP",
+        "GIF"
+      ]
+    },
+    {
+      "id": "quiz-m114-014",
+      "question": "Avec le codage RLE, comment se compresse « AAAABBBCC » ?",
+      "answers": [
+        "4A3B2C",
+        "A4B3C2C",
+        "AAAA3B2C",
+        "9ABC"
+      ]
+    },
+    {
+      "id": "quiz-m114-015",
+      "question": "Quel est le principe du codage de Huffman ?",
+      "answers": [
+        "Codes plus courts pour les symboles les plus fréquents",
+        "Codes plus courts pour les symboles les plus rares",
+        "Remplacer chaque suite de symboles identiques par un compteur",
+        "Code de longueur fixe attribué selon l'ordre alphabétique"
+      ]
+    },
+    {
+      "id": "quiz-m114-016",
+      "question": "Avec un chiffrement de César de décalage 3, que devient « ABC » ?",
+      "answers": [
+        "DEF",
+        "XYZ",
+        "CBA",
+        "BCD"
+      ]
+    },
+    {
+      "id": "quiz-m114-017",
+      "question": "Qu'est-ce qu'un chiffrement symétrique (ex : AES) ?",
+      "answers": [
+        "La même clé sert à chiffrer et à déchiffrer",
+        "Une clé publique chiffre, une clé privée déchiffre",
+        "La clé privée chiffre, la clé publique déchiffre",
+        "Chiffre et déchiffre avec la même fonction de hachage"
+      ]
+    },
+    {
+      "id": "quiz-m114-018",
+      "question": "Dans un chiffrement asymétrique (ex : RSA), pour envoyer un message secret à quelqu'un on chiffre avec :",
+      "answers": [
+        "Sa clé publique",
+        "Sa clé privée",
+        "Notre clé privée",
+        "Notre clé publique"
+      ]
+    },
+    {
+      "id": "quiz-m114-019",
+      "question": "Quelle propriété a une fonction de hachage comme SHA-256 ?",
+      "answers": [
+        "Elle est à sens unique : on ne peut pas l'inverser",
+        "Elle est réversible si on connaît la bonne clé secrète",
+        "Sa sortie a la même taille que le message d'entrée",
+        "Elle donne un résultat différent à chaque appel"
+      ]
+    },
+    {
+      "id": "quiz-m114-020",
+      "question": "Le Base64 est :",
+      "answers": [
+        "Un encodage réversible sans aucune clé",
+        "Un chiffrement symétrique à clé courte",
+        "Un hachage irréversible sur 64 bits",
+        "Une compression sans perte en base 64"
+      ]
+    },
+    {
+      "id": "quiz-m114-021",
+      "question": "Avec une parité paire, quel bit de parité ajouter à 1011001 ?",
+      "answers": [
+        "0",
+        "1",
+        "2",
+        "7"
+      ]
+    },
+    {
+      "id": "quiz-m114-022",
+      "question": "Comment s'écrit -1 en complément à deux sur 8 bits ?",
+      "answers": [
+        "11111111",
+        "10000001",
+        "00000001",
+        "01111111"
+      ]
+    },
+    {
+      "id": "quiz-m114-023",
+      "question": "Un fichier passe de 200 Ko à 50 Ko après compression. La taille finale représente quel pourcentage de la taille initiale ?",
+      "answers": [
+        "25 %",
+        "75 %",
+        "4 %",
+        "50 %"
+      ]
+    }
+  ]
+}

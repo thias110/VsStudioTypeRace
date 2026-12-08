@@ -1,0 +1,258 @@
+{
+  "id": "network",
+  "name": "Réseau / Infra",
+  "group": "langage",
+  "color": "#38bdf8",
+  "questions": [
+    {
+      "id": "quiz-network-001",
+      "question": "Quel port est utilisé par défaut par HTTPS ?",
+      "answers": [
+        "443",
+        "80",
+        "8443",
+        "8080"
+      ]
+    },
+    {
+      "id": "quiz-network-002",
+      "question": "À quelle couche du modèle OSI appartient le protocole IP ?",
+      "answers": [
+        "3 – Réseau",
+        "2 – Liaison",
+        "4 – Transport",
+        "7 – Application"
+      ]
+    },
+    {
+      "id": "quiz-network-003",
+      "question": "Quel est le rôle principal du DNS ?",
+      "answers": [
+        "Résoudre un nom en adresse IP",
+        "Attribuer une adresse IP à un hôte",
+        "Résoudre une IP en adresse MAC",
+        "Router les paquets entre réseaux"
+      ]
+    },
+    {
+      "id": "quiz-network-004",
+      "question": "Quel masque correspond à /24 ?",
+      "answers": [
+        "255.255.255.0",
+        "255.255.0.0",
+        "255.255.255.128",
+        "255.0.0.0"
+      ]
+    },
+    {
+      "id": "quiz-network-005",
+      "question": "Quel protocole attribue automatiquement une adresse IP à un poste ?",
+      "answers": [
+        "DHCP",
+        "DNS",
+        "ARP",
+        "NAT"
+      ]
+    },
+    {
+      "id": "quiz-network-006",
+      "question": "Laquelle de ces adresses IPv4 est privée ?",
+      "answers": [
+        "10.1.2.3",
+        "172.32.0.1",
+        "192.169.1.10",
+        "8.8.8.8"
+      ]
+    },
+    {
+      "id": "quiz-network-007",
+      "question": "Quel port est utilisé par défaut par SSH ?",
+      "answers": [
+        "22",
+        "23",
+        "21",
+        "3389"
+      ]
+    },
+    {
+      "id": "quiz-network-008",
+      "question": "Quel équipement relie des réseaux IP différents ?",
+      "answers": [
+        "Routeur",
+        "Switch",
+        "Hub",
+        "Répéteur"
+      ]
+    },
+    {
+      "id": "quiz-network-009",
+      "question": "Quel protocole de transport est orienté connexion et fiable ?",
+      "answers": [
+        "TCP",
+        "UDP",
+        "ICMP",
+        "IP"
+      ]
+    },
+    {
+      "id": "quiz-network-010",
+      "question": "Quelle commande teste la connectivité avec une machine distante ?",
+      "answers": [
+        "ping",
+        "ipconfig",
+        "netstat",
+        "hostname"
+      ]
+    },
+    {
+      "id": "quiz-network-011",
+      "question": "Combien de bits compose une adresse IPv4 ?",
+      "answers": [
+        "32",
+        "64",
+        "128",
+        "48"
+      ]
+    },
+    {
+      "id": "quiz-network-012",
+      "question": "Combien d'hôtes utilisables dans un réseau /26 ?",
+      "answers": [
+        "62",
+        "64",
+        "30",
+        "126"
+      ]
+    },
+    {
+      "id": "quiz-network-013",
+      "question": "Quel port utilise HTTP par défaut ?",
+      "answers": [
+        "80",
+        "443",
+        "21",
+        "8080"
+      ]
+    },
+    {
+      "id": "quiz-network-014",
+      "question": "Combien de couches compte le modèle OSI ?",
+      "answers": [
+        "7",
+        "4",
+        "5",
+        "9"
+      ]
+    },
+    {
+      "id": "quiz-network-015",
+      "question": "À quelle couche OSI travaille un switch classique ?",
+      "answers": [
+        "2 – Liaison",
+        "1 – Physique",
+        "3 – Réseau",
+        "4 – Transport"
+      ]
+    },
+    {
+      "id": "quiz-network-016",
+      "question": "Quel protocole trouve l'adresse MAC correspondant à une IP ?",
+      "answers": [
+        "ARP",
+        "RARP",
+        "DNS",
+        "DHCP"
+      ]
+    },
+    {
+      "id": "quiz-network-017",
+      "question": "Quelle commande Windows affiche la configuration IP ?",
+      "answers": [
+        "ipconfig",
+        "ifconfig",
+        "ip addr",
+        "netstat"
+      ]
+    },
+    {
+      "id": "quiz-network-018",
+      "question": "Que fait le NAT ?",
+      "answers": [
+        "Traduit des IP privées en IP publique",
+        "Traduit des noms de domaine en IP",
+        "Attribue des IP privées automatiquement",
+        "Traduit des adresses IP en adresses MAC"
+      ]
+    },
+    {
+      "id": "quiz-network-019",
+      "question": "Combien de bits compose une adresse IPv6 ?",
+      "answers": [
+        "128",
+        "64",
+        "32",
+        "256"
+      ]
+    },
+    {
+      "id": "quiz-network-020",
+      "question": "Quel protocole utilise la commande ping ?",
+      "answers": [
+        "ICMP",
+        "TCP",
+        "UDP",
+        "IGMP"
+      ]
+    },
+    {
+      "id": "quiz-network-021",
+      "question": "Qu'est-ce qu'un VLAN ?",
+      "answers": [
+        "Un réseau logique isolé sur un même switch",
+        "Un tunnel chiffré entre deux réseaux distants",
+        "Un réseau sans fil géré par un contrôleur",
+        "Une plage d'adresses attribuée par DHCP"
+      ]
+    },
+    {
+      "id": "quiz-network-022",
+      "question": "Quel port utilise le DNS ?",
+      "answers": [
+        "53",
+        "25",
+        "67",
+        "443"
+      ]
+    },
+    {
+      "id": "quiz-network-023",
+      "question": "Quelle est l'adresse de loopback IPv4 ?",
+      "answers": [
+        "127.0.0.1",
+        "0.0.0.0",
+        "169.254.0.1",
+        "255.255.255.255"
+      ]
+    },
+    {
+      "id": "quiz-network-024",
+      "question": "Quelle est l'adresse de broadcast de 192.168.1.0/24 ?",
+      "answers": [
+        "192.168.1.255",
+        "192.168.1.0",
+        "192.168.1.1",
+        "192.168.255.255"
+      ]
+    },
+    {
+      "id": "quiz-network-025",
+      "question": "Que fournit un VPN ?",
+      "answers": [
+        "Un tunnel chiffré vers un autre réseau",
+        "Un réseau logique isolé sur un switch",
+        "Une traduction d'IP privées en IP publique",
+        "Un pare-feu filtrant le trafic entrant"
+      ]
+    }
+  ]
+}

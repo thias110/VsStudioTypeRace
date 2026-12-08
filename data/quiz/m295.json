@@ -1,0 +1,248 @@
+{
+  "id": "m295",
+  "name": "M295 — JavaScript : fonctions, classes & API",
+  "group": "cfpt",
+  "color": "#0ea5e9",
+  "badge": "M295",
+  "questions": [
+    {
+      "id": "quiz-m295-001",
+      "question": "Qu'affiche ce code dans la console ?",
+      "code": "const nomComplet = (nom, prenom, cb) => {\n  cb(prenom + \" \" + nom);\n};\nnomComplet(\"Neymar\", \"Jean\", (texte) => {\n  console.log(texte);\n});",
+      "answers": [
+        "Jean Neymar",
+        "Neymar Jean",
+        "undefined",
+        "texte"
+      ]
+    },
+    {
+      "id": "quiz-m295-002",
+      "question": "Qu'est-ce qu'une fonction callback ?",
+      "answers": [
+        "Une fonction passée en argument et appelée par une autre",
+        "Une fonction qui s'appelle elle-même jusqu'à une condition",
+        "Une fonction exécutée automatiquement au chargement",
+        "Une fonction qui renvoie toujours une promesse"
+      ]
+    },
+    {
+      "id": "quiz-m295-003",
+      "question": "Qu'affiche ce code ?",
+      "code": "const sportifs = [\n  { nom: 'A', death: null },\n  { nom: 'B', death: 2016 },\n  { nom: 'C', death: null },\n];\nconst enVie = sportifs.filter(s => s.death == null);\nconsole.log(enVie.length);",
+      "answers": [
+        "2",
+        "1",
+        "3",
+        "0"
+      ]
+    },
+    {
+      "id": "quiz-m295-004",
+      "question": "Qu'affiche ce code ?",
+      "code": "const naissances = [1963, 1942, 1981, 1986];\nconst elus = naissances.filter(b => b >= 1965 && b <= 1970);\nconsole.log(elus);",
+      "answers": [
+        "[]",
+        "[1963, 1981]",
+        "[1981]",
+        "undefined"
+      ]
+    },
+    {
+      "id": "quiz-m295-005",
+      "question": "Que fait setInterval(fn, 100) ?",
+      "answers": [
+        "Exécute fn toutes les 100 ms",
+        "Exécute fn une seule fois après 100 ms",
+        "Exécute fn 100 fois d'affilée",
+        "Exécute fn toutes les 100 secondes"
+      ]
+    },
+    {
+      "id": "quiz-m295-006",
+      "question": "Combien d'images différentes sont affichées en boucle ?",
+      "code": "let num = 0;\nsetInterval(() => {\n  img.src = `img/run-${num}.png`;\n  num += 1;\n  if (num > 9) { num = 0; }\n}, 100);",
+      "answers": [
+        "10",
+        "9",
+        "11",
+        "100"
+      ]
+    },
+    {
+      "id": "quiz-m295-007",
+      "question": "Combien d'éléments <li> ce code produit-il ?",
+      "code": "for (let i = 1; i < 10; i++) {\n  ul.innerHTML += `<li>liste N° ${i}</li>`;\n}",
+      "answers": [
+        "9",
+        "10",
+        "1",
+        "8"
+      ]
+    },
+    {
+      "id": "quiz-m295-008",
+      "question": "Pourquoi construire une chaîne puis faire un seul innerHTML = html est plus rapide que innerHTML += dans la boucle ?",
+      "answers": [
+        "Le DOM n'est analysé et reconstruit qu'une fois",
+        "innerHTML += n'est pas autorisé dans une boucle",
+        "La chaîne est mise en cache par le navigateur",
+        "innerHTML = n'efface pas les éléments existants"
+      ]
+    },
+    {
+      "id": "quiz-m295-009",
+      "question": "Que fait element.classList.toggle(\"uppercase\") ?",
+      "answers": [
+        "Ajoute la classe si absente, sinon l'enlève",
+        "Ajoute la classe, même si elle est déjà là",
+        "Enlève la classe si présente, sans jamais l'ajouter",
+        "Remplace toutes les classes par uppercase"
+      ]
+    },
+    {
+      "id": "quiz-m295-010",
+      "question": "Que renvoie event.target.closest(\"div\") ?",
+      "answers": [
+        "L'élément ou son plus proche ancêtre div",
+        "La première div enfant de l'élément cliqué",
+        "La div la plus proche dans l'ordre du document",
+        "Le parent direct, seulement si c'est une div"
+      ]
+    },
+    {
+      "id": "quiz-m295-011",
+      "question": "Qu'affiche ce code ?",
+      "code": "class Asticot {\n  constructor(t) { this.taille = t; }\n  grandir() { if (this.taille < 10) this.taille++; }\n  reduire() { if (this.taille > 1) this.taille--; }\n}\nconst a = new Asticot(1);\na.grandir(); a.grandir(); a.grandir(); a.reduire();\nconsole.log(a.taille);",
+      "answers": [
+        "3",
+        "4",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "id": "quiz-m295-012",
+      "question": "Dans une classe JavaScript, que signifie le # devant un champ (#email) ?",
+      "answers": [
+        "Le champ est privé à la classe",
+        "Le champ est statique à la classe",
+        "Le champ est en lecture seule",
+        "Le champ est visible des sous-classes"
+      ]
+    },
+    {
+      "id": "quiz-m295-013",
+      "question": "Que se passe-t-il ici ?",
+      "code": "set email(value) {\n  if (value.indexOf('@') === -1) {\n    throw new Error(`Pas d'@ : ${value}`);\n  }\n  this.#email = value;\n}\n// ...\nmail.email = \"test.ch\";",
+      "answers": [
+        "Une erreur est levée car il manque le @",
+        "L'email est enregistré sans vérification",
+        "#email reçoit undefined à la place",
+        "Le setter est ignoré, #email reste vide"
+      ]
+    },
+    {
+      "id": "quiz-m295-014",
+      "question": "Dans « class AddressEmail extends Address », que fait super(label) dans le constructeur ?",
+      "answers": [
+        "Appelle le constructeur de la classe Address",
+        "Appelle la méthode label de la classe Address",
+        "Crée un objet Address séparé dans this.super",
+        "Copie label dans une propriété statique"
+      ]
+    },
+    {
+      "id": "quiz-m295-015",
+      "question": "Qu'affiche ce code ?",
+      "code": "class Address { getType() { return \"generic\"; } }\nclass AddressEmail extends Address {\n  getType() { return \"email\"; }\n}\nconsole.log(new AddressEmail().getType());",
+      "answers": [
+        "email",
+        "generic",
+        "undefined",
+        "Address"
+      ]
+    },
+    {
+      "id": "quiz-m295-016",
+      "question": "Que vaut x ?",
+      "code": "let birthday = null;\nconst x = birthday?.toISOString() ?? null;",
+      "answers": [
+        "null",
+        "undefined",
+        "TypeError",
+        "\"\""
+      ]
+    },
+    {
+      "id": "quiz-m295-017",
+      "question": "Pour utiliser import / export entre fichiers JS dans le navigateur, il faut :",
+      "answers": [
+        "Utiliser <script type=\"module\">",
+        "Utiliser <script defer>",
+        "Utiliser <script type=\"import\">",
+        "Utiliser require() à la place"
+      ]
+    },
+    {
+      "id": "quiz-m295-018",
+      "question": "Que fait le commentaire // @ts-check en haut d'un fichier JS dans VS Code ?",
+      "answers": [
+        "Active la vérification de types via JSDoc",
+        "Compile le fichier JS en TypeScript",
+        "Active le mode strict « use strict »",
+        "Lance ESLint sur le fichier à chaque sauvegarde"
+      ]
+    },
+    {
+      "id": "quiz-m295-019",
+      "question": "Dans une API REST, quelle méthode HTTP sert à créer une nouvelle ressource ?",
+      "answers": [
+        "POST",
+        "PUT",
+        "PATCH",
+        "GET"
+      ]
+    },
+    {
+      "id": "quiz-m295-020",
+      "question": "Dans une API REST, quelle méthode HTTP sert à lire des données ?",
+      "answers": [
+        "GET",
+        "POST",
+        "PUT",
+        "OPTIONS"
+      ]
+    },
+    {
+      "id": "quiz-m295-021",
+      "question": "Quel code HTTP signifie « ressource introuvable » ?",
+      "answers": [
+        "404",
+        "400",
+        "401",
+        "403"
+      ]
+    },
+    {
+      "id": "quiz-m295-022",
+      "question": "Quel code HTTP renvoie-t-on typiquement après une création réussie ?",
+      "answers": [
+        "201 Created",
+        "200 OK",
+        "204 No Content",
+        "302 Found"
+      ]
+    },
+    {
+      "id": "quiz-m295-023",
+      "question": "Que fait JSON.stringify(objet) ?",
+      "answers": [
+        "Convertit un objet JS en chaîne JSON",
+        "Convertit une chaîne JSON en objet JS",
+        "Envoie l'objet au serveur en JSON",
+        "Copie l'objet en profondeur"
+      ]
+    }
+  ]
+}

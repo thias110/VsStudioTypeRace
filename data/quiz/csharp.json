@@ -1,0 +1,262 @@
+{
+  "id": "csharp",
+  "name": "C#",
+  "group": "langage",
+  "color": "#9B4F96",
+  "questions": [
+    {
+      "id": "quiz-csharp-001",
+      "question": "Quelle méthode est le point d'entrée d'un programme console C# ?",
+      "answers": [
+        "static void Main()",
+        "static void Start()",
+        "public void Run()",
+        "static void Init()"
+      ]
+    },
+    {
+      "id": "quiz-csharp-002",
+      "question": "Quel type est le plus adapté pour des montants monétaires précis ?",
+      "answers": [
+        "decimal",
+        "double",
+        "float",
+        "currency"
+      ]
+    },
+    {
+      "id": "quiz-csharp-003",
+      "question": "Que vaut x ?",
+      "code": "double x = 7 / 2;",
+      "answers": [
+        "3",
+        "3.5",
+        "4",
+        "Erreur de compilation"
+      ]
+    },
+    {
+      "id": "quiz-csharp-004",
+      "question": "Quel mot-clé laisse le compilateur déduire le type d'une variable locale ?",
+      "answers": [
+        "var",
+        "auto",
+        "let",
+        "dynamic"
+      ]
+    },
+    {
+      "id": "quiz-csharp-005",
+      "question": "Quelle syntaxe indique que Chien hérite de Animal ?",
+      "answers": [
+        "class Chien : Animal",
+        "class Chien extends Animal",
+        "class Chien inherits Animal",
+        "class Chien -> Animal"
+      ]
+    },
+    {
+      "id": "quiz-csharp-006",
+      "question": "Lequel de ces éléments est un type valeur ?",
+      "answers": [
+        "struct",
+        "class",
+        "interface",
+        "string"
+      ]
+    },
+    {
+      "id": "quiz-csharp-007",
+      "question": "Quel namespace faut-il importer pour utiliser LINQ (Where, Select…) ?",
+      "answers": [
+        "System.Linq",
+        "System.Collections.Generic",
+        "System.Query",
+        "System.Data"
+      ]
+    },
+    {
+      "id": "quiz-csharp-008",
+      "question": "Qu'affiche ce code ?",
+      "code": "string s = null;\nConsole.WriteLine(s?.Length);",
+      "answers": [
+        "Une ligne vide",
+        "0",
+        "Une NullReferenceException",
+        "null"
+      ]
+    },
+    {
+      "id": "quiz-csharp-009",
+      "question": "Quel mot-clé marque une méthode asynchrone ?",
+      "answers": [
+        "async",
+        "await",
+        "Task",
+        "yield"
+      ]
+    },
+    {
+      "id": "quiz-csharp-010",
+      "question": "Par convention, le nom d'une interface C# commence par…",
+      "answers": [
+        "I",
+        "i_",
+        "_",
+        "Int"
+      ]
+    },
+    {
+      "id": "quiz-csharp-011",
+      "question": "Comment ajouter un élément à une List<int> nommée liste ?",
+      "answers": [
+        "liste.Add(5);",
+        "liste.Push(5);",
+        "liste.Append(5);",
+        "liste.Insert(5);"
+      ]
+    },
+    {
+      "id": "quiz-csharp-012",
+      "question": "Quel modificateur rend un membre accessible uniquement dans le même assembly ?",
+      "answers": [
+        "internal",
+        "private",
+        "protected",
+        "sealed"
+      ]
+    },
+    {
+      "id": "quiz-csharp-013",
+      "question": "Quel mot-clé crée une instance d'une classe ?",
+      "answers": [
+        "new",
+        "init",
+        "this",
+        "alloc"
+      ]
+    },
+    {
+      "id": "quiz-csharp-014",
+      "question": "Quelle boucle parcourt directement les éléments d'une collection ?",
+      "answers": [
+        "foreach",
+        "for...in",
+        "for each",
+        "for...of"
+      ]
+    },
+    {
+      "id": "quiz-csharp-015",
+      "question": "Qu'affiche ce code ?",
+      "code": "bool b = 5 > 3 && 2 > 4;\nConsole.WriteLine(b);",
+      "answers": [
+        "False",
+        "True",
+        "false",
+        "0"
+      ]
+    },
+    {
+      "id": "quiz-csharp-016",
+      "question": "Quel type stocke un seul caractère ?",
+      "answers": [
+        "char",
+        "byte",
+        "wchar_t",
+        "sbyte"
+      ]
+    },
+    {
+      "id": "quiz-csharp-017",
+      "question": "Comment déclarer une propriété auto-implémentée ?",
+      "answers": [
+        "public int Age { get; set; }",
+        "public int Age() { get; set; }",
+        "public int Age => get; set;",
+        "public property int Age;"
+      ]
+    },
+    {
+      "id": "quiz-csharp-018",
+      "question": "Quel mot-clé autorise une méthode à être redéfinie dans une classe dérivée ?",
+      "answers": [
+        "virtual",
+        "override",
+        "sealed",
+        "extern"
+      ]
+    },
+    {
+      "id": "quiz-csharp-019",
+      "question": "Quel mot-clé redéfinit une méthode virtual de la classe parente ?",
+      "answers": [
+        "override",
+        "virtual",
+        "Overrides",
+        "overload"
+      ]
+    },
+    {
+      "id": "quiz-csharp-020",
+      "question": "Comment gérer une exception ?",
+      "answers": [
+        "try { } catch (Exception e) { }",
+        "try { } except (Exception e) { }",
+        "try { } rescue (Exception e) { }",
+        "try { } catch Exception as e { }"
+      ]
+    },
+    {
+      "id": "quiz-csharp-021",
+      "question": "Qu'affiche ce code ?",
+      "code": "string nom = \"Ana\";\nConsole.WriteLine($\"Bonjour {nom}\");",
+      "answers": [
+        "Bonjour Ana",
+        "Bonjour {nom}",
+        "Bonjour nom",
+        "Erreur"
+      ]
+    },
+    {
+      "id": "quiz-csharp-022",
+      "question": "Quelle méthode LINQ filtre une collection ?",
+      "answers": [
+        "Where()",
+        "Filter()",
+        "Select()",
+        "Find()"
+      ]
+    },
+    {
+      "id": "quiz-csharp-023",
+      "question": "Quel type représente une collection clé/valeur ?",
+      "answers": [
+        "Dictionary<TKey, TValue>",
+        "HashMap<TKey, TValue>",
+        "KeyValueList<TKey, TValue>",
+        "Tuple<TKey, TValue>"
+      ]
+    },
+    {
+      "id": "quiz-csharp-024",
+      "question": "Quel mot-clé empêche une classe d'être héritée ?",
+      "answers": [
+        "sealed",
+        "final",
+        "readonly",
+        "const"
+      ]
+    },
+    {
+      "id": "quiz-csharp-025",
+      "question": "Que signifie le ? dans int? x ?",
+      "answers": [
+        "x accepte la valeur null",
+        "x vaut 0 par défaut",
+        "x peut être omis en paramètre",
+        "x est un pointeur vers un int"
+      ]
+    }
+  ]
+}

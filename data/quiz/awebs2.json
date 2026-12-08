@@ -1,0 +1,234 @@
+{
+  "id": "awebs2",
+  "name": "Aweb S2 — JavaScript & DOM",
+  "group": "cfpt",
+  "color": "#ca8a04",
+  "badge": "AW2",
+  "questions": [
+    {
+      "id": "quiz-awebs2-001",
+      "question": "Que renvoie document.querySelector(\"button\") ?",
+      "answers": [
+        "Le premier élément <button> de la page",
+        "Une NodeList de tous les <button>",
+        "Le dernier élément <button> de la page",
+        "Le <button> qui a le focus"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-002",
+      "question": "Que renvoie document.querySelectorAll(\".details\") ?",
+      "answers": [
+        "Une NodeList de tous les .details",
+        "Le premier élément ayant la classe details",
+        "L'élément dont l'id vaut details",
+        "Une HTMLCollection mise à jour en direct"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-003",
+      "question": "Que fait event.preventDefault() sur le clic d'un bouton dans un formulaire ?",
+      "answers": [
+        "Empêche l'envoi du formulaire",
+        "Stoppe la propagation du clic aux parents",
+        "Vide tous les champs du formulaire",
+        "Désactive le bouton après le clic"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-004",
+      "question": "Que sélectionne ce sélecteur ?",
+      "code": "document.querySelector(\"input[name='theme']:checked\")",
+      "answers": [
+        "Le bouton radio « theme » coché",
+        "Tous les boutons radio « theme »",
+        "Le premier radio « theme », coché ou non",
+        "La valeur texte du radio « theme » coché"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-005",
+      "question": "Combien d'images « pleines » (bordure) sont créées si largeur = 3 et longueur = 4 ?",
+      "code": "for (let i = 0; i < largeur; i++) {\n  for (let j = 0; j < longueur; j++) {\n    if (i == 0 || i == largeur - 1 ||\n        j == 0 || j == longueur - 1) {\n      img.src = imagePlein;\n    } else { img.src = imageVide; }\n  }\n}",
+      "answers": [
+        "10",
+        "12",
+        "2",
+        "7"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-006",
+      "question": "Quel est le type de document.querySelector(\"#longueur\").value pour un <input type=\"number\"> ?",
+      "answers": [
+        "string",
+        "number",
+        "boolean",
+        "undefined"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-007",
+      "question": "Comment créer une image et l'ajouter dans une div avec le DOM ?",
+      "answers": [
+        "document.createElement(\"img\") puis div.appendChild(img)",
+        "document.createElement(\"img\") puis div.innerHTML += img",
+        "document.createElement(\"img\") puis div.add(img)",
+        "new Image() puis div.textContent = img"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-008",
+      "question": "Que fait zone.innerHTML = \"\" ?",
+      "answers": [
+        "Vide le contenu de l'élément",
+        "Supprime l'élément lui-même du DOM",
+        "Cache l'élément sans le vider",
+        "Remet l'élément à son contenu initial"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-009",
+      "question": "Quelle méthode ouvre un élément <dialog> en fenêtre modale ?",
+      "answers": [
+        "showModal()",
+        "show()",
+        "open()",
+        "openModal()"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-010",
+      "question": "Comment fermer un <dialog> ouvert ?",
+      "answers": [
+        "dialog.close()",
+        "dialog.hide()",
+        "dialog.remove()",
+        "dialog.cancel()"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-011",
+      "question": "Avec new FormData(form), sur quel attribut se base formData.get(\"email\") ?",
+      "answers": [
+        "L'attribut name du champ",
+        "L'attribut id du champ",
+        "L'attribut for du label",
+        "L'attribut type du champ"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-012",
+      "question": "Quel est le bug de ce code ?",
+      "code": "// constructor(lastName, firstName, email, phone)\ncontacts.push(new Contact(\n  formData.get(\"prenom\"),\n  formData.get(\"nom\"),\n  formData.get(\"email\"),\n  formData.get(\"phone\")\n));",
+      "answers": [
+        "Le prénom et le nom sont inversés",
+        "push ne fonctionne pas avec des objets",
+        "formData.get renvoie toujours null",
+        "Il manque await devant formData.get"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-013",
+      "question": "Que fait contacts.splice(index, 1) ?",
+      "answers": [
+        "Supprime 1 élément à la position index",
+        "Insère 1 élément à la position index",
+        "Renvoie une copie à partir d'index, sans modifier",
+        "Supprime tous les éléments après index"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-014",
+      "question": "Dans contacts.forEach((contact, index) => {...}), que vaut index ?",
+      "answers": [
+        "La position de l'élément dans le tableau",
+        "La valeur de l'élément courant",
+        "Le numéro de l'élément en comptant depuis 1",
+        "La longueur totale du tableau"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-015",
+      "question": "Qu'affiche ce code ?",
+      "code": "const contacts = [\"a\", \"b\", \"c\"];\ncontacts.push(\"d\");\nconsole.log(contacts.length);",
+      "answers": [
+        "4",
+        "3",
+        "5",
+        "undefined"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-016",
+      "question": "Pourquoi générer plusieurs <div id=\"contact\"> dans une boucle est une erreur ?",
+      "answers": [
+        "Un id doit être unique dans la page",
+        "Un id ne peut contenir que des lettres",
+        "Une div ne peut pas porter d'attribut id",
+        "Les id empêchent l'ajout d'écouteurs"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-017",
+      "question": "À quoi sert l'attribut for d'un <label> ?",
+      "answers": [
+        "Le lier au champ dont l'id correspond",
+        "Le lier au champ dont le name correspond",
+        "Indiquer le formulaire auquel il appartient",
+        "Définir le type de saisie attendue"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-018",
+      "question": "Que fait le « default » dans un switch JavaScript ?",
+      "answers": [
+        "Il s'exécute si aucun case ne correspond",
+        "Il s'exécute toujours, après le case trouvé",
+        "Il remplace le break du dernier case",
+        "Il s'exécute avant l'évaluation des case"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-019",
+      "question": "Quelle est la différence entre const et let ?",
+      "answers": [
+        "const ne peut pas être réassignée, let oui",
+        "let ne peut pas être réassignée, const oui",
+        "const rend aussi l'objet totalement immuable",
+        "const a une portée globale, let de bloc"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-020",
+      "question": "Qu'affiche ce code ?",
+      "code": "const nom = \"Ada\";\nconsole.log(`Bonjour ${nom}`);",
+      "answers": [
+        "Bonjour Ada",
+        "Bonjour ${nom}",
+        "Bonjour nom",
+        "Bonjour undefined"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-021",
+      "question": "Que fait addEventListener(\"click\", fonction) ?",
+      "answers": [
+        "Exécute la fonction à chaque clic",
+        "Exécute la fonction une fois au chargement",
+        "Exécute la fonction au premier clic seulement",
+        "Remplace l'ancien gestionnaire onclick"
+      ]
+    },
+    {
+      "id": "quiz-awebs2-022",
+      "question": "Que fait document.createTextNode(\" \") ajouté avec appendChild ?",
+      "answers": [
+        "Ajoute un nœud texte contenant un espace",
+        "Crée un élément <span> vide",
+        "Remplace le texte existant par un espace",
+        "Ajoute l'entité &nbsp; dans le innerHTML"
+      ]
+    }
+  ]
+}

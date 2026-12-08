@@ -1,0 +1,239 @@
+{
+  "id": "m254",
+  "name": "M254 — UML et processus métier",
+  "group": "cfpt",
+  "color": "#f97316",
+  "badge": "M254",
+  "questions": [
+    {
+      "id": "quiz-m254-001",
+      "question": "Que signifie UML ?",
+      "answers": [
+        "Unified Modeling Language",
+        "Universal Modeling Language",
+        "Unified Modular Language",
+        "Universal Machine Language"
+      ]
+    },
+    {
+      "id": "quiz-m254-002",
+      "question": "Quel outil a été utilisé en cours pour dessiner les diagrammes UML (fichiers .uxf) ?",
+      "answers": [
+        "UMLet",
+        "StarUML",
+        "Draw.io",
+        "Visio"
+      ]
+    },
+    {
+      "id": "quiz-m254-003",
+      "question": "Que représente un diagramme de cas d'utilisation ?",
+      "answers": [
+        "Les acteurs et les services que leur rend le système",
+        "L'ordre chronologique des messages entre objets",
+        "Les états successifs d'un objet et les événements associés",
+        "Les classes du système et leurs relations"
+      ]
+    },
+    {
+      "id": "quiz-m254-004",
+      "question": "Dans un diagramme de cas d'utilisation, qu'est-ce qu'un acteur ?",
+      "answers": [
+        "Un rôle externe qui interagit avec le système",
+        "Uniquement un humain qui utilise le système",
+        "Un composant interne qui réalise un cas d'utilisation",
+        "Une personne précise identifiée par son nom"
+      ]
+    },
+    {
+      "id": "quiz-m254-005",
+      "question": "Que représente le rectangle qui entoure les cas d'utilisation (ex : « Système Moodle ») ?",
+      "answers": [
+        "La limite du système modélisé",
+        "Le serveur qui héberge le système",
+        "Un package regroupant des classes",
+        "Le périmètre de l'acteur principal"
+      ]
+    },
+    {
+      "id": "quiz-m254-006",
+      "question": "Que signifie la relation <<include>> entre deux cas d'utilisation ?",
+      "answers": [
+        "Le cas inclus est exécuté à chaque fois",
+        "Le cas inclus est exécuté sous condition",
+        "Le cas inclus hérite du cas de base",
+        "Le cas inclus remplace le cas de base"
+      ]
+    },
+    {
+      "id": "quiz-m254-007",
+      "question": "« Payer une amende » ne se produit que si le livre est rendu en retard. Quelle relation avec « Rendre un livre » ?",
+      "answers": [
+        "<<extend>>",
+        "<<include>>",
+        "Une généralisation",
+        "Une association simple acteur-cas"
+      ]
+    },
+    {
+      "id": "quiz-m254-008",
+      "question": "Que signifie une généralisation (flèche à triangle vide) entre l'acteur « Membre » et l'acteur « Client » ?",
+      "answers": [
+        "Le Membre peut faire tout ce que fait le Client, et plus",
+        "Le Client peut faire tout ce que fait le Membre, et plus",
+        "Le Membre et le Client partagent exactement les mêmes cas",
+        "Le Membre doit passer par le Client pour agir"
+      ]
+    },
+    {
+      "id": "quiz-m254-009",
+      "question": "Que représente un diagramme d'activité ?",
+      "answers": [
+        "L'enchaînement des actions d'un processus",
+        "Les états d'un objet et leurs transitions",
+        "Les messages échangés entre objets dans le temps",
+        "Les fonctionnalités offertes aux acteurs"
+      ]
+    },
+    {
+      "id": "quiz-m254-010",
+      "question": "Dans un diagramme d'activité, que représente le losange ?",
+      "answers": [
+        "Une décision ou une fusion de flux",
+        "Une séparation en flux parallèles",
+        "Une synchronisation de flux parallèles",
+        "Un événement qui interrompt le flux"
+      ]
+    },
+    {
+      "id": "quiz-m254-011",
+      "question": "Dans la recette de la mousse au chocolat, à quoi sert la barre épaisse (fork/join) ?",
+      "answers": [
+        "Lancer des actions en parallèle puis les synchroniser",
+        "Choisir une seule branche selon une condition",
+        "Répéter un groupe d'actions jusqu'à une condition",
+        "Marquer la fin d'un des flux sans arrêter les autres"
+      ]
+    },
+    {
+      "id": "quiz-m254-012",
+      "question": "Dans un diagramme d'activité, à quoi servent les couloirs (partitions) Élève / Moodle / Professeur ?",
+      "answers": [
+        "Indiquer qui réalise chaque action",
+        "Indiquer l'ordre chronologique des actions",
+        "Séparer les actions faites en parallèle",
+        "Regrouper les actions par étape du projet"
+      ]
+    },
+    {
+      "id": "quiz-m254-013",
+      "question": "Comment est représenté le nœud initial dans un diagramme d'activité ou d'états ?",
+      "answers": [
+        "Un cercle plein noir",
+        "Un cercle noir entouré d'un anneau",
+        "Un cercle contenant une croix",
+        "Un rectangle aux coins arrondis"
+      ]
+    },
+    {
+      "id": "quiz-m254-014",
+      "question": "Dans un diagramme d'activité, que représente un cercle contenant une croix (flow final) ?",
+      "answers": [
+        "La fin d'un flux, les autres flux continuent",
+        "La fin de toute l'activité, tous flux confondus",
+        "Une action annulée suite à une erreur",
+        "La fin du processus et le retour au début"
+      ]
+    },
+    {
+      "id": "quiz-m254-015",
+      "question": "Que représente un diagramme d'états-transitions (ex : réveil off / on / sonner / pause) ?",
+      "answers": [
+        "Les états d'un objet et les événements qui les changent",
+        "Les interactions entre acteurs et système dans le temps",
+        "Les actions d'un processus et qui les réalise",
+        "Les fonctionnalités offertes aux acteurs du système"
+      ]
+    },
+    {
+      "id": "quiz-m254-016",
+      "question": "Dans un diagramme d'états, qu'est-ce qui déclenche une transition ?",
+      "answers": [
+        "Un événement, éventuellement avec une garde",
+        "Un message de retour en pointillés vers l'objet",
+        "Un acteur extérieur qui change de couloir",
+        "Un fork qui divise le flux"
+      ]
+    },
+    {
+      "id": "quiz-m254-017",
+      "question": "Que montre un diagramme de séquence ?",
+      "answers": [
+        "Les messages entre participants au fil du temps",
+        "Les états successifs d'un objet et ses transitions",
+        "L'enchaînement des actions réparties en couloirs",
+        "Les relations statiques entre les classes du système"
+      ]
+    },
+    {
+      "id": "quiz-m254-018",
+      "question": "Dans un diagramme de séquence, comment s'appelle la ligne verticale pointillée sous un participant ?",
+      "answers": [
+        "La ligne de vie",
+        "La barre d'activation",
+        "Le couloir",
+        "La frontière du système"
+      ]
+    },
+    {
+      "id": "quiz-m254-019",
+      "question": "Pour « Enregistrer un article » répété pour chaque article à la caisse, quel fragment utiliser ?",
+      "answers": [
+        "loop",
+        "alt",
+        "opt",
+        "par"
+      ]
+    },
+    {
+      "id": "quiz-m254-020",
+      "question": "Quel fragment de diagramme de séquence représente un « si … sinon … » ?",
+      "answers": [
+        "alt",
+        "loop",
+        "opt",
+        "par"
+      ]
+    },
+    {
+      "id": "quiz-m254-021",
+      "question": "Dans un diagramme de séquence, que représente une flèche en pointillés ?",
+      "answers": [
+        "Un message de retour",
+        "Un message synchrone",
+        "Un message asynchrone",
+        "Un message vers soi-même"
+      ]
+    },
+    {
+      "id": "quiz-m254-022",
+      "question": "Qu'est-ce qu'un processus métier ?",
+      "answers": [
+        "Une suite d'activités produisant un résultat pour un client",
+        "Un programme qui tourne en tâche de fond sur le serveur de l'entreprise",
+        "Un diagramme décrivant la structure des classes métier",
+        "L'organigramme hiérarchique des services d'une entreprise"
+      ]
+    },
+    {
+      "id": "quiz-m254-023",
+      "question": "Quelle notation est spécialisée dans la modélisation des processus métier ?",
+      "answers": [
+        "BPMN",
+        "SysML",
+        "MCD (Merise)",
+        "ERD"
+      ]
+    }
+  ]
+}

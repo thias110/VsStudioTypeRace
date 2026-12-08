@@ -1,0 +1,261 @@
+{
+  "id": "m347",
+  "name": "M347 — Conteneurs & Docker",
+  "group": "cfpt",
+  "color": "#2563eb",
+  "badge": "M347",
+  "questions": [
+    {
+      "id": "quiz-m347-001",
+      "question": "Quel est l'avantage principal des conteneurs Docker ?",
+      "answers": [
+        "Un déploiement identique d'une machine à l'autre",
+        "Une isolation plus forte qu'une machine virtuelle",
+        "Un noyau dédié pour chaque application",
+        "Une persistance automatique des données"
+      ]
+    },
+    {
+      "id": "quiz-m347-002",
+      "question": "Quelle affirmation décrit le mieux un conteneur Docker ?",
+      "answers": [
+        "Un processus isolé partageant le noyau hôte",
+        "Une machine virtuelle avec son propre noyau",
+        "Une image figée en lecture seule",
+        "Un hyperviseur léger installé sur l'hôte"
+      ]
+    },
+    {
+      "id": "quiz-m347-003",
+      "question": "Quelle est la bonne relation entre image et conteneur ?",
+      "answers": [
+        "Un conteneur est une instance d'une image",
+        "Une image est une instance d'un conteneur",
+        "Un conteneur est un plan pour créer une image",
+        "Une image est un conteneur arrêté"
+      ]
+    },
+    {
+      "id": "quiz-m347-004",
+      "question": "Que signifie « Docker est stateless par défaut » ?",
+      "answers": [
+        "Ses données sont perdues à sa suppression",
+        "Ses données sont perdues à chaque arrêt",
+        "Ses données sont enregistrées dans l'image",
+        "Il ne peut pas utiliser de volumes"
+      ]
+    },
+    {
+      "id": "quiz-m347-005",
+      "question": "Qu'est-ce qu'un registry Docker (ex. Docker Hub) ?",
+      "answers": [
+        "Un dépôt qui stocke et distribue des images",
+        "Un dépôt qui stocke les volumes de données",
+        "Un annuaire des conteneurs en cours",
+        "Un fichier listant les services Compose"
+      ]
+    },
+    {
+      "id": "quiz-m347-006",
+      "question": "Pourquoi un conteneur peut s'arrêter juste après docker run ?",
+      "answers": [
+        "Son processus principal a fini",
+        "Le port n'a pas été publié avec -p",
+        "L'image n'a pas d'instruction EXPOSE",
+        "Le conteneur n'a pas de volume monté"
+      ]
+    },
+    {
+      "id": "quiz-m347-007",
+      "question": "Quelle commande affiche les conteneurs en cours d'exécution ?",
+      "answers": [
+        "docker ps",
+        "docker images",
+        "docker ls",
+        "docker top"
+      ]
+    },
+    {
+      "id": "quiz-m347-008",
+      "question": "Quelle commande montre tous les conteneurs, y compris arrêtés ?",
+      "answers": [
+        "docker ps -a",
+        "docker ps",
+        "docker container ls",
+        "docker images -a"
+      ]
+    },
+    {
+      "id": "quiz-m347-009",
+      "question": "Quelle commande télécharge l'image nginx depuis Docker Hub ?",
+      "answers": [
+        "docker pull nginx",
+        "docker fetch nginx",
+        "docker download nginx",
+        "docker clone nginx"
+      ]
+    },
+    {
+      "id": "quiz-m347-010",
+      "question": "À quoi sert l'option -d dans docker run -d ... ?",
+      "answers": [
+        "Lancer le conteneur en arrière-plan",
+        "Supprimer le conteneur à l'arrêt",
+        "Activer le mode debug du daemon",
+        "Lancer le conteneur en mode interactif"
+      ]
+    },
+    {
+      "id": "quiz-m347-011",
+      "question": "Que fait -p 8080:80 dans docker run -p 8080:80 nginx ?",
+      "answers": [
+        "Port 8080 de l'hôte vers le port 80 du conteneur",
+        "Port 8080 du conteneur vers le port 80 de l'hôte",
+        "Expose les ports 8080 à 80 du conteneur",
+        "Redirige le port 80 de l'hôte vers 8080"
+      ]
+    },
+    {
+      "id": "quiz-m347-012",
+      "question": "Quel port ouvrir dans le navigateur local ?",
+      "code": "docker run -d -p 8081:80 nginx",
+      "answers": [
+        "8081",
+        "80",
+        "443",
+        "8080"
+      ]
+    },
+    {
+      "id": "quiz-m347-013",
+      "question": "Que fait cette commande ?",
+      "code": "docker run --rm ubuntu echo \"Hello\"",
+      "answers": [
+        "Lance Ubuntu, affiche Hello, puis supprime le conteneur",
+        "Lance Ubuntu, affiche Hello, puis garde le conteneur arrêté",
+        "Lance Ubuntu en arrière-plan et répète Hello",
+        "Supprime l'image ubuntu après avoir affiché Hello"
+      ]
+    },
+    {
+      "id": "quiz-m347-014",
+      "question": "Que fait docker exec -it web bash ?",
+      "answers": [
+        "Ouvre un shell interactif dans le conteneur web",
+        "Crée un nouveau conteneur web avec un shell",
+        "Lance bash dans un nouveau conteneur web",
+        "Attache le terminal au processus principal de web"
+      ]
+    },
+    {
+      "id": "quiz-m347-015",
+      "question": "Quelle commande force la suppression du conteneur web encore actif ?",
+      "answers": [
+        "docker rm -f web",
+        "docker rm web",
+        "docker stop -f web",
+        "docker remove -f web"
+      ]
+    },
+    {
+      "id": "quiz-m347-016",
+      "question": "Quelle commande lance les services Compose en arrière-plan en reconstruisant les images ?",
+      "answers": [
+        "docker compose up -d --build",
+        "docker compose start --build",
+        "docker compose run -d --build",
+        "docker compose build -d --up"
+      ]
+    },
+    {
+      "id": "quiz-m347-017",
+      "question": "Quelle commande crée un volume nommé data_web ?",
+      "answers": [
+        "docker volume create data_web",
+        "docker create volume data_web",
+        "docker volume new data_web",
+        "docker volume add data_web"
+      ]
+    },
+    {
+      "id": "quiz-m347-018",
+      "question": "Qu'est-ce qu'un bind mount ?",
+      "answers": [
+        "Un dossier de l'hôte monté dans le conteneur",
+        "Un volume géré par Docker dans /var/lib/docker",
+        "Un stockage en mémoire vive uniquement",
+        "Un réseau reliant deux conteneurs"
+      ]
+    },
+    {
+      "id": "quiz-m347-019",
+      "question": "Que deviennent les données en tmpfs quand le conteneur s'arrête ?",
+      "answers": [
+        "Elles sont perdues",
+        "Elles restent sur le disque",
+        "Elles sont copiées dans un volume",
+        "Elles sont ajoutées à l'image"
+      ]
+    },
+    {
+      "id": "quiz-m347-020",
+      "question": "Dans --mount type=volume,source=db_data,target=/var/lib/mysql, que représente target ?",
+      "answers": [
+        "Le chemin dans le conteneur",
+        "Le dossier de l'hôte à monter",
+        "Le nom du volume Docker utilisé",
+        "Le nom de l'image"
+      ]
+    },
+    {
+      "id": "quiz-m347-021",
+      "question": "Quelle instruction apparaît généralement en premier dans un Dockerfile ?",
+      "answers": [
+        "FROM",
+        "RUN",
+        "COPY",
+        "WORKDIR"
+      ]
+    },
+    {
+      "id": "quiz-m347-022",
+      "question": "Quelle différence est correcte entre ARG et ENV ?",
+      "answers": [
+        "ARG existe au build, ENV aussi à l'exécution",
+        "ARG existe à l'exécution, ENV seulement au build",
+        "ARG et ENV existent tous deux seulement au build",
+        "ARG définit un port, ENV une variable"
+      ]
+    },
+    {
+      "id": "quiz-m347-023",
+      "question": "Que décrit CMD dans un Dockerfile ?",
+      "answers": [
+        "La commande lancée par défaut au démarrage",
+        "Une commande exécutée pendant le build",
+        "Une commande qu'on ne peut pas remplacer au run",
+        "Le répertoire de travail du conteneur"
+      ]
+    },
+    {
+      "id": "quiz-m347-024",
+      "question": "À quoi sert EXPOSE 80 dans un Dockerfile ?",
+      "answers": [
+        "Documenter le port écouté dans le conteneur",
+        "Publier le port sur l'hôte automatiquement",
+        "Ouvrir le port dans le pare-feu de l'hôte",
+        "Réserver le port pour les autres conteneurs"
+      ]
+    },
+    {
+      "id": "quiz-m347-025",
+      "question": "À quoi sert le fichier .dockerignore ?",
+      "answers": [
+        "Exclure des fichiers du contexte de build",
+        "Exclure des fichiers du dépôt Git",
+        "Ignorer certaines erreurs pendant le build",
+        "Exclure des fichiers des volumes montés"
+      ]
+    }
+  ]
+}
