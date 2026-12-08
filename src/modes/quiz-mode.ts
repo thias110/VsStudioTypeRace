@@ -22,6 +22,8 @@ import {
   timeLimitMs,
 } from '../engine/quiz.ts';
 import type { JokerId, PreparedQuestion, QuizAnswer, QuizModeId, QuizRecord } from '../engine/quiz.ts';
+import { DAILY_QUIZ_QUESTIONS, pickDailyQuiz, quizStreak } from '../engine/daily.ts';
+import { localDayKey } from '../engine/day.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
 import type { QuizResult } from '../storage/repository.ts';
 import { append, clear, formatDate, h, tableWrap } from '../ui/dom.ts';
@@ -104,6 +106,7 @@ export function renderQuizMode(root: HTMLElement): Cleanup {
   let count = prefs.count ?? DEFAULT_QUIZ_COUNT;
   let categories: QuizCategory[] = [];
   let records: QuizRecord[] = [];
+  const dailyBox = h('section', { class: 'quiz-daily', 'aria-labelledby': 'quiz-daily-title' });
   const recordsBox = h('section', { class: 'quiz-records mt-5', 'aria-labelledby': 'quiz-records-title' });
   let game: Game | null = null;
   let board: QuizBoard | null = null;
@@ -122,6 +125,7 @@ export function renderQuizMode(root: HTMLElement): Cleanup {
       h('h1', {}, 'Quiz'),
       h('p', { class: 'intro' }, 'Des questions à choix multiple sur les langages et les modules du CFPT, contre la montre. Touches 1 à 4 (ou A à D) pour répondre.'),
     ),
+    dailyBox,
     setup,
     play,
     result,
@@ -163,10 +167,33 @@ export function renderQuizMode(root: HTMLElement): Cleanup {
     );
   }
 
-  // ----- records -----
+  // ----- records and challenge of the day -----
   async function loadRecords(): Promise<void> {
     records = await repository().getQuizRecords();
-    if (alive) renderRecords();
+    const results = await repository().listQuizResults();
+    if (!alive) return;
+    renderRecords();
+    renderDaily(results);
+  }
+
+  function renderDaily(results: readonly QuizResult[]): void {
+    clear(dailyBox);
+    const today = localDayKey(new Date());
+    const plan = pickDailyQuiz(today, categories);
+    dailyBox.hidden = plan === null;
+    if (!plan) return;
+    const run = quizStreak(results, today);
+    append(
+      dailyBox,
+      h('div', {}, h('h2', { id: 'quiz-daily-title', class: 'h5 mb-1' }, 'Défi du jour'), h('p', { class: 'mb-0' }, `${plan.category.name} · ${DAILY_QUIZ_QUESTIONS} questions, les mêmes pour tout le monde aujourd'hui (mode Classique).`)),
+      h(
+        'p',
+        { class: 'mb-0 quiz-daily-state' },
+        run.activeToday ? h('span', { class: 'badge ok' }, 'Fait aujourd\'hui') : h('span', { class: 'badge' }, 'À faire'),
+        ` Série : ${run.current} jour${run.current > 1 ? 's' : ''}${run.best > run.current ? ` (record ${run.best})` : ''}`,
+      ),
+      h('button', { type: 'button', class: 'btn btn-ink', onclick: () => startGame({ day: today, choice: plan.category.id, questions: plan.questions }) }, run.activeToday ? 'Rejouer le défi' : 'Jouer le défi'),
+    );
   }
 
   function renderRecords(): void {
@@ -249,6 +276,7 @@ export function renderQuizMode(root: HTMLElement): Cleanup {
     setup.hidden = true;
     result.hidden = true;
     recordsBox.hidden = true;
+    dailyBox.hidden = true;
     play.hidden = false;
     nextQuestion();
   }
@@ -352,6 +380,7 @@ export function renderQuizMode(root: HTMLElement): Cleanup {
     setup.hidden = false;
     recordsBox.hidden = false;
     renderSetup();
+    void loadRecords();
   }
 
   async function finish(): Promise<void> {

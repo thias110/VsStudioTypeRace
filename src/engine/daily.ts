@@ -90,6 +90,12 @@ export function streak(sessions: readonly SessionResult[], today: string, offset
     const d = sessionDay(s, offsetMinutes);
     if (d !== null && d <= today) days.add(d);
   }
+  return dayStreak(days, today);
+}
+
+/** Streak of a set of day keys (same rule as `streak`; days after `today` are ignored). */
+export function dayStreak(dayKeys: Iterable<string>, today: string): Streak {
+  const days = new Set([...dayKeys].filter((d) => d <= today));
   const activeToday = days.has(today);
   let current = 0;
   for (let d = activeToday ? today : addDays(today, -1); days.has(d); d = addDays(d, -1)) current++;
@@ -188,4 +194,28 @@ export function challengeStatus(
     challenge.shortcutIds.length > 0 &&
     (ofDay.some((s) => s.kind === 'shortcuts' && s.dailyKey === day) || challenge.shortcutIds.every((id) => rightShortcuts.has(id)));
   return { snippet, command, shortcuts, done: snippet && command && shortcuts };
+}
+
+// ----- quiz challenge of the day -----
+
+export const DAILY_QUIZ_QUESTIONS = 10;
+
+/**
+ * The quiz of the day: one category (among those with enough questions) and 10 of its
+ * questions, the same on every machine for the same day.
+ */
+export function pickDailyQuiz<C extends Identified & { questions: readonly Identified[] }>(
+  day: string,
+  categories: readonly C[],
+): { category: C; questions: C['questions'][number][] } | null {
+  const random = seededRandom(day, 'quiz');
+  const eligible = categories.filter((c) => c.questions.length >= DAILY_QUIZ_QUESTIONS);
+  const category = draw(eligible, 1, random)[0];
+  if (!category) return null;
+  return { category, questions: draw(category.questions, DAILY_QUIZ_QUESTIONS, random) };
+}
+
+/** Streak of days on which the quiz of the day was played (results tagged with their day). */
+export function quizStreak(results: readonly { daily?: string }[], today: string): Streak {
+  return dayStreak(results.flatMap((r) => (r.daily ? [r.daily] : [])), today);
 }

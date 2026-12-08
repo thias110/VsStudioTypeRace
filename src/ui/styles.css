@@ -694,6 +694,8 @@ input.goal-input { width: 7em; }
 
 /* ----- quiz ----- */
 .quiz-field { max-width: 32rem; }
+.quiz-daily { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; background: var(--surface); border-top: 6px solid var(--ink); border-radius: 0 0 var(--radius-slab) var(--radius-slab); padding: 14px 20px; margin: 0 0 24px; }
+.quiz-daily > div { flex: 1 1 18rem; }
 .quiz-mode-card small { font-weight: 400; opacity: 0.85; }
 .quiz-play-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .quiz-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-bottom: 8px; }
