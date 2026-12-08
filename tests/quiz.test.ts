@@ -16,6 +16,7 @@ import {
   pickQuestions,
   quizCategoryOf,
   quizPool,
+  quizRecords,
   prepareQuestion,
   questionCount,
   quizStandings,
@@ -189,5 +190,21 @@ describe('pools', () => {
   it('reads the category of a question id', () => {
     expect(quizCategoryOf('quiz-m114-007')).toBe('m114');
     expect(quizCategoryOf('quiz-js-001')).toBe('js');
+  });
+});
+
+describe('records', () => {
+  it('keeps the best solo score per category and mode', () => {
+    const r = quizRecords([
+      { category: 'php', mode: 'classic', score: 500, date: '2026-12-01' },
+      { category: 'php', mode: 'classic', score: 900, date: '2026-12-02' },
+      { category: 'php', mode: 'classic', score: 900, date: '2026-12-03' },
+      { category: 'php', mode: 'blitz', score: 1200, date: '2026-12-02' },
+      { category: 'sql', mode: 'classic', score: 5000, date: '2026-12-02', multi: { rank: 1, players: 2 } },
+    ]);
+    expect(r).toEqual([
+      { category: 'php', mode: 'blitz', score: 1200, date: '2026-12-02' },
+      { category: 'php', mode: 'classic', score: 900, date: '2026-12-02' },
+    ]);
   });
 });

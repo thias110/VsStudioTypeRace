@@ -212,3 +212,26 @@ export function quizStandings<T extends Scored>(players: readonly T[]): (T & { r
   const list = [...players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   return list.map((p) => ({ ...p, rank: 1 + list.filter((o) => o.score > p.score).length }));
 }
+
+export interface QuizRecord {
+  category: string;
+  mode: QuizModeId;
+  score: number;
+  /** Date of the game that set it. */
+  date: string;
+}
+
+/**
+ * Best solo score per category and mode (multiplayer games do not count: the rhythm is not the
+ * player's). Highest first; for an equal score the first game to reach it is kept.
+ */
+export function quizRecords(results: readonly { category: string; mode: QuizModeId; score: number; date: string; multi?: unknown }[]): QuizRecord[] {
+  const best = new Map<string, QuizRecord>();
+  for (const r of results) {
+    if (r.multi !== undefined) continue;
+    const key = `${r.category}|${r.mode}`;
+    const old = best.get(key);
+    if (!old || r.score > old.score) best.set(key, { category: r.category, mode: r.mode, score: r.score, date: r.date });
+  }
+  return [...best.values()].sort((a, b) => b.score - a.score || a.date.localeCompare(b.date));
+}

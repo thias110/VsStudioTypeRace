@@ -731,6 +731,8 @@ input.goal-input { width: 7em; }
 .quiz-feedback.good { color: var(--green); }
 .quiz-feedback.bad { color: var(--red); }
 .quiz-readout { margin: 12px 0 18px; }
+.quiz-new-record { display: inline-block; font-weight: 700; color: var(--on-ink); background: var(--ink); padding: 4px 12px; border-radius: var(--radius-key); }
+.quiz-records-table { --bs-table-bg: transparent; --bs-table-color: var(--ink); --bs-table-border-color: var(--rule); max-width: 48rem; }
 
 /* ----- syntax colours (VS Code Dark+) on the slab ----- */
 .token.comment, .token.prolog, .token.doctype, .token.cdata { color: #6a9955; }

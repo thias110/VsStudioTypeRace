@@ -1,7 +1,7 @@
 // Export / import of the training history as a JSON file. Pure: no DOM, no storage, so the
 // validation and the merge can be unit-tested. The repository does the reading and writing.
-import { isSessionResult } from './repository.ts';
-import type { SessionResult, Theme } from './repository.ts';
+import { isQuizResult, isSessionResult } from './repository.ts';
+import type { QuizResult, SessionResult, Theme } from './repository.ts';
 
 export const BACKUP_VERSION = 1;
 
@@ -13,14 +13,22 @@ export interface SessionBackup {
   /** Oldest first. */
   sessions: SessionResult[];
   theme?: Theme;
+  /** Quiz results (optional: files exported before the quiz have none). */
+  quiz?: QuizResult[];
 }
 
 export type ImportMode = 'merge' | 'replace';
 
 export type ParseResult = { ok: true; backup: SessionBackup } | { ok: false; error: string };
 
-export function buildBackup(sessions: readonly SessionResult[], now: Date, theme?: Theme): SessionBackup {
-  return { version: BACKUP_VERSION, exportedAt: now.toISOString(), sessions: [...sessions], ...(theme ? { theme } : {}) };
+export function buildBackup(sessions: readonly SessionResult[], now: Date, theme?: Theme, quiz: readonly QuizResult[] = []): SessionBackup {
+  return {
+    version: BACKUP_VERSION,
+    exportedAt: now.toISOString(),
+    sessions: [...sessions],
+    ...(theme ? { theme } : {}),
+    ...(quiz.length ? { quiz: [...quiz] } : {}),
+  };
 }
 
 /** File name proposed for the download, e.g. vstr-historique-2026-11-24.json. */
@@ -72,6 +80,9 @@ export function parseBackup(text: string): ParseResult {
   if (!Array.isArray(data.sessions)) return { ok: false, error: NOT_A_BACKUP };
   const sessions = checkSessions(data.sessions);
   if (!Array.isArray(sessions)) return sessions;
+  if ('quiz' in data && (!Array.isArray(data.quiz) || !data.quiz.every(isQuizResult))) {
+    return { ok: false, error: 'Fichier invalide : des résultats de quiz sont incomplets ou mal formés. Rien n\'a été importé.' };
+  }
   return {
     ok: true,
     backup: {
@@ -79,12 +90,13 @@ export function parseBackup(text: string): ParseResult {
       exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt : '',
       sessions,
       ...(data.theme === 'dark' || data.theme === 'light' ? { theme: data.theme } : {}),
+      ...(Array.isArray(data.quiz) ? { quiz: data.quiz as QuizResult[] } : {}),
     },
   };
 }
 
-export interface MergeResult {
-  sessions: SessionResult[];
+export interface MergeResult<T = SessionResult> {
+  sessions: T[];
   /** Sessions of the file that were added. */
   added: number;
   /** Sessions of the file skipped because their id was already there. */
@@ -94,9 +106,14 @@ export interface MergeResult {
 /**
  * "merge": the history plus the sessions of the file whose id is new (the existing copy wins);
  * "replace": the sessions of the file only (duplicated ids inside the file kept once).
- * The result is sorted oldest first, like the history.
+ * The result is sorted oldest first, like the history. Also used for the quiz results.
  */
 export function mergeSessions(existing: readonly SessionResult[], incoming: readonly SessionResult[], mode: ImportMode): MergeResult {
+  return mergeById(existing, incoming, mode);
+}
+
+/** mergeSessions for any list of dated items with an id (quiz results). */
+export function mergeById<T extends { id: string; date: string }>(existing: readonly T[], incoming: readonly T[], mode: ImportMode): MergeResult<T> {
   const base = mode === 'merge' ? existing : [];
   const seen = new Set(base.map((s) => s.id));
   const out = [...base];

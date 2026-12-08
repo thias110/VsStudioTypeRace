@@ -21,10 +21,10 @@ import {
   resolveTurn,
   timeLimitMs,
 } from '../engine/quiz.ts';
-import type { JokerId, PreparedQuestion, QuizAnswer, QuizModeId } from '../engine/quiz.ts';
+import type { JokerId, PreparedQuestion, QuizAnswer, QuizModeId, QuizRecord } from '../engine/quiz.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
 import type { QuizResult } from '../storage/repository.ts';
-import { append, clear, h } from '../ui/dom.ts';
+import { append, clear, formatDate, h, tableWrap } from '../ui/dom.ts';
 import type { Cleanup } from '../ui/dom.ts';
 import { QUIZ_GROUP_LABELS, QUIZ_MODE_LABELS, SAVE_FAILED_MESSAGE } from '../ui/labels.ts';
 import { codeLanguageOf, createQuizBoard } from './quiz-board.ts';
@@ -103,6 +103,8 @@ export function renderQuizMode(root: HTMLElement): Cleanup {
   let mode: QuizModeId = prefs.mode ?? 'classic';
   let count = prefs.count ?? DEFAULT_QUIZ_COUNT;
   let categories: QuizCategory[] = [];
+  let records: QuizRecord[] = [];
+  const recordsBox = h('section', { class: 'quiz-records mt-5', 'aria-labelledby': 'quiz-records-title' });
   let game: Game | null = null;
   let board: QuizBoard | null = null;
   let next: number | undefined;
@@ -123,6 +125,7 @@ export function renderQuizMode(root: HTMLElement): Cleanup {
     setup,
     play,
     result,
+    recordsBox,
   );
 
   function savePrefs(): void {
@@ -157,6 +160,51 @@ export function renderQuizMode(root: HTMLElement): Cleanup {
       }, 'group'),
       h('p', { class: 'small text-body-secondary' }, `${available} question${available > 1 ? 's' : ''} dans cette sélection. Jokers (une fois chacun) : 50/50, Indice, Points ×2, +5 s.`),
       start,
+    );
+  }
+
+  // ----- records -----
+  async function loadRecords(): Promise<void> {
+    records = await repository().getQuizRecords();
+    if (alive) renderRecords();
+  }
+
+  function renderRecords(): void {
+    clear(recordsBox);
+    append(recordsBox, h('h2', { id: 'quiz-records-title' }, 'Mes records'));
+    if (records.length === 0) {
+      append(recordsBox, h('p', { class: 'text-body-secondary' }, 'Termine une partie solo pour établir ton premier record (meilleur score par catégorie et par mode).'));
+      return;
+    }
+    const table = h(
+      'table',
+      { class: 'table table-sm quiz-records-table' },
+      h('caption', { class: 'visually-hidden' }, 'Meilleur score solo par catégorie et par mode'),
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Catégorie'), h('th', { scope: 'col' }, 'Mode'), h('th', { scope: 'col', class: 'text-end' }, 'Record'), h('th', { scope: 'col' }, 'Date'))),
+      h(
+        'tbody',
+        {},
+        ...records.map((r) =>
+          h('tr', {}, h('td', {}, quizChoiceName(categories, r.category)), h('td', {}, QUIZ_MODE_LABELS[r.mode].name), h('td', { class: 'text-end fw-bold' }, String(r.score)), h('td', {}, formatDate(r.date))),
+        ),
+      ),
+    );
+    append(
+      recordsBox,
+      tableWrap(table),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn btn-sm btn-outline-ink',
+          onclick: async () => {
+            if (!window.confirm('Effacer tous les résultats et records du quiz ? L\'historique de frappe n\'est pas touché.')) return;
+            await repository().clearQuizResults();
+            await loadRecords();
+          },
+        },
+        'Effacer les résultats du quiz',
+      ),
     );
   }
 
@@ -200,6 +248,7 @@ export function renderQuizMode(root: HTMLElement): Cleanup {
     );
     setup.hidden = true;
     result.hidden = true;
+    recordsBox.hidden = true;
     play.hidden = false;
     nextQuestion();
   }
@@ -299,7 +348,9 @@ export function renderQuizMode(root: HTMLElement): Cleanup {
     board = null;
     game = null;
     play.hidden = true;
+    result.hidden = true;
     setup.hidden = false;
+    recordsBox.hidden = false;
     renderSetup();
   }
 
@@ -320,13 +371,18 @@ export function renderQuizMode(root: HTMLElement): Cleanup {
       bestStreak: g.bestStreak,
       ...(g.daily ? { daily: g.daily } : {}),
     };
+    const previous = records.find((r) => r.category === res.category && r.mode === res.mode);
+    const newRecord = res.score > 0 && (!previous || res.score > previous.score);
     const saved = await repository().saveQuizResult(res);
+    if (!alive) return;
+    await loadRecords();
     if (!alive) return;
     play.hidden = true;
     clear(result);
     append(
       result,
       h('h2', {}, g.out ? 'Éliminé !' : 'Partie terminée'),
+      newRecord && saved ? h('p', { class: 'quiz-new-record' }, previous ? `Nouveau record ! L'ancien était de ${previous.score} points.` : 'Premier record pour cette catégorie et ce mode !') : null,
       h(
         'div',
         { class: 'readout quiz-readout' },
@@ -354,6 +410,7 @@ export function renderQuizMode(root: HTMLElement): Cleanup {
       if (!alive) return;
       categories = list;
       renderSetup();
+      void loadRecords();
     });
 
   return () => {

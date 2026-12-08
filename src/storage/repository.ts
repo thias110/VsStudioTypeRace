@@ -10,8 +10,8 @@ import type { DifficultyFilter } from '../engine/filters.ts';
 import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
 import { EXAM_MINUTES } from '../engine/exam.ts';
 import type { ExamKind, ExamMinutes } from '../engine/exam.ts';
-import { QUIZ_COUNTS, isQuizModeId } from '../engine/quiz.ts';
-import type { QuizModeId } from '../engine/quiz.ts';
+import { QUIZ_COUNTS, isQuizModeId, quizRecords } from '../engine/quiz.ts';
+import type { QuizModeId, QuizRecord } from '../engine/quiz.ts';
 import { MAX_STORED_BIGRAMS, PACE_CHECKPOINTS } from '../engine/typing.ts';
 import type { BigramLog } from '../engine/typing.ts';
 import type { StatsFilter } from '../stats/aggregate.ts';
@@ -19,7 +19,7 @@ import { applyAnswers, parseSrs, sessionAnswers, srsFromHistory } from '../engin
 import type { SrsState } from '../engine/srs.ts';
 import { NAME_MAX_LENGTH, isRaceConfig, sanitizeName } from '../net/protocol.ts';
 import type { RaceConfig } from '../net/protocol.ts';
-import { buildBackup, mergeSessions } from './backup.ts';
+import { buildBackup, mergeById, mergeSessions } from './backup.ts';
 import type { ImportMode, SessionBackup } from './backup.ts';
 
 export type TypingSource = SnippetLanguage | CommandModule;
@@ -171,7 +171,7 @@ export interface Preferences {
 }
 
 export type ImportResult =
-  | { ok: true; added: number; duplicates: number; total: number }
+  | { ok: true; added: number; duplicates: number; total: number; quizAdded: number }
   | { ok: false; error: string };
 
 export interface Repository {
@@ -191,7 +191,9 @@ export interface Repository {
   exportSessions(): Promise<SessionBackup>;
   /**
    * Adds the sessions of an already validated backup ("merge", duplicates by id skipped) or
-   * replaces the history with them ("replace"). Never rejects; on failure the history is unchanged.
+   * replaces the history with them ("replace"). The quiz results of the file are handled the
+   * same way; a file without quiz results leaves them as they are. Never rejects; on failure
+   * the history is unchanged.
    */
   importSessions(backup: SessionBackup, mode: ImportMode): Promise<ImportResult>;
   /** Display theme, dark by default. Synchronous: needed before the first paint. */
@@ -216,6 +218,8 @@ export interface Repository {
   listQuizResults(): Promise<QuizResult[]>;
   /** Forgets the quiz results only (the typing history is kept). */
   clearQuizResults(): Promise<void>;
+  /** Best solo score per category and mode, highest first. */
+  getQuizRecords(): Promise<QuizRecord[]>;
 }
 
 // ----- validation of what localStorage gives back (edited by hand, older app, other tab…) -----
@@ -561,19 +565,31 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
       forgetSrs();
     },
     async exportSessions() {
-      return buildBackup(read(), new Date(), readTheme());
+      return buildBackup(read(), new Date(), readTheme(), readQuiz());
     },
     async importSessions(backup, mode) {
       if (!backup.sessions.every(isSessionResult)) {
         return { ok: false, error: 'Fichier invalide : des sessions sont mal formées. L\'historique n\'a pas été modifié.' };
       }
-      const merged = mergeSessions(read(), backup.sessions, mode);
+      if (backup.quiz && !backup.quiz.every(isQuizResult)) {
+        return { ok: false, error: 'Fichier invalide : des résultats de quiz sont mal formés. L\'historique n\'a pas été modifié.' };
+      }
+      const failed = { ok: false as const, error: 'Import impossible : stockage plein ou bloqué. L\'historique n\'a pas été modifié.' };
+      const before = read();
+      const merged = mergeSessions(before, backup.sessions, mode);
       // setItem either stores everything or throws and leaves the old value: no partial import.
-      if (!write(merged.sessions)) {
-        return { ok: false, error: 'Import impossible : stockage plein ou bloqué. L\'historique n\'a pas été modifié.' };
+      if (!write(merged.sessions)) return failed;
+      let quizAdded = 0;
+      if (backup.quiz) {
+        const quiz = mergeById(readQuiz(), backup.quiz, mode);
+        if (!writeQuiz(quiz.sessions)) {
+          write(before);
+          return failed;
+        }
+        quizAdded = quiz.added;
       }
       forgetSrs();
-      return { ok: true, added: merged.added, duplicates: merged.duplicates, total: merged.sessions.length };
+      return { ok: true, added: merged.added, duplicates: merged.duplicates, total: merged.sessions.length, quizAdded };
     },
     async getSrs() {
       const stored = readSrs();
@@ -600,6 +616,9 @@ export function createLocalRepository(storage: Storage = window.localStorage): R
       } catch {
         // Blocked storage: nothing was stored either.
       }
+    },
+    async getQuizRecords() {
+      return quizRecords(readQuiz());
     },
     getTheme: readTheme,
     getPreferences: readPreferences,

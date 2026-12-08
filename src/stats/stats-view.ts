@@ -143,7 +143,8 @@ export function renderStats(root: HTMLElement): Cleanup {
         return;
       }
       const dup = r.duplicates ? `, ${r.duplicates} déjà présente${r.duplicates > 1 ? 's' : ''} ignorée${r.duplicates > 1 ? 's' : ''}` : '';
-      await load(`Import terminé : ${r.added} session${r.added > 1 ? 's' : ''} ajoutée${r.added > 1 ? 's' : ''}${dup}. ${r.total} sessions au total.`);
+      const quiz = r.quizAdded ? ` ${r.quizAdded} résultat${r.quizAdded > 1 ? 's' : ''} de quiz ajouté${r.quizAdded > 1 ? 's' : ''}.` : '';
+      await load(`Import terminé : ${r.added} session${r.added > 1 ? 's' : ''} ajoutée${r.added > 1 ? 's' : ''}${dup}. ${r.total} sessions au total.${quiz}`);
     }
 
     async function readFile(file: File): Promise<void> {
