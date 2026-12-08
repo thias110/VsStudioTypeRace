@@ -162,17 +162,23 @@ main:focus { outline: none; }
 
 /* ----- navigation ----- */
 .topnav {
-  display: flex;
+  --bs-navbar-padding-y: 0;
+  --bs-navbar-color: var(--graphite);
+  --bs-navbar-hover-color: var(--ink);
+  --bs-navbar-active-color: var(--ink);
+  --bs-navbar-brand-color: var(--ink);
+  --bs-navbar-brand-hover-color: var(--ink);
+  --bs-navbar-nav-link-padding-x: 12px;
   align-items: stretch;
-  gap: 2px;
   padding: 0 24px;
   background: var(--surface);
   border-bottom: 1px solid var(--rule);
   position: sticky;
   top: 0;
   z-index: 10;
-  overflow-x: auto;
 }
+.topnav .navbar-collapse { align-items: stretch; }
+.topnav .navbar-nav { gap: 2px; }
 .topnav a {
   color: var(--graphite);
   text-decoration: none;
@@ -188,6 +194,8 @@ main:focus { outline: none; }
   align-items: center;
   gap: 10px;
   margin-right: 20px;
+  padding: 12px 0;
+  font-size: inherit;
   color: var(--ink);
   font-weight: 800;
   font-stretch: 112%;
@@ -223,6 +231,14 @@ main:focus { outline: none; }
   white-space: nowrap;
   flex: none;
 }
+.nav-toggle { margin: auto 0; min-height: 40px; }
+/* Folded menu (below 992 px): one link per line, the current page marked on the left. */
+@media (max-width: 991.98px) {
+  .topnav .navbar-collapse { flex-direction: column; align-items: stretch; padding-bottom: 12px; }
+  .topnav .navbar-nav a { padding: 10px 12px; border-bottom: 0; border-left: 3px solid transparent; }
+  .topnav .navbar-nav a.active { border-left-color: var(--ink); }
+  .theme-toggle { margin: 8px 0 0; align-self: flex-start; }
+}
 
 main { max-width: 1120px; margin: 0 auto; padding: 32px 24px 80px; }
 
@@ -245,7 +261,8 @@ h3 { font-size: 18px; font-weight: 700; }
 
 /* ----- controls ----- */
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; }
-select, button {
+/* Base of the buttons drawn by the app itself (answer choices, keys); the others are .btn. */
+button:where(:not(.btn)) {
   font: inherit;
   font-size: 15px;
   color: var(--ink);
@@ -255,39 +272,10 @@ select, button {
   padding: 8px 12px;
   min-height: 40px;
 }
-select { padding-right: 32px; }
-input.search {
-  font: inherit;
-  font-size: 15px;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-key);
-  padding: 8px 12px;
-  min-height: 40px;
-  width: 15em;
-  max-width: 100%;
-}
-input.search::placeholder { color: var(--graphite); }
+input.search { width: 15em; max-width: 100%; }
 .count { margin: 0 0 4px; }
-button { cursor: pointer; font-weight: 550; }
-button:hover:not(:disabled) { border-color: var(--ink); }
-/* Links styled as buttons (navigation from an empty state). */
-a.button {
-  display: inline-flex;
-  align-items: center;
-  font-size: 15px;
-  font-weight: 550;
-  min-height: 40px;
-  padding: 8px 14px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-key);
-  background: var(--surface);
-  text-decoration: none;
-}
-a.button:hover { border-color: var(--ink); }
-a.button.primary { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
-a.button.primary:hover { background: var(--ink-hover); border-color: var(--ink-hover); }
+button:where(:not(.btn)) { cursor: pointer; font-weight: 550; }
+button:where(:not(.btn)):hover:not(:disabled) { border-color: var(--ink); }
 .empty-state { background: var(--surface); border-radius: var(--radius-slab); padding: 22px 24px; max-width: 70ch; }
 .empty-state p { margin: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -295,13 +283,7 @@ a.button.primary:hover { background: var(--ink-hover); border-color: var(--ink-h
 .backup-pending p { margin: 0; }
 .backup-message.ok { color: var(--green); font-weight: 600; }
 .backup-message.error { color: var(--red); font-weight: 650; }
-button.primary { background: var(--ink); border-color: var(--ink); color: var(--on-ink); padding: 8px 18px; }
-button.primary:hover:not(:disabled) { background: var(--ink-hover); border-color: var(--ink-hover); }
-button:disabled { opacity: 0.45; cursor: default; }
-.segmented { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--radius-key); overflow: hidden; }
-.segmented button { border: 0; border-radius: 0; background: var(--surface); }
-.segmented button + button { border-left: 1px solid var(--rule); }
-.segmented button.active { background: var(--ink); color: var(--on-ink); }
+button:where(:not(.btn)):disabled { opacity: 0.45; cursor: default; }
 .check { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; cursor: pointer; padding: 0 4px; }
 .check input { width: 18px; height: 18px; accent-color: var(--ink); margin: 0; }
 label.note { display: flex; align-items: center; gap: 8px; }
@@ -653,7 +635,23 @@ caption { text-align: left; font-weight: 700; padding: 10px 0 4px; }
 input.goal-input { width: 7em; }
 
 /* ----- Bootstrap buttons in our colours (.btn-ink = black/white action, .btn-outline-ink = neutral) ----- */
-.btn { --bs-btn-font-weight: 550; --bs-btn-border-radius: var(--radius-key); }
+.btn { --bs-btn-font-weight: 550; --bs-btn-border-radius: var(--radius-key); --bs-btn-font-size: 15px; --bs-btn-padding-x: 14px; --bs-btn-padding-y: 8px; }
+.btn-sm { --bs-btn-font-size: 14px; --bs-btn-padding-x: 10px; --bs-btn-padding-y: 4px; }
+.btn-lg { --bs-btn-font-size: 17px; --bs-btn-padding-x: 20px; --bs-btn-padding-y: 10px; }
+.btn:disabled, .btn.disabled { opacity: 0.45; }
+.form-select, .form-control { font-size: 15px; min-height: 40px; border-radius: var(--radius-key); }
+.form-select { --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); }
+.form-control:disabled, .form-select:disabled { opacity: 0.6; background-color: var(--surface); }
+/* Tables: Bootstrap's layout, our colours and rules. */
+.table { --bs-table-bg: transparent; --bs-table-color: var(--ink); --bs-table-border-color: var(--rule-soft); --bs-table-striped-bg: transparent; font-size: 15px; margin-bottom: 0; }
+.table > :not(caption) > * > * { padding: 9px 10px 9px 0; color: var(--ink); }
+.table > :not(caption) > * > th { color: var(--graphite); font-weight: 500; font-size: 14px; border-bottom-color: var(--rule); }
+.table td.num, .table th.num { padding-right: 0; }
+.table td.replay { padding-right: 0; padding-left: 12px; }
+.table td.ok { color: var(--green); }
+.table td.bad { color: var(--red); }
+/* Segmented choice (shortcuts): a Bootstrap button group. */
+.segmented .btn.active { --bs-btn-active-color: var(--on-ink); --bs-btn-active-bg: var(--ink); --bs-btn-active-border-color: var(--ink); }
 .btn-ink {
   --bs-btn-color: var(--on-ink);
   --bs-btn-bg: var(--ink);
@@ -838,19 +836,7 @@ td.bad { color: var(--red); font-weight: 650; }
 .multi-help p { margin: 4px 0; }
 .multi-error { color: var(--red); font-weight: 650; margin: 0 0 10px; }
 .multi-error:empty { display: none; }
-input.text-input {
-  font: inherit;
-  font-size: 15px;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-key);
-  padding: 8px 12px;
-  min-height: 40px;
-  width: 16em;
-  max-width: 100%;
-}
-input.text-input:disabled { opacity: 0.6; }
+input.text-input { width: 16em; max-width: 100%; }
 .name-form label, .create-room label[for] { font-weight: 600; }
 .multi-lobby h2, .room-panel h2 { font-size: 22px; margin: 18px 0 10px; }
 .room-cards { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--ink); }

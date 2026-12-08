@@ -65,6 +65,27 @@ function navigate(): void {
   }
 }
 
+// Small screens: the links fold behind the "Menu" button (Bootstrap's collapse classes,
+// toggled here without Bootstrap's JavaScript). A chosen page, or Escape, folds them again.
+const navToggle = document.getElementById('nav-toggle') as HTMLButtonElement;
+const navLinks = document.getElementById('nav-links') as HTMLElement;
+
+function setMenu(open: boolean): void {
+  navLinks.classList.toggle('show', open);
+  navToggle.setAttribute('aria-expanded', String(open));
+}
+
+navToggle.addEventListener('click', () => setMenu(!navLinks.classList.contains('show')));
+navLinks.addEventListener('click', (e) => {
+  if ((e.target as HTMLElement).closest('a')) setMenu(false);
+});
+navLinks.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && navLinks.classList.contains('show')) {
+    setMenu(false);
+    navToggle.focus();
+  }
+});
+
 // Skip link: the hash is used for routing, so focus the content instead of following "#app".
 document.getElementById('skip-link')?.addEventListener('click', (e) => {
   e.preventDefault();

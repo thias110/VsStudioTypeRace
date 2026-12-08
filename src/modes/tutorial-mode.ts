@@ -7,7 +7,7 @@ import { PASS_RATE, lessonShortcuts, lessonStatus, modeFor, nextLesson } from '.
 import type { LessonRun, LessonStatus } from '../engine/tutorial.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
 import type { ShortcutSessionResult } from '../storage/repository.ts';
-import { append, clear, formatPercent, h, tableWrap } from '../ui/dom.ts';
+import { append, clear, dataTableWith, formatPercent, h, tableWrap } from '../ui/dom.ts';
 import type { Cleanup } from '../ui/dom.ts';
 import { IDE_LABELS, SAVE_FAILED_MESSAGE } from '../ui/labels.ts';
 import { shortcutView } from './recognition-mode.ts';
@@ -118,7 +118,7 @@ export function renderTutorialMode(root: HTMLElement, params?: URLSearchParams):
         'Les raccourcis que le navigateur bloque se pratiquent en choisissant la bonne combinaison parmi 4.',
       ),
       upcoming
-        ? h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'primary', onclick: () => openLesson(upcoming) }, `${passedCount ? 'Continuer' : 'Commencer'} : leçon ${upcoming.order}, ${upcoming.title}`))
+        ? h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'btn btn-ink', onclick: () => openLesson(upcoming) }, `${passedCount ? 'Continuer' : 'Commencer'} : leçon ${upcoming.order}, ${upcoming.title}`))
         : tutorials.length
           ? h('p', {}, 'Parcours terminé. Entraîne-toi maintenant dans l\'onglet ', h('a', { href: '#/shortcuts' }, 'Raccourcis'), '.')
           : null,
@@ -152,14 +152,13 @@ export function renderTutorialMode(root: HTMLElement, params?: URLSearchParams):
       h(
         'div',
         { class: 'toolbar' },
-        h('button', { type: 'button', onclick: showList }, 'Toutes les leçons'),
-        h('button', { type: 'button', class: 'primary', disabled: items.length === 0, onclick: () => practise(t) }, `S'entraîner (${items.length} raccourcis)`),
+        h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: showList }, 'Toutes les leçons'),
+        h('button', { type: 'button', class: 'btn btn-ink', disabled: items.length === 0, onclick: () => practise(t) }, `S'entraîner (${items.length} raccourcis)`),
       ),
       h('h2', {}, `Leçon ${t.order} : ${t.title}`),
       h('p', { class: 'intro' }, t.goal),
       tableWrap(
-        h(
-          'table',
+        dataTableWith(
           { class: 'lesson-steps' },
           h('tr', {}, h('th', {}, 'Raccourci'), h('th', {}, 'Action'), h('th', {}, 'Quand l\'utiliser')),
           ...t.steps.map((step) => {
@@ -180,7 +179,7 @@ export function renderTutorialMode(root: HTMLElement, params?: URLSearchParams):
       h(
         'div',
         { class: 'toolbar' },
-        h('button', { type: 'button', class: 'primary', disabled: items.length === 0, onclick: () => practise(t) }, `S'entraîner (${items.length} raccourcis)`),
+        h('button', { type: 'button', class: 'btn btn-ink', disabled: items.length === 0, onclick: () => practise(t) }, `S'entraîner (${items.length} raccourcis)`),
         statusBadge(lessonStatus(runs, t.id)),
       ),
     );

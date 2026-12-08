@@ -12,7 +12,7 @@ import type { SessionResult, ShortcutSessionResult, TypingSessionResult } from '
 import { displayChar } from '../modes/code-mode.ts';
 import { shortcutView } from '../modes/recognition-mode.ts';
 import { segmented } from '../modes/shortcut-mode.ts';
-import { append, clear, formatDate, formatPercent, formatSeconds, h, tableWrap } from '../ui/dom.ts';
+import { append, clear, dataTable, formatDate, formatPercent, formatSeconds, h, tableWrap } from '../ui/dom.ts';
 import type { Cleanup } from '../ui/dom.ts';
 import { IDE_LABELS, sourceLabel } from '../ui/labels.ts';
 import {
@@ -171,9 +171,9 @@ export function renderStats(root: HTMLElement): Cleanup {
         h(
           'div',
           { class: 'toolbar' },
-          h('button', { type: 'button', class: 'primary', onclick: () => void apply(backup, 'merge') }, 'Fusionner avec l\'historique'),
-          hasSessions ? h('button', { type: 'button', onclick: () => void apply(backup, 'replace') }, 'Remplacer l\'historique') : null,
-          h('button', { type: 'button', onclick: () => { pending.hidden = true; say('Import annulé.'); } }, 'Annuler'),
+          h('button', { type: 'button', class: 'btn btn-ink', onclick: () => void apply(backup, 'merge') }, 'Fusionner avec l\'historique'),
+          hasSessions ? h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: () => void apply(backup, 'replace') }, 'Remplacer l\'historique') : null,
+          h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: () => { pending.hidden = true; say('Import annulé.'); } }, 'Annuler'),
         ),
       );
       pending.hidden = false;
@@ -193,8 +193,8 @@ export function renderStats(root: HTMLElement): Cleanup {
       h(
         'div',
         { class: 'toolbar' },
-        h('button', { type: 'button', disabled: !hasSessions, onclick: () => void exportFile() }, 'Exporter (JSON)'),
-        h('button', { type: 'button', onclick: () => fileInput.click() }, 'Importer un fichier…'),
+        h('button', { class: 'btn btn-outline-ink', type: 'button', disabled: !hasSessions, onclick: () => void exportFile() }, 'Exporter (JSON)'),
+        h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: () => fileInput.click() }, 'Importer un fichier…'),
         fileInput,
       ),
       pending,
@@ -219,9 +219,7 @@ export function renderStats(root: HTMLElement): Cleanup {
   }
 
   function shortcutTable(rows: ShortcutRow[], shortcuts: Map<string, Shortcut>, value: (r: ShortcutRow) => string, valueLabel: string): HTMLElement {
-    return h(
-      'table',
-      {},
+    return dataTable(
       h('tr', {}, h('th', {}, 'Action'), h('th', {}, 'Raccourci'), h('th', { class: 'num' }, valueLabel)),
       ...rows.map((r) => {
         const s = shortcuts.get(r.shortcutId);
@@ -250,7 +248,7 @@ export function renderStats(root: HTMLElement): Cleanup {
         sourceOptions.length
           ? h(
               'select',
-              { 'aria-label': filter.scope === 'shortcuts' ? 'Éditeur' : filter.scope === 'code' ? 'Langage' : 'Module', onchange: (e: Event) => setFilter({ source: (e.target as HTMLSelectElement).value }) },
+              { class: 'form-select w-auto', 'aria-label': filter.scope === 'shortcuts' ? 'Éditeur' : filter.scope === 'code' ? 'Langage' : 'Module', onchange: (e: Event) => setFilter({ source: (e.target as HTMLSelectElement).value }) },
               h('option', { value: 'all' }, filter.scope === 'shortcuts' ? 'Les deux éditeurs' : filter.scope === 'code' ? 'Tous les langages' : 'Tous les modules'),
               ...sourceOptions.map((v) => h('option', { value: v, selected: v === filter.source }, label(v))),
             )
@@ -333,7 +331,7 @@ export function renderStats(root: HTMLElement): Cleanup {
       'Transitions les plus lentes',
       h('p', { class: 'note' }, 'Temps moyen entre deux touches justes consécutives (pauses de plus de 3 s ignorées), au moins 3 occurrences.'),
       rows.length
-        ? h('table', {},
+        ? dataTable(
             h('tr', {}, h('th', {}, 'Transition'), h('th', { class: 'num' }, 'Temps moyen'), h('th', { class: 'num' }, 'Occurrences')),
             ...rows.map((r) => {
               const [a, b] = [...r.bigram];
@@ -426,9 +424,9 @@ export function renderStats(root: HTMLElement): Cleanup {
           h(
             'div',
             { class: 'toolbar' },
-            h('a', { class: 'button primary', href: '#/code' }, 'Taper un extrait'),
-            h('a', { class: 'button', href: '#/shortcuts' }, 'S\'entraîner aux raccourcis'),
-            h('a', { class: 'button', href: '#/tutorials' }, 'Suivre un tutoriel'),
+            h('a', { class: 'btn btn-ink', href: '#/code' }, 'Taper un extrait'),
+            h('a', { class: 'btn btn-outline-ink', href: '#/shortcuts' }, 'S\'entraîner aux raccourcis'),
+            h('a', { class: 'btn btn-outline-ink', href: '#/tutorials' }, 'Suivre un tutoriel'),
           ),
         ),
         backupSection(false, notice),
@@ -444,7 +442,7 @@ export function renderStats(root: HTMLElement): Cleanup {
             'div',
             { class: 'empty-state' },
             h('p', {}, 'Aucune session pour ces filtres.'),
-            h('div', { class: 'toolbar' }, h('button', { type: 'button', onclick: () => setFilter(DEFAULT_STATS_FILTER) }, 'Réinitialiser les filtres')),
+            h('div', { class: 'toolbar' }, h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: () => setFilter(DEFAULT_STATS_FILTER) }, 'Réinitialiser les filtres')),
           )
         : null,
       filtered.length
@@ -486,7 +484,7 @@ export function renderStats(root: HTMLElement): Cleanup {
             section(
               'Symboles les plus ratés',
               symbols.length
-                ? h('table', {},
+                ? dataTable(
                     h('tr', {}, h('th', {}, 'Caractère'), h('th', { class: 'num' }, 'Fautes')),
                     ...symbols.map((r) => h('tr', {}, h('td', {}, h('code', { class: 'sym' }, displayChar(r.key))), h('td', { class: 'num' }, String(r.count)))),
                   )
@@ -494,7 +492,7 @@ export function renderStats(root: HTMLElement): Cleanup {
             ),
             section(
               'Par langage',
-              h('table', {},
+              dataTable(
                 h('tr', {}, h('th', {}, 'Langage'), h('th', { class: 'num' }, 'Sessions'), h('th', { class: 'num' }, 'Mots/min moyen'), h('th', { class: 'num' }, 'Meilleur'), h('th', { class: 'num' }, 'Précision')),
                 ...languages.map((l) => h('tr', {},
                   h('td', {}, sourceLabel(l.language)),
@@ -511,7 +509,7 @@ export function renderStats(root: HTMLElement): Cleanup {
       records.length
         ? section(
             'Tes records',
-            h('table', {},
+            dataTable(
               h('tr', {}, h('th', {}, 'Extrait'), h('th', {}, 'Langage'), h('th', { class: 'num' }, 'Mots/min'), h('th', { class: 'num' }, 'Temps'), h('th', {}, h('span', { class: 'visually-hidden' }, 'Action'))),
               ...records.map((r) => h('tr', {},
                 h('td', {}, items.get(r.itemId)?.title ?? r.itemId),
@@ -544,7 +542,7 @@ export function renderStats(root: HTMLElement): Cleanup {
       filtered.length
         ? section(
             `Historique (${Math.min(HISTORY_LIMIT, filtered.length)} dernières sessions${filtered.length < sessions.length ? ' pour ces filtres' : ''})`,
-            h('table', {},
+            dataTable(
               h('tr', {}, h('th', {}, 'Date'), h('th', {}, 'Type'), h('th', {}, 'Détail'), h('th', { class: 'num' }, 'Résultat'), h('th', {}, h('span', { class: 'visually-hidden' }, 'Action'))),
               ...[...filtered].reverse().slice(0, HISTORY_LIMIT).map((s) => {
                 if (s.kind === 'typing') {
@@ -573,6 +571,7 @@ export function renderStats(root: HTMLElement): Cleanup {
         'div',
         { class: 'toolbar section' },
         h('button', {
+          class: 'btn btn-outline-ink',
           type: 'button',
           onclick: async () => {
             if (!window.confirm('Effacer tout l\'historique de ce navigateur ? Cette action est définitive.')) return;

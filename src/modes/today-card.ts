@@ -125,7 +125,7 @@ async function fill(card: HTMLElement, notice = ''): Promise<void> {
 function goalSettings(goal: DailyGoal, notice: string, onSaved: () => void): HTMLElement {
   const field = (key: keyof DailyGoal, label: string) => {
     const [min, max] = GOAL_BOUNDS[key];
-    const input = h('input', { type: 'number', class: 'search goal-input', min, max, step: 1, value: goal[key], id: `goal-${key}` });
+    const input = h('input', { type: 'number', class: 'form-control search goal-input', min, max, step: 1, value: goal[key], id: `goal-${key}` });
     return { input, row: h('label', { class: 'goal-field', for: `goal-${key}` }, h('span', {}, `${label} (${min} à ${max})`), input) };
   };
   const snippets = field('snippets', 'Extraits par jour');
@@ -151,7 +151,7 @@ function goalSettings(goal: DailyGoal, notice: string, onSaved: () => void): HTM
       },
       snippets.row,
       shortcuts.row,
-      h('button', { type: 'submit' }, 'Enregistrer'),
+      h('button', { class: 'btn btn-outline-ink', type: 'submit' }, 'Enregistrer'),
       message,
     ),
   );

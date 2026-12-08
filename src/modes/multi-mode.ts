@@ -255,7 +255,7 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
     if (state === 'closed') {
       append(
         status,
-        h('button', { type: 'button', onclick: () => connect() }, 'Réessayer'),
+        h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: () => connect() }, 'Réessayer'),
         h(
           'div',
           { class: 'multi-help' },
@@ -290,7 +290,7 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
   // ----- identity -----
   function renderIdentity(): void {
     clear(identity);
-    const input = h('input', { type: 'text', class: 'text-input', id: 'multi-name', maxlength: NAME_MAX_LENGTH, value: name, autocomplete: 'nickname', spellcheck: 'false' });
+    const input = h('input', { type: 'text', class: 'form-control text-input', id: 'multi-name', maxlength: NAME_MAX_LENGTH, value: name, autocomplete: 'nickname', spellcheck: 'false' });
     const submit = (e: Event) => {
       e.preventDefault();
       const clean = sanitizeName(input.value);
@@ -316,7 +316,7 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
         { class: 'toolbar name-form', onsubmit: submit },
         h('label', { for: 'multi-name' }, 'Ton pseudo'),
         input,
-        h('button', { type: 'submit', class: client ? '' : 'primary', disabled: inRoom }, client ? 'Changer de pseudo' : 'Se connecter'),
+        h('button', { type: 'submit', class: client ? 'btn btn-outline-ink' : 'btn btn-ink', disabled: inRoom }, client ? 'Changer de pseudo' : 'Se connecter'),
       ),
       inRoom ? h('p', { class: 'note' }, 'Pour changer de pseudo, quitte d\'abord le salon.') : null,
     );
@@ -328,7 +328,7 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
   function configControls(config: RoomConfig, onChange: (c: RoomConfig) => void, disabled = false): HTMLElement {
     const game = h(
       'select',
-      { 'aria-label': 'Jeu', disabled },
+      { class: 'form-select w-auto', 'aria-label': 'Jeu', disabled },
       h('option', { value: 'race', selected: !isQuizConfig(config) }, 'Course de frappe'),
       h('option', { value: 'quiz', selected: isQuizConfig(config) }, 'Quiz'),
     );
@@ -339,10 +339,10 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
   function quizControls(config: QuizConfig, onChange: (c: QuizConfig) => void, disabled: boolean): HTMLElement {
     const category = categorySelect(quizCategories, config.category, (v) => onChange({ ...config, category: v }), 'multi-quiz-category');
     category.setAttribute('aria-label', 'Catégorie du quiz');
-    category.classList.remove('form-select');
+    category.classList.add('w-auto');
     category.disabled = disabled;
-    const mode = h('select', { 'aria-label': 'Mode du quiz', disabled }, ...QUIZ_MODE_IDS.map((m) => h('option', { value: m, selected: m === config.mode }, `${QUIZ_MODE_LABELS[m].name} (${QUIZ_MODE_LABELS[m].rule})`)));
-    const count = h('select', { 'aria-label': 'Nombre de questions', disabled }, ...QUIZ_COUNTS.map((n) => h('option', { value: String(n), selected: n === config.count }, `${n} questions`)));
+    const mode = h('select', { class: 'form-select w-auto', 'aria-label': 'Mode du quiz', disabled }, ...QUIZ_MODE_IDS.map((m) => h('option', { value: m, selected: m === config.mode }, `${QUIZ_MODE_LABELS[m].name} (${QUIZ_MODE_LABELS[m].rule})`)));
+    const count = h('select', { class: 'form-select w-auto', 'aria-label': 'Nombre de questions', disabled }, ...QUIZ_COUNTS.map((n) => h('option', { value: String(n), selected: n === config.count }, `${n} questions`)));
     mode.addEventListener('change', () => onChange({ ...config, mode: mode.value as QuizConfig['mode'] }));
     count.addEventListener('change', () => onChange({ ...config, count: Number(count.value) }));
     return h('span', { class: 'toolbar', role: 'group', 'aria-label': 'Questions du quiz' }, category, mode, count);
@@ -352,19 +352,19 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
     const sources = familySources(config.family);
     const family = h(
       'select',
-      { 'aria-label': 'Type de texte', disabled },
+      { class: 'form-select w-auto', 'aria-label': 'Type de texte', disabled },
       h('option', { value: 'code', selected: config.family === 'code' }, 'Extraits de code'),
       h('option', { value: 'commands', selected: config.family === 'commands' }, 'Commandes'),
     );
     const source = h(
       'select',
-      { 'aria-label': config.family === 'code' ? 'Langage' : 'Module', disabled },
+      { class: 'form-select w-auto', 'aria-label': config.family === 'code' ? 'Langage' : 'Module', disabled },
       h('option', { value: 'all' }, config.family === 'code' ? 'Tous les langages' : 'Tous les modules'),
       ...sources.map((s) => h('option', { value: s, selected: s === config.source }, sourceLabel(s))),
     );
     const difficulty = h(
       'select',
-      { 'aria-label': 'Longueur', disabled },
+      { class: 'form-select w-auto', 'aria-label': 'Longueur', disabled },
       h('option', { value: '1', selected: config.difficulty === '1' }, 'Courts'),
       h('option', { value: '2', selected: config.difficulty === '2' }, 'Moyens'),
       h('option', { value: '3', selected: config.difficulty === '3' }, 'Longs'),
@@ -395,7 +395,7 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
     // The room name being typed survives the refresh of the list.
     const typedName = lobbyView.querySelector<HTMLInputElement>('#room-name')?.value;
     clear(lobbyView);
-    const roomName = h('input', { type: 'text', class: 'text-input', id: 'room-name', maxlength: ROOM_NAME_MAX_LENGTH, value: typedName ?? `Salon de ${name}` });
+    const roomName = h('input', { type: 'text', class: 'form-control text-input', id: 'room-name', maxlength: ROOM_NAME_MAX_LENGTH, value: typedName ?? `Salon de ${name}` });
     append(
       lobbyView,
       h('h2', {}, 'Salons ouverts'),
@@ -412,7 +412,7 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
                   h('span', { class: 'note' }, configLabel(r.config, quizName)),
                   h('span', { class: 'note' }, `${phaseLabel(r.phase, r.config)}${r.phase === 'countdown' || r.phase === 'racing' ? ' (tu entrerais en spectateur)' : ''}, ${r.players} / ${r.maxPlayers} joueurs`),
                 ),
-                h('button', { type: 'button', disabled: r.players >= r.maxPlayers, onclick: () => client?.send('room:join', { roomId: r.id }), 'aria-label': r.players >= r.maxPlayers ? `${r.name} : salon plein` : `Rejoindre ${r.name}` }, r.players >= r.maxPlayers ? 'Plein' : 'Rejoindre'),
+                h('button', { class: 'btn btn-outline-ink', type: 'button', disabled: r.players >= r.maxPlayers, onclick: () => client?.send('room:join', { roomId: r.id }), 'aria-label': r.players >= r.maxPlayers ? `${r.name} : salon plein` : `Rejoindre ${r.name}` }, r.players >= r.maxPlayers ? 'Plein' : 'Rejoindre'),
               ),
             ),
           )
@@ -441,7 +441,7 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
           renderLobby();
         }),
         h('p', { class: 'note' }, `Jusqu'à ${MAX_PLAYERS_PER_ROOM} joueurs par salon. Les raccourcis ne se jouent pas en course. En quiz, le serveur chronomètre les réponses.`),
-        h('div', { class: 'toolbar' }, h('button', { type: 'submit', class: 'primary' }, 'Créer le salon')),
+        h('div', { class: 'toolbar' }, h('button', { type: 'submit', class: 'btn btn-ink' }, 'Créer le salon')),
       ),
     );
   }
@@ -484,13 +484,13 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
     clear(roomView);
     const startReason = racers.length < MIN_PLAYERS_TO_START ? `Il faut au moins ${MIN_PLAYERS_TO_START} joueurs connectés.` : !allReady ? 'Tous les joueurs doivent être prêts.' : '';
     const others = r.players.filter((p) => p.id !== you && p.connected);
-    const giveSelect = h('select', { 'aria-label': 'Joueur qui devient maître du salon' }, ...others.map((p) => h('option', { value: p.id }, p.name)));
+    const giveSelect = h('select', { class: 'form-select w-auto', 'aria-label': 'Joueur qui devient maître du salon' }, ...others.map((p) => h('option', { value: p.id }, p.name)));
     if (!inLobby) {
       // During the race the track and the ranking show the players: the panel shrinks to one line.
       roomView.classList.add('compact');
       append(
         roomView,
-        h('div', { class: 'room-head' }, h('h2', { id: 'room-title', tabindex: '-1' }, r.name), h('span', { class: 'badge' }, phaseLabel(r.phase, r.config)), h('span', { class: 'note' }, configLabel(r.config, quizName)), h('button', { type: 'button', class: 'room-leave', onclick: leaveRoom }, 'Quitter le salon')),
+        h('div', { class: 'room-head' }, h('h2', { id: 'room-title', tabindex: '-1' }, r.name), h('span', { class: 'badge' }, phaseLabel(r.phase, r.config)), h('span', { class: 'note' }, configLabel(r.config, quizName)), h('button', { type: 'button', class: 'btn btn-outline-ink room-leave', onclick: leaveRoom }, 'Quitter le salon')),
       );
       return;
     }
@@ -522,16 +522,16 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
             'div',
             { class: 'toolbar' },
             me && !me.spectator
-              ? h('button', { type: 'button', class: me.ready ? '' : 'primary', 'aria-pressed': me.ready ? 'true' : 'false', onclick: () => client?.send('player:ready', { ready: !me.ready }) }, me.ready ? 'Prêt (annuler)' : 'Je suis prêt')
+              ? h('button', { type: 'button', class: me.ready ? 'btn btn-outline-ink' : 'btn btn-ink', 'aria-pressed': me.ready ? 'true' : 'false', onclick: () => client?.send('player:ready', { ready: !me.ready }) }, me.ready ? 'Prêt (annuler)' : 'Je suis prêt')
               : null,
-            host ? h('button', { type: 'button', class: allReady ? 'primary' : '', disabled: !allReady, onclick: () => client?.send('race:start', {}) }, isQuizConfig(r.config) ? 'Lancer le quiz' : 'Lancer la course') : null,
-            h('button', { type: 'button', onclick: leaveRoom }, 'Quitter le salon'),
+            host ? h('button', { type: 'button', class: allReady ? 'btn btn-ink' : 'btn btn-outline-ink', disabled: !allReady, onclick: () => client?.send('race:start', {}) }, isQuizConfig(r.config) ? 'Lancer le quiz' : 'Lancer la course') : null,
+            h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: leaveRoom }, 'Quitter le salon'),
           )
-        : h('div', { class: 'toolbar' }, h('button', { type: 'button', onclick: leaveRoom }, 'Quitter le salon')),
+        : h('div', { class: 'toolbar' }, h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: leaveRoom }, 'Quitter le salon')),
       inLobby && host && startReason ? h('p', { class: 'note' }, startReason) : null,
       inLobby && !host ? h('p', { class: 'note' }, `Le maître du salon lance ${isQuizConfig(r.config) ? 'le quiz' : 'la course'} quand tout le monde est prêt.`) : null,
       host && others.length
-        ? details('room-host', 'Donner la main à un autre joueur', h('div', { class: 'toolbar' }, giveSelect, h('button', { type: 'button', onclick: () => client?.send('room:host', { playerId: giveSelect.value }) }, 'Le faire maître du salon')))
+        ? details('room-host', 'Donner la main à un autre joueur', h('div', { class: 'toolbar' }, giveSelect, h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: () => client?.send('room:host', { playerId: giveSelect.value }) }, 'Le faire maître du salon')))
         : null,
     );
   }
@@ -739,8 +739,8 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
       h(
         'div',
         { class: 'toolbar' },
-        host ? h('button', { type: 'button', class: 'primary', onclick: () => client?.send('race:rematch', {}) }, 'Revanche (retour au salon)') : h('p', { class: 'note' }, 'Le maître du salon peut proposer une revanche.'),
-        h('button', { type: 'button', onclick: leaveRoom }, 'Quitter le salon'),
+        host ? h('button', { type: 'button', class: 'btn btn-ink', onclick: () => client?.send('race:rematch', {}) }, 'Revanche (retour au salon)') : h('p', { class: 'note' }, 'Le maître du salon peut proposer une revanche.'),
+        h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: leaveRoom }, 'Quitter le salon'),
       ),
     );
   }

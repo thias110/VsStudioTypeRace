@@ -16,7 +16,7 @@ import { WEAK_SHARE, buildWeakQueue, weakShortcuts } from '../engine/weakness.ts
 import type { ShortcutWeakness } from '../engine/weakness.ts';
 import type { ShortcutMode } from '../engine/session.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
-import { append, clear, h, tableWrap } from '../ui/dom.ts';
+import { append, clear, dataTableWith, h, tableWrap } from '../ui/dom.ts';
 import { createKeyboardLock, detectLockSupport } from '../ui/keyboard-lock.ts';
 import type { Cleanup } from '../ui/dom.ts';
 import { IDE_LABELS, SAVE_FAILED_MESSAGE } from '../ui/labels.ts';
@@ -29,9 +29,9 @@ const LENGTHS = [5, 10, 20];
 export function segmented<T extends string>(options: [T, string][], current: T, onPick: (v: T) => void): HTMLElement {
   return h(
     'div',
-    { class: 'segmented' },
+    { class: 'btn-group segmented', role: 'group' },
     ...options.map(([value, label]) =>
-      h('button', { type: 'button', class: value === current ? 'active' : '', 'aria-pressed': String(value === current), onclick: () => onPick(value) }, label),
+      h('button', { type: 'button', class: value === current ? 'btn btn-outline-ink active' : 'btn btn-outline-ink', 'aria-pressed': String(value === current), onclick: () => onPick(value) }, label),
     ),
   );
 }
@@ -188,18 +188,18 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
     const notReal = filterShortcutsByDifficulty(shortcuts, difficulty).filter((s) => (category === 'all' || s.category === category) && !available.includes(s));
     const categorySelect = h(
       'select',
-      { 'aria-label': 'Catégorie', onchange: (e: Event) => { category = (e.target as HTMLSelectElement).value as Category | 'all'; savePrefs(); renderSetup(); } },
+      { class: 'form-select w-auto', 'aria-label': 'Catégorie', onchange: (e: Event) => { category = (e.target as HTMLSelectElement).value as Category | 'all'; savePrefs(); renderSetup(); } },
       h('option', { value: 'all' }, 'Toutes les catégories'),
       ...CATEGORIES.map((c) => h('option', { value: c, selected: c === category }, c)),
     );
     const lengthSelect = h(
       'select',
-      { 'aria-label': 'Nombre de raccourcis', onchange: (e: Event) => { length = Number((e.target as HTMLSelectElement).value); savePrefs(); } },
+      { class: 'form-select w-auto', 'aria-label': 'Nombre de raccourcis', onchange: (e: Event) => { length = Number((e.target as HTMLSelectElement).value); savePrefs(); } },
       ...LENGTHS.map((n) => h('option', { value: n, selected: n === length }, `${n} raccourcis`)),
     );
     const difficultySelect = h(
       'select',
-      { 'aria-label': 'Difficulté', onchange: (e: Event) => { difficulty = (e.target as HTMLSelectElement).value as DifficultyFilter; savePrefs(); renderSetup(); } },
+      { class: 'form-select w-auto', 'aria-label': 'Difficulté', onchange: (e: Event) => { difficulty = (e.target as HTMLSelectElement).value as DifficultyFilter; savePrefs(); renderSetup(); } },
       ...DIFFICULTY_OPTIONS.map(([v, label]) => h('option', { value: v, selected: v === difficulty }, label)),
     );
     clear(setup);
@@ -252,10 +252,10 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
             'div',
             { class: 'empty-state' },
             h('p', {}, 'Aucun raccourci ne correspond à ces filtres.'),
-            h('div', { class: 'toolbar' }, h('button', { type: 'button', onclick: resetFilters }, 'Réinitialiser les filtres')),
+            h('div', { class: 'toolbar' }, h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: resetFilters }, 'Réinitialiser les filtres')),
           )
         : null,
-      h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'primary', disabled: available.length === 0, onclick: startSession }, 'Commencer')),
+      h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'btn btn-ink', disabled: available.length === 0, onclick: startSession }, 'Commencer')),
       masteryDetails(),
     );
   }
@@ -310,7 +310,7 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
           : 'Rien à réviser aujourd\'hui pour cet éditeur : reviens demain. ',
         'Juste et rapide : la boîte suivante, revue plus tard. Juste mais lent : même boîte. Erreur : retour en boîte 1.',
       ),
-      h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'primary', disabled: n === 0, onclick: startReview }, `Révision du jour (${n} ${n > 1 ? 'dues' : 'due'})`)),
+      h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'btn btn-ink', disabled: n === 0, onclick: startReview }, `Révision du jour (${n} ${n > 1 ? 'dues' : 'due'})`)),
       boxSpread(boxCounts(srs, srsKeys())),
     );
   }
@@ -324,10 +324,8 @@ export function renderShortcutMode(root: HTMLElement, params?: URLSearchParams):
       h('summary', {}, `Maîtrise de chaque raccourci ${IDE_LABELS[ide]} (boîtes de Leitner)`),
       ...byCategory.map(([c, list]) =>
         tableWrap(
-          h(
-            'table',
-            {},
-            h('caption', {}, c),
+          dataTableWith(
+            { caption: c },
             h('tr', {}, h('th', {}, 'Action'), h('th', {}, 'Raccourci'), h('th', {}, 'Boîte')),
             ...list.map((s) => h('tr', {}, h('td', {}, s.action), h('td', {}, shortcutView(s)), h('td', {}, boxPips(boxOf(s))))),
           ),

@@ -71,20 +71,20 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   // ----- layout -----
   const sourceSelect = h(
     'select',
-    { 'aria-label': 'Langage' },
+    { class: 'form-select w-auto', 'aria-label': 'Langage' },
     ...opts.sources.map((s) => h('option', { value: s.value, selected: s.value === source }, s.label)),
   );
   const difficultySelect = h(
     'select',
-    { 'aria-label': 'Difficulté' },
+    { class: 'form-select w-auto', 'aria-label': 'Difficulté' },
     h('option', { value: 'all' }, 'Toutes les longueurs'),
     h('option', { value: '1' }, 'Court (1 à 4 lignes)'),
     h('option', { value: '2' }, 'Moyen (5 à 12 lignes)'),
     h('option', { value: '3' }, 'Long (13 à 30 lignes)'),
   );
   difficultySelect.value = filter.difficulty;
-  const tagSelect = h('select', { 'aria-label': 'Thème (tag)' });
-  const searchInput = h('input', { type: 'search', class: 'search', placeholder: 'Rechercher un titre', 'aria-label': 'Rechercher dans les titres', value: filter.query, maxlength: 100 });
+  const tagSelect = h('select', { class: 'form-select w-auto', 'aria-label': 'Thème (tag)' });
+  const searchInput = h('input', { type: 'search', class: 'form-control search', placeholder: 'Rechercher un titre', 'aria-label': 'Rechercher dans les titres', value: filter.query, maxlength: 100 });
   const countNote = h('p', { class: 'note count', 'aria-live': 'polite' });
   let topBlock: HTMLElement | null = opts.top ? opts.top() : null;
   const reviewBar = h('section', { class: 'review-block', hidden: !opts.spacedRepetition, 'aria-label': 'Révision du jour' });
@@ -94,7 +94,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
   const weakCheckbox = h('input', { type: 'checkbox', checked: weakFocus });
   const weakToggle = h('label', { class: 'check' }, weakCheckbox, ' Privilégier mes caractères ratés');
   const weakNote = h('p', { class: 'note weak-info' });
-  const nextButton = h('button', { type: 'button' }, 'Autre extrait');
+  const nextButton = h('button', { class: 'btn btn-outline-ink', type: 'button' }, 'Autre extrait');
   const itemTitle = h('div', { class: 'item-title' });
   const filterBar = h('div', { class: 'toolbar' }, sourceSelect, difficultySelect, tagSelect, searchInput, schoolToggle, weakToggle, nextButton);
   const stats = {
@@ -181,7 +181,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
       append(
         itemTitle,
         h('p', { class: 'empty' }, 'Aucun extrait ne correspond à ces filtres.'),
-        h('div', { class: 'toolbar' }, h('button', { type: 'button', onclick: resetFilters }, 'Réinitialiser les filtres')),
+        h('div', { class: 'toolbar' }, h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: resetFilters }, 'Réinitialiser les filtres')),
       );
       return;
     }
@@ -305,7 +305,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
         reviewBar,
         h('h2', {}, `Révision du jour : ${Math.min(review.index + 1, review.queue.length)} sur ${review.queue.length}`),
         h('p', { class: 'note' }, 'Toutes les commandes dues, tous modules confondus. Au moins 90 % de précision et 25 mots/min font monter d\'une boîte.'),
-        h('div', { class: 'toolbar' }, h('button', { type: 'button', onclick: quitReview }, 'Quitter la révision')),
+        h('div', { class: 'toolbar' }, h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: quitReview }, 'Quitter la révision')),
       );
       return;
     }
@@ -322,7 +322,7 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
           : 'Rien à réviser aujourd\'hui : reviens demain. ',
         'Juste et rapide : la boîte suivante. Juste mais lent : même boîte. Moins de 90 % de précision : boîte 1.',
       ),
-      h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'primary', disabled: n === 0, onclick: startReview }, `Révision du jour (${n} ${n > 1 ? 'dues' : 'due'})`)),
+      h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'btn btn-ink', disabled: n === 0, onclick: startReview }, `Révision du jour (${n} ${n > 1 ? 'dues' : 'due'})`)),
       h('details', {}, h('summary', {}, 'Répartition dans les boîtes'), boxSpread(boxCounts(srs, allItems.map((i) => cardKey('command', i.id))))),
     );
   }
@@ -454,8 +454,8 @@ export function renderTypingMode(root: HTMLElement, opts: TypingModeOptions): Cl
         : h('p', { class: 'misses' }, 'Aucune faute.'),
       boxNote(res),
       h('div', { class: 'toolbar' },
-        h('button', { type: 'button', class: 'primary', onclick: goNext }, nextLabel),
-        h('button', { type: 'button', onclick: () => start(item) }, 'Recommencer (Échap)'),
+        h('button', { type: 'button', class: 'btn btn-ink', onclick: goNext }, nextLabel),
+        h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: () => start(item) }, 'Recommencer (Échap)'),
       ),
       shareFor(res),
     );

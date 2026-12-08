@@ -33,12 +33,12 @@ export function onboardingBanner(afterClose: () => void): HTMLElement | null {
       'certains raccourcis ne peuvent pas être tapés dans une page web, parce que le navigateur les garde pour lui (Ctrl+W, Ctrl+T, Ctrl+Tab…) ou parce que leur touche sur un clavier suisse romand n\'est pas encore confirmée (Ctrl+/, Ctrl+]…). Pour ceux-là, tu choisis la bonne combinaison parmi 4 au lieu de la taper.',
     ),
   );
-  const close = h('button', { type: 'button', class: 'primary' }, 'Compris, ne plus afficher');
+  const close = h('button', { type: 'button', class: 'btn btn-ink' }, 'Compris, ne plus afficher');
   close.addEventListener('click', () => {
     repository().setPreferences({ onboarding: { dismissed: true } });
     banner.remove();
     afterClose();
   });
-  banner.append(h('div', { class: 'toolbar' }, close, h('a', { class: 'button', href: '#/tutorials' }, 'Commencer par un tutoriel')));
+  banner.append(h('div', { class: 'toolbar' }, close, h('a', { class: 'btn btn-outline-ink', href: '#/tutorials' }, 'Commencer par un tutoriel')));
   return banner;
 }

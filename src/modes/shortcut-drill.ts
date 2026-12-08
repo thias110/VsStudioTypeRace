@@ -5,7 +5,7 @@ import type { Ide, Shortcut } from '../data/schema.ts';
 import { comboFromEvent, keyLabel } from '../engine/keys.ts';
 import { ShortcutPrompt, recognitionChoices, summarizeAttempts } from '../engine/session.ts';
 import type { ShortcutAttempt, ShortcutMode } from '../engine/session.ts';
-import { append, clear, formatPercent, formatSeconds, h, kbd, tableWrap } from '../ui/dom.ts';
+import { append, clear, dataTable, formatPercent, formatSeconds, h, kbd, tableWrap } from '../ui/dom.ts';
 import { localDayKey } from '../engine/day.ts';
 import { IDE_LABELS } from '../ui/labels.ts';
 import { shareActions } from '../ui/share.ts';
@@ -116,7 +116,7 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
       choiceButtons = renderChoices(choices, choose);
       append(element, choiceButtons.element, status, h('p', { class: 'note' }, 'Touches 1 à 4 pour répondre.'));
     }
-    append(element, h('div', { class: 'toolbar', style: 'justify-content:center' }, h('button', { type: 'button', onclick: quit }, 'Arrêter')));
+    append(element, h('div', { class: 'toolbar', style: 'justify-content:center' }, h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: quit }, 'Arrêter')));
   }
 
   function record(correct: boolean, answer: string): ShortcutAttempt {
@@ -149,7 +149,7 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
         append(status, seq);
       }
       if (extra) append(status, h('span', { class: 'note' }, extra));
-      append(status, h('button', { type: 'button', class: 'primary', onclick: next }, 'Suivant (Entrée)'));
+      append(status, h('button', { type: 'button', class: 'btn btn-ink', onclick: next }, 'Suivant (Entrée)'));
       if (opts.autoNextOnMistakeMs !== undefined) autoNext = window.setTimeout(next, opts.autoNextOnMistakeMs);
     }
   }
@@ -192,9 +192,7 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
       ),
       missed.length
         ? tableWrap(
-            h(
-              'table',
-              {},
+            dataTable(
               h('tr', {}, h('th', {}, 'À revoir'), h('th', {}, 'Raccourci')),
               ...missed.map((s) => h('tr', {}, h('td', {}, s.action), h('td', {}, shortcutView(s)))),
             ),
@@ -215,7 +213,7 @@ export function createShortcutDrill(opts: DrillOptions): Drill {
         'div',
         { class: 'toolbar', style: 'justify-content:center' },
         ...doneActions.map((a) =>
-          h('button', { type: 'button', class: a.primary ? 'primary' : '', onclick: a.onClick }, a.primary ? `${a.label} (Entrée)` : a.label),
+          h('button', { type: 'button', class: a.primary ? 'btn btn-ink' : 'btn btn-outline-ink', onclick: a.onClick }, a.primary ? `${a.label} (Entrée)` : a.label),
         ),
       ),
     );
