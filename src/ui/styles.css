@@ -95,6 +95,50 @@ body {
   font-stretch: 100%;
 }
 
+/*
+ * Bootstrap bridge. Bootstrap (imported before this file) reads its colours from --bs-*
+ * variables: they point to the "Chronométrage" roles above, in light and dark. Its
+ * light/dark switch (data-bs-theme) follows data-theme (see main.ts).
+ */
+:root,
+:root[data-theme='dark'] {
+  --bs-body-bg: var(--paper);
+  --bs-body-color: var(--ink);
+  --bs-body-font-family: var(--sans);
+  --bs-body-font-size: 16px;
+  --bs-body-line-height: 1.5;
+  --bs-font-monospace: var(--mono);
+  --bs-emphasis-color: var(--ink);
+  --bs-secondary-color: var(--graphite);
+  --bs-secondary-bg: var(--surface);
+  --bs-tertiary-bg: var(--surface);
+  --bs-border-color: var(--rule);
+  --bs-link-color: var(--ink);
+  --bs-link-hover-color: var(--ink);
+  --bs-code-color: var(--ink);
+  --bs-highlight-bg: var(--red-wash);
+  --bs-highlight-color: var(--ink);
+  --bs-focus-ring-color: var(--ink);
+  --bs-border-radius: var(--radius-key);
+  --bs-success: var(--green);
+  --bs-danger: var(--red);
+}
+
+/*
+ * Class names that exist in Bootstrap too (.mark, .badge, .card): our rules set most of their
+ * properties; these lines take back the ones Bootstrap would add on top.
+ */
+/*
+ * Bootstrap's Reboot changes the browser defaults of headings, paragraphs and lists; the
+ * layout was drawn with those defaults, so they come back here (our own rules come after).
+ */
+h1, h2, h3, h4, h5, h6 { margin-top: revert; margin-bottom: revert; line-height: revert; font-weight: revert; }
+p, ul, ol, dl { margin-top: revert; margin-bottom: revert; }
+ul, ol { padding-left: revert; }
+.brand .mark { padding: 0; background: none; }
+.badge { display: inline; line-height: inherit; text-align: inherit; vertical-align: baseline; }
+.card { display: block; position: static; min-width: 0; height: auto; background: none; border-top: 0; border-left: 0; border-right: 0; border-radius: 0; }
+
 a { color: var(--ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 

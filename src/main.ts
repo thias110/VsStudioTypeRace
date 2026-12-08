@@ -1,4 +1,6 @@
 import '@fontsource-variable/archivo/wdth.css';
+// Bootstrap (CSS only, bundled by Vite: no CDN) first, so that our styles come after it.
+import 'bootstrap/dist/css/bootstrap.min.css';
 import './ui/styles.css';
 import { SNIPPET_LANGUAGES, COMMAND_MODULES } from './data/schema.ts';
 import { renderTypingMode } from './modes/code-mode.ts';
@@ -72,6 +74,8 @@ const themeToggle = document.getElementById('theme-toggle') as HTMLButtonElement
 
 function applyTheme(theme: Theme): void {
   document.documentElement.dataset.theme = theme;
+  // Bootstrap's own light/dark switch, kept in step with ours.
+  document.documentElement.dataset.bsTheme = theme;
   // The button names the mode it switches to.
   themeToggle.textContent = theme === 'dark' ? 'Mode clair' : 'Mode sombre';
   themeToggle.title = theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre';
