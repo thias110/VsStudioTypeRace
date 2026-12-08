@@ -225,6 +225,21 @@ Demande : jouer avec des amis sur des PC différents du même réseau local, ave
 | Historique | Champ optionnel `multi: { raceId, rank, players }` sur les sessions de frappe (rétrocompatible, validé par `isSessionResult`). Statistiques : courses exclues par défaut (`multi` dans les filtres, comme `exams`), badge « course multi, 2e sur 4 » dans l'historique. Pseudo et derniers réglages dans `multi` de `vstr:prefs:v1`. |
 | Animations | Créées de zéro (aucun code ni image de TypeRacer) : feux de départ (3 rouges puis verts), une voie par joueur avec une voiture SVG maison et une trace de couleur, interpolation par `requestAnimationFrame` entre les états du serveur (lecture 150 ms dans le passé, lissage exponentiel), roues qui tournent, pastille de rang à l'arrivée, ligne d'arrivée en damier, classement en direct, écran de résultats. Sa propre voiture est rouge, les autres prennent six couleurs de voie testées à 3:1. `prefers-reduced-motion` : pas de lissage ni d'animation. |
 
+## Phase 9 : quiz battle et Bootstrap (fusion CodeDuel, 2026-12-08)
+
+Demande : reprendre dans l'application le quiz « battle » de CodeDuel (autre application de l'utilisateur, en JavaScript sans build) et passer le style à Bootstrap. Analyse et plan détaillés : `fusion/01-analyse.md`, `fusion/02-plan.md`.
+
+| Sujet | Décision |
+|---|---|
+| Repris | Quiz solo et multijoueur LAN ; modes Classique (15 s), Blitz (7 s, bonus de vitesse ×1,6), Mort subite (une faute = éliminé), Marathon (25 s, deux fois plus de questions) ; jokers 50/50, Indice, Points ×2, +5 s (une fois par partie) ; réponses tapées (majuscules, accents, espaces et ponctuation ignorés) ; défi du jour (10 questions, même tirage pour tous, série) ; records solo par catégorie et par mode. |
+| Non repris | XP, niveaux, succès, profil avec photo, réactions, chat, amis, messages privés, liste « en ligne », scène 3D, sons, musique, thèmes néon, mode P2P (PeerJS) et tout CDN. |
+| Questions | `data/quiz/<catégorie>.json` : 12 langages et 17 modules CFPT convertis depuis CodeDuel (Gaming & Esport non repris). Champ `source` facultatif (les questions importées n'en ont pas, affichées « non sourcées ») ; la règle « source obligatoire » reste entière pour raccourcis et commandes. |
+| Points | 500 par bonne réponse + jusqu'à 500 de bonus de vitesse (× le facteur du mode), doublés par le joker ×2. |
+| Logique | Pure et testée : `src/engine/quiz.ts` (règles), `src/net/quiz-game.ts` (partie côté serveur). En multijoueur le serveur tire les questions, garde les bonnes réponses (jamais envoyées avant la révélation), calcule les jokers 50/50 et Indice et compte les points. |
+| Multijoueur | Même serveur (`npm run multi`), `PROTOCOL_VERSION` 2, mêmes limites (6 joueurs, 4 salons). Le salon choisit « Course de frappe » ou « Quiz ». |
+| Stockage | Résultats de quiz sous `vstr:quiz:v1` via `repository.ts`, séparés des sessions de frappe (pas dans les statistiques de vitesse), inclus dans l'export (champ facultatif `quiz`). |
+| Style | Bootstrap 5.3 (CSS seulement) installé par npm et intégré par Vite, jamais par CDN. Ses variables sont reliées aux couleurs « Chronométrage » (clair et sombre). |
+
 ## Questions ouvertes
 
 Points mineurs restants, avec la proposition par défaut si tu ne précises rien :
