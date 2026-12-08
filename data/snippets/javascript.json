@@ -928,5 +928,174 @@
       "queue"
     ],
     "code": "class FileTaches {\n    #taches = [];\n    #enCours = false;\n\n    ajouter(tache) {\n        return new Promise((resolve, reject) => {\n            this.#taches.push({ tache, resolve, reject });\n            this.#suivante();\n        });\n    }\n\n    async #suivante() {\n        if (this.#enCours || this.#taches.length === 0) return;\n        this.#enCours = true;\n        const { tache, resolve, reject } = this.#taches.shift();\n        try {\n            resolve(await tache());\n        } catch (erreur) {\n            reject(erreur);\n        }\n        this.#enCours = false;\n        this.#suivante();\n    }\n}"
+  },
+  {
+    "id": "javascript-ecole-ajs-tris",
+    "language": "javascript",
+    "title": "Tris par titre, note et date sans modifier la liste (ajs)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "ajs",
+      "sort",
+      "export"
+    ],
+    "code": "/**\n * cette function trie les element par ordre alphabetique\n * @param {*} liste la list des articles\n * @return list la list qui a ete mis en ordre\n */\nfunction trierParTitre(liste) {\n    return [...liste].sort((a, b) => a.titre.localeCompare(b.titre));\n}\n\n/**\n * cette function trie les element par ordre des note les plus grand dabord\n * @param {*} liste la list des articles\n * @return list la list qui a ete mis en ordre\n */\nfunction trierParNote(liste) {\n    return [...liste].sort((a, b) => b.note - a.note);\n}\n\n/**\n * cette function trie les element par ordre datre d'ajout\n * @param {*} liste la list des articles\n * @return list la list qui a ete mis en ordre\n */\nfunction trierParDateAjout(liste) {\n    return [...liste].sort((a, b) => new Date(b.dateAjout) - new Date(a.dateAjout));\n}\n\nexport {trierParTitre,trierParNote,trierParDateAjout}"
+  },
+  {
+    "id": "javascript-ecole-ajs-api-load",
+    "language": "javascript",
+    "title": "Charger une API avec fetch et async (ajs)",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "ajs",
+      "fetch",
+      "async"
+    ],
+    "code": "const container = document.getElementById(\"container\");\nconst searchInput = document.getElementById(\"search\");\nlet data = [];\nasync function loadData() {\n    try {\n        const res = await fetch(\"https://api.sampleapis.com/codingresources/codingResources\");\n        data = await res.json();\n        display(data);\n    } catch (error) {\n        container.innerHTML = \"<h2>Erreur lors du chargement </h2>\";\n    }\n}"
+  },
+  {
+    "id": "javascript-ecole-ajs-api-createul",
+    "language": "javascript",
+    "title": "CreateUL : une liste HTML en template literal (ajs)",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "ajs",
+      "template",
+      "html"
+    ],
+    "code": "function CreateUL(list, name) {\n    let affichage = `\n    <div>\n    <p class=\"card-title\">${name}</p>\n    <ul>`;\n    for (let i = 0; i < list.length; i++) {\n        const element = list[i];\n        affichage += `<li><p>${element}</p></li>`\n    }\n    affichage += \"</ul> </div>\"\n    return affichage;\n}"
+  },
+  {
+    "id": "javascript-ecole-ajs-api-display",
+    "language": "javascript",
+    "title": "Afficher les cartes et filtrer a la saisie (ajs)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "ajs",
+      "dom",
+      "filter"
+    ],
+    "code": "function display(list) {\n    container.innerHTML = \"\";\n    list.forEach(item => {\n        container.innerHTML += `\n        <div class=\"card\">\n            <div class=\"card-title\"><p>${item.description || \"Aucune description\"}</p></div>\n            ${CreateUL(item.types, \"types\")}\n            ${CreateUL(item.topics, \"topics\")}\n            ${CreateUL(item.levels, \"levels\")}\n            <a href=\"${item.url}\" target=\"_blank\">Voir</a>\n        </div>\n        `;\n    });\n}\n\nsearchInput.addEventListener(\"input\", e => {\n    const text = e.target.value.toLowerCase();\n    const filtered = data.filter(x =>\n        (x.description || x.title || \"\").toLowerCase().includes(text));\n    display(filtered);\n});\n\nloadData();"
+  },
+  {
+    "id": "javascript-ecole-aweb-dialogs",
+    "language": "javascript",
+    "title": "Fenetres de detail et de confirmation avec showModal (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "dialog",
+      "dom"
+    ],
+    "code": "function showDetail(contact) {\n    if (!contact) {\n        console.error(\"le contact n'est pas donne\");\n\n        return;\n    }\n    const dialog = document.querySelector(\"#detailDialog\");\n    dialog.showModal();\n    dialog.innerHTML = contact.getTemplateInfo()\n}\n\nfunction showEffacer(contact) {\n    if (!contact) {\n        console.error(\"le contact n'est pas donne\");\n        return;\n    }\n    const dialog = document.querySelector(\"#effacerDialog\");\n    const contianer = dialog.querySelector(\".container\");\n    contianer.innerHTML = `\n        <p>Nom: ${contact.firstName}</p>\n        <p>Prenom: ${contact.lastName}</p>\n    `\n    dialog.showModal();\n}\n\nexport { showDetail,showEffacer }"
+  },
+  {
+    "id": "javascript-ecole-ajs-article-1",
+    "language": "javascript",
+    "title": "Classe Article : constructeur et champs requis (ajs)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "ajs",
+      "class",
+      "validation"
+    ],
+    "code": "export default class Article {\n    constructor(titre, note, type, status) {\n        this.titre = titre;\n        this.note = note;\n        this.type = type;\n        this.status = status;\n        this.dateAjout = new Date().toLocaleDateString() // la date ajoute qui est la date current\n    }\n\n    static isValidData(data, listeExistante = []) {\n        console.log(data)\n        //les champs qu'il doit avoir data\n        const champsRequis = [\"titre\", \"type\", \"notePerso\", \"statut\"];\n        const typeAutoriser = [\"serie\", \"film\"]\n        for (let index = 0; index < champsRequis.length; index++) {\n            // verifier qu'un est bien dedans et meme si il est dedans et que le chame st\n            // un text vide ou avec espace mais sans character don on en valide pas le formulaire\n            const element = champsRequis[index];\n            if (!data.get(element) || data.get(element).toString().trim() === \"\") {\n                return \"il manque le chame \" + element;\n            }\n        }"
+  },
+  {
+    "id": "javascript-ecole-ajs-article-2",
+    "language": "javascript",
+    "title": "Classe Article : type, note, statut et doublons (ajs)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "ajs",
+      "class",
+      "validation"
+    ],
+    "code": "        // si c'est pas un des type typeAutoriser on ne valide pas\n        if (!typeAutoriser.includes(data.get(\"type\")))\n            return \"Le type de article n'est  pas autorise\";\n        // mettre des limites sur la notes\n        if (isNaN(data.get(\"notePerso\")) || data.get(\"notePerso\") < 0 || data.get(\"notePerso\") > 10)\n            return \"la note dois etre superieur a 0 et inferieur a 10\";\n        // verifie le status seulement 3\n        if (![\"aVoir\", \"enCours\", \"termine\"].includes(data.get(\"statut\")))\n            return \"les visionage autorise sont \" + '\"aVoir\", \"enCours\", \"termine\"';\n        //verifier que chaque element n'existe pas deja.\n\n        for (let index = 0; index < listeExistante.length; index++) {\n            const element = listeExistante[index];\n            if (element.titre.toLowerCase() === data.get(\"titre\").toLowerCase()) {\n                return \"Une article avec se nom existe deja!\";\n            }\n        }\n        return true;\n    }\n\n}"
+  },
+  {
+    "id": "javascript-ecole-aweb-contact-1",
+    "language": "javascript",
+    "title": "Classe Contact : constructeur documente (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "class",
+      "jsdoc"
+    ],
+    "code": "export class Contact {\n    /**\n     * Creation d'une contact\n     * @param {string} firstName\n     * @param {string} lastName\n     * @param {string} email\n     * @param {string} phone\n     */\n    constructor(firstName, lastName, email, phone) {\n        this.firstName = firstName;\n        this.lastName = lastName;\n        this.email = email;\n        this.phone = phone;\n    }"
+  },
+  {
+    "id": "javascript-ecole-aweb-contact-2",
+    "language": "javascript",
+    "title": "Classe Contact : templates HTML (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "class",
+      "template"
+    ],
+    "code": "    getTemplate(index) {\n        return `\n        <div data-id=\"${index}\" class=\"container contact row-center-btween border\">\n            <div class=\"container row-center-btween\">\n                <h1>${this.firstName}</h1>\n                <p class=\"text-mini\">${this.lastName}</p>\n            </div>\n            <div class=\" container colum-center\">\n                <button class=\"detail\" >Detail</button>\n                <button class=\"effacer\">Effacer</button>\n            </div>\n        </div>\n        `;\n    }\n\n    getTemplateInfo() {\n        return `\n            <div>\n                <p>Nom: ${this.firstName}</p>\n                <p>Prenom: ${this.lastName}</p>\n                <p>E-Mail: ${this.email}</p>\n                <p>No Telephone: ${this.phone}</p>\n            </div>\n        `;\n    }\n}"
+  },
+  {
+    "id": "javascript-ecole-ajs-blackjack-data",
+    "language": "javascript",
+    "title": "Blackjack : donnees et elements du DOM (ajs)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "ajs",
+      "dom",
+      "array"
+    ],
+    "code": "// les data\nconst suits = ['\\u2660', '\\u2665', '\\u2666', '\\u2663'];\nconst ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];\n\nlet deck = [];\nlet player = [];\nlet dealer = [];\nconst dealerHandEl = document.getElementById('dealerHand');\nconst playerHandEl = document.getElementById('playerHand');\nconst dealerScoreEl = document.getElementById('dealerScore');\nconst playerScoreEl = document.getElementById('playerScore');\nconst messageEl = document.getElementById('message');\nconst hitBtn = document.getElementById('hitBtn');\nconst standBtn = document.getElementById('standBtn');\nconst newBtn = document.getElementById('newBtn');"
+  },
+  {
+    "id": "javascript-ecole-ajs-blackjack-deck",
+    "language": "javascript",
+    "title": "Blackjack : creer et melanger le paquet (ajs)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "ajs",
+      "shuffle",
+      "array"
+    ],
+    "code": "///creation d'un deck ou jeu de cart s\nfunction createDeck() {\n    const d = [];\n    for (const s of suits) {\n        for (const r of ranks) {\n            d.push({ suit: s, rank: r });\n        }\n    }\n    return d;\n}\n\n// melanger les donnees\nfunction shuffle(d) {\n    for (let i = d.length - 1; i > 0; i--) {\n        const j = Math.floor(Math.random() * (i + 1));\n        [d[i], d[j]] = [d[j], d[i]];\n    }\n    return d;\n}"
+  },
+  {
+    "id": "javascript-ecole-ajs-blackjack-score",
+    "language": "javascript",
+    "title": "Blackjack : valeur des cartes et score de la main (ajs)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "ajs",
+      "loop",
+      "score"
+    ],
+    "code": "//La valeur d'une cart\nfunction cardValue(card) {\n    if (card.rank === 'A') return 11;\n    if (['J', 'Q', 'K'].includes(card.rank)) return 10;\n    return parseInt(card.rank, 10);\n}\n\n// le score acctuelle qu'un joeur a dans la main\nfunction scoreHand(hand) {\n    let total = 0;\n    let aces = 0;\n    for (const c of hand) {\n        total += cardValue(c);\n        if (c.rank === 'A') aces++;\n    }\n    while (total > 21 && aces > 0) {\n        total -= 10;\n        aces--;\n    }\n    return total;\n}"
+  },
+  {
+    "id": "javascript-ecole-m114-binaire",
+    "language": "javascript",
+    "title": "Conversion decimal et binaire (M114)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m114",
+      "binaire",
+      "conversion"
+    ],
+    "code": "const ConvertDecimalToBin = (decimal) => {\n    let numebrDecimal = Number(decimal);\n    let toBinaire = [];\n    if (!isNaN(numebrDecimal)) {\n        while (numebrDecimal > 0) {\n            // Si numebrDecimal /2 reste un doc on ajoute un sinon 0\n            toBinaire.push(numebrDecimal % 2 == 1 ? 1 : 0);\n            numebrDecimal = Math.floor(numebrDecimal / 2);\n        }\n        toBinaire = toBinaire.reverse();\n    }\n    return toBinaire.join(\"\") || \"0\"\n}\nconst ConvertBintoDecimal = (binaire) => {\n    let toDecimal = 0;\n    if (!isNaN(Number(binaire))) {\n        for (let i = binaire.length; i >= 0; i--) {\n            const element = binaire[i];\n            if (Number(element) == 1) {\n                const normalIndex = binaire.length - (i + 1);\n                toDecimal += Math.pow(2, normalIndex);\n            }\n        }\n    }\n    return toDecimal\n}"
   }
 ]

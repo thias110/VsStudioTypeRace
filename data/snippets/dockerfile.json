@@ -603,5 +603,18 @@
       "multi-stage"
     ],
     "code": "FROM composer:2 AS vendor\nWORKDIR /app\nCOPY composer.json composer.lock ./\nRUN composer install --no-dev --no-interaction --no-scripts --prefer-dist\n\nFROM php:8.4-apache\nRUN docker-php-ext-install pdo_mysql \\\n    && a2enmod rewrite\nWORKDIR /var/www/html\nCOPY --from=vendor /app/vendor ./vendor\nCOPY . .\nRUN chown -R www-data:www-data /var/www/html"
+  },
+  {
+    "id": "dockerfile-ecole-docker-apache-ubuntu",
+    "language": "dockerfile",
+    "title": "Image Apache sur Ubuntu (docker)",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "docker",
+      "apache",
+      "ubuntu"
+    ],
+    "code": "FROM ubuntu\nRUN apt update && apt install -y apache2 &&  apt clean\nWORKDIR /var/www/html\n\nEXPOSE 80\nCMD [\"apachectl\", \"-D\", \"FOREGROUND\"]"
   }
 ]
