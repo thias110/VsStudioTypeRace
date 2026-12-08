@@ -17,7 +17,7 @@ VsStudioTypeRace: a local, single-user typing trainer for developers, inspired b
 
 ## Rules
 
-- Never invent a shortcut or a command flag: every entry needs an official `source` URL where it is written as is. Quiz questions (`data/quiz/`) are the one exception: `source` is optional there and a question without one is shown « non sourcée ». Do not invent quiz questions either, except through the weekly course update (`generation/README.md`): generated snippets carry the `genere` tag, generated questions a `-gen-` id, and they only reach `main` through a PR the user reviews.
+- Never invent a shortcut or a command flag: every entry needs an official `source` URL where it is written as is. Quiz questions (`data/quiz/`) are the one exception: `source` is optional there and a question without one is shown « non sourcée ». Do not invent quiz questions either, except through the weekly course update (`generation/README.md`): generated snippets carry the `genere` tag, generated questions a `-gen-` id, and they only reach `main` through the Friday PR, which is merged automatically once `npm run check` passes (the user's choice) and stays reviewable afterwards.
 - `browserCapturable` must match `BROWSER_RESERVED` in `src/data/schema.ts` (the validator enforces it).
 - All data and persistence access goes through `src/storage/repository.ts`. Screens never import `src/data/catalog.ts` or touch localStorage.
 - `src/engine/` stays pure (no DOM, no storage) so it can be unit-tested.

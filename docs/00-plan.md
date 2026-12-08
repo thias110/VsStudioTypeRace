@@ -252,7 +252,7 @@ Demande : que l'application suive ce que l'utilisateur fait à l'école, avec de
 | Quand | Chaque vendredi soir, par une tâche planifiée Claude (pas d'IA dans l'application, qui reste 100 % locale et hors ligne). |
 | Source | Le dossier `Documents` du PC de l'utilisateur sauvegardé sur Google Drive, en lecture seule, limité aux dossiers listés dans `generation/sources.json` (`2026-2027`, `20252026`, `web`, l'export CFPT). Sont ignorés : le reste de `Documents`, `testDeepseek`, les dépendances et le code généré, et tout dossier marqué d'un fichier `.pas-moi` (code qui n'est pas de l'utilisateur). |
 | Contenu | Au plus 10 extraits (tags `ecole`, `genere`, module) et 15 questions (`quiz-<catégorie>-gen-…`) par semaine, sur les notions nouvelles. Du code nouveau dans le style de l'utilisateur, pas une copie. |
-| Relecture | Toujours par une PR vers `main`, que l'utilisateur relit et fusionne. Exception assumée à « ne rien inventer » pour ce contenu seulement ; raccourcis et commandes gardent leur source officielle obligatoire. |
+| Relecture | Toujours par une PR vers `main`, fusionnée automatiquement si `npm run check` passe (demande de l'utilisateur) ; il peut la relire après coup et demander une correction. Exception assumée à « ne rien inventer » pour ce contenu seulement ; raccourcis et commandes gardent leur source officielle obligatoire. |
 | Procédure | `generation/README.md`. |
 
 ## Questions ouvertes

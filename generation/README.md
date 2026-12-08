@@ -1,6 +1,6 @@
 # Mise à jour hebdomadaire depuis les cours
 
-Chaque vendredi, une tâche planifiée Claude lit les cours de l'utilisateur sur Google Drive et propose, **par une PR**, de nouveaux extraits de code et de nouvelles questions de quiz sur ce qu'il a fait à l'école dans la semaine. Rien n'entre dans `main` sans sa relecture. L'application reste 100 % locale : la génération se fait hors de l'app.
+Chaque vendredi, une tâche planifiée Claude lit les cours de l'utilisateur sur Google Drive et ajoute, **par une PR fusionnée automatiquement dans `main`** (demande de l'utilisateur du 2026-12-08), de nouveaux extraits de code et de nouvelles questions de quiz sur ce qu'il a fait à l'école dans la semaine. La PR reste dans l'historique de GitHub pour qu'il puisse la relire après coup. L'application reste 100 % locale : la génération se fait hors de l'app.
 
 Configuration : `sources.json` (dossiers lus, dossiers exclus, fichiers ignorés, date du dernier passage, quantités).
 
@@ -28,7 +28,8 @@ Configuration : `sources.json` (dossiers lus, dossiers exclus, fichiers ignorés
    - fichiers de cours lus, par module ;
    - notions retenues ;
    - liste des extraits et des questions ajoutés.
-9. **Rien de nouveau** (aucun fichier modifié, ou rien d'utilisable) : ne rien pousser, pas de PR.
+9. **La fusionner dans `main`** si `npm run check` passe (la branche part de `main` à jour, donc sans conflit). Si la vérification échoue ou s'il y a un conflit, ne pas fusionner : laisser la PR ouverte et le signaler.
+10. **Rien de nouveau** (aucun fichier modifié, ou rien d'utilisable) : ne rien pousser, pas de PR.
 
 ## Règles
 
