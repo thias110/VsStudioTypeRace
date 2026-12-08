@@ -1,0 +1,21 @@
+{
+  "drive": {
+    "racine": "Documents (sauvegarde du PC, partagé avec le compte connecté à Claude)",
+    "dossiers": [
+      { "nom": "2026-2027", "id": "1wUIrTXfvc8ax1tk_ktLoD8hmp5c3bd60" },
+      { "nom": "20252026", "id": "1WqREKlu91kNccN8m4ISYaCRvspmZ5DZO" },
+      { "nom": "web", "id": "1UoGq6m4ouDjcLCexlIGy3QuZTJEE2IU7" },
+      { "nom": "CFPT-20261125T102645Z-1-001", "id": "1I5clAfXPCbfYA5KzHEJ44PgZpnhUEPTt" }
+    ],
+    "exclus": [
+      { "nom": "2026-2027/testDeepseek", "id": "1OyRaUbOyoHB0zCQ8xJsVbLeOuVTsew2s" }
+    ],
+    "ignorer": [
+      "vendor/", "node_modules/", "bin/", "obj/", ".vs/", ".git/", "Migrations/", "packages/",
+      "*.min.js", "*.min.css", "*.Designer.cs", "*.g.cs", "bootstrap*", "jquery*", "*.lock"
+    ],
+    "marqueurPasMoi": ".pas-moi"
+  },
+  "dernierPassage": "2026-12-01",
+  "parSemaine": { "extraitsMax": 10, "questionsMax": 15 }
+}

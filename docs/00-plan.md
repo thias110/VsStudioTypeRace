@@ -243,6 +243,18 @@ Statut : **terminée le 2026-12-08** (étapes 0 à 9 du plan de fusion, plus les
 | Style | Bootstrap 5.3 (CSS seulement) installé par npm et intégré par Vite, jamais par CDN. Ses variables sont reliées aux couleurs « Chronométrage » (clair et sombre). Navbar repliable sous 992 px, boutons, listes, champs et tableaux Bootstrap sur tous les écrans. |
 | Extraits CFPT | 61 snippets `ecole` tirés des 22 extraits fournis par l'utilisateur (aweb, ajs, aprog, M165, M295, M114, Docker), tag du module en plus. Accents translittérés, notes « CORRIGÉ » et nom d'auteur retirés, extraits longs découpés ; le code reste celui de l'utilisateur, qui prime sur le style documenté en Phase 5. |
 
+## Phase 10 : mise à jour hebdomadaire depuis les cours (2026-12-08)
+
+Demande : que l'application suive ce que l'utilisateur fait à l'école, avec des extraits et des questions de quiz nouveaux, écrits dans son style, sans forcément reprendre son code.
+
+| Sujet | Décision |
+|---|---|
+| Quand | Chaque vendredi soir, par une tâche planifiée Claude (pas d'IA dans l'application, qui reste 100 % locale et hors ligne). |
+| Source | Le dossier `Documents` du PC de l'utilisateur sauvegardé sur Google Drive, en lecture seule, limité aux dossiers listés dans `generation/sources.json` (`2026-2027`, `20252026`, `web`, l'export CFPT). Sont ignorés : le reste de `Documents`, `testDeepseek`, les dépendances et le code généré, et tout dossier marqué d'un fichier `.pas-moi` (code qui n'est pas de l'utilisateur). |
+| Contenu | Au plus 10 extraits (tags `ecole`, `genere`, module) et 15 questions (`quiz-<catégorie>-gen-…`) par semaine, sur les notions nouvelles. Du code nouveau dans le style de l'utilisateur, pas une copie. |
+| Relecture | Toujours par une PR vers `main`, que l'utilisateur relit et fusionne. Exception assumée à « ne rien inventer » pour ce contenu seulement ; raccourcis et commandes gardent leur source officielle obligatoire. |
+| Procédure | `generation/README.md`. |
+
 ## Questions ouvertes
 
 Points mineurs restants, avec la proposition par défaut si tu ne précises rien :
