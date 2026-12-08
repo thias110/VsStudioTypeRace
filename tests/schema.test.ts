@@ -5,6 +5,8 @@ import {
   isReservedByBrowser,
   shortcutToString,
   validateCommand,
+  validateQuizCategory,
+  validateQuizQuestion,
   validateShortcut,
   validateSnippet,
 } from '../src/data/schema.ts';
@@ -98,5 +100,37 @@ describe('validateSnippet / validateCommand', () => {
     const cmd = { id: 'git-x', language: 'git', title: 'T', difficulty: 1, tags: ['a'], code: 'git status', source: 'https://git-scm.com/docs/git-status' };
     expect(validateCommand(cmd, 'git')).toEqual([]);
     expect(validateCommand({ ...cmd, source: 'https://stackoverflow.com/' }, 'git').join()).toMatch(/source/);
+  });
+});
+
+describe('validateQuizCategory / validateQuizQuestion', () => {
+  const cat = { id: 'php', name: 'PHP', group: 'langage', color: '#777BB3', questions: [] };
+  const q = { id: 'quiz-php-001', question: 'Concaténer ?', answers: ['.', '+', '&', '..'] };
+
+  it('accepts a valid category and questions', () => {
+    expect(validateQuizCategory(cat, 'php')).toEqual([]);
+    expect(validateQuizCategory({ ...cat, group: 'cfpt', badge: 'M114' }, 'php')).toEqual([]);
+    expect(validateQuizQuestion(q, 'php')).toEqual([]);
+    expect(validateQuizQuestion({ ...q, code: '<?php\necho 1;', source: 'https://www.php.net/' }, 'php')).toEqual([]);
+    expect(validateQuizQuestion({ id: 'quiz-php-002', question: 'Commande ?', typed: ['git status', 'status'] }, 'php')).toEqual([]);
+  });
+
+  it('rejects a bad category', () => {
+    expect(validateQuizCategory({ ...cat, id: 'sql' }, 'php')).not.toEqual([]);
+    expect(validateQuizCategory({ ...cat, group: 'jeu' }, 'php')).not.toEqual([]);
+    expect(validateQuizCategory({ ...cat, color: 'red' }, 'php')).not.toEqual([]);
+    expect(validateQuizCategory({ ...cat, extra: 1 }, 'php')).not.toEqual([]);
+    expect(validateQuizCategory({ ...cat, questions: {} }, 'php')).not.toEqual([]);
+  });
+
+  it('rejects a bad question', () => {
+    expect(validateQuizQuestion({ ...q, id: 'php-001' }, 'php')).not.toEqual([]);
+    expect(validateQuizQuestion({ ...q, question: ' ' }, 'php')).not.toEqual([]);
+    expect(validateQuizQuestion({ ...q, answers: ['.'] }, 'php')).not.toEqual([]);
+    expect(validateQuizQuestion({ ...q, answers: ['.', '.'] }, 'php')).not.toEqual([]);
+    expect(validateQuizQuestion({ ...q, typed: ['x'] }, 'php')).not.toEqual([]);
+    expect(validateQuizQuestion({ id: q.id, question: 'x' }, 'php')).not.toEqual([]);
+    expect(validateQuizQuestion({ id: q.id, question: 'x', typed: ['?!'] }, 'php')).not.toEqual([]);
+    expect(validateQuizQuestion({ ...q, source: 'http://x' }, 'php')).not.toEqual([]);
   });
 });

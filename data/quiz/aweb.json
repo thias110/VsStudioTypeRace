@@ -1,0 +1,262 @@
+{
+  "id": "aweb",
+  "name": "Aweb — PHP web",
+  "group": "cfpt",
+  "color": "#8b5cf6",
+  "badge": "AWEB",
+  "questions": [
+    {
+      "id": "quiz-aweb-001",
+      "question": "Que faut-il appeler avant d'utiliser $_SESSION ?",
+      "answers": [
+        "session_start()",
+        "session_open()",
+        "session_create()",
+        "$_SESSION->start()"
+      ]
+    },
+    {
+      "id": "quiz-aweb-002",
+      "question": "Quelle fonction détruit la session côté serveur (déconnexion) ?",
+      "answers": [
+        "session_destroy()",
+        "session_unset()",
+        "session_abort()",
+        "session_write_close()"
+      ]
+    },
+    {
+      "id": "quiz-aweb-003",
+      "question": "Que fait ce code ?",
+      "code": "$_SESSION['nom'] = $nom;\nheader('location: page2.php');\nexit;",
+      "answers": [
+        "Redirige vers page2.php et arrête le script",
+        "Inclut page2.php puis continue le script",
+        "Affiche le texte « location: page2.php »",
+        "Redirige vers page2.php mais perd la session"
+      ]
+    },
+    {
+      "id": "quiz-aweb-004",
+      "question": "Que retourne filter_input(INPUT_POST, 'nb', FILTER_VALIDATE_INT) si le champ contient « abc » ?",
+      "answers": [
+        "false",
+        "null",
+        "0",
+        "\"abc\""
+      ]
+    },
+    {
+      "id": "quiz-aweb-005",
+      "question": "Que retourne filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) si le paramètre id est absent de l'URL ?",
+      "answers": [
+        "null",
+        "false",
+        "0",
+        "Une chaîne vide"
+      ]
+    },
+    {
+      "id": "quiz-aweb-006",
+      "question": "À quoi sert FILTER_SANITIZE_SPECIAL_CHARS ?",
+      "answers": [
+        "Encoder < > & \" ' en entités HTML contre le XSS",
+        "Échapper les guillemets contre l'injection SQL",
+        "Supprimer toutes les balises HTML de la saisie",
+        "Valider que la saisie ne contient que des lettres"
+      ]
+    },
+    {
+      "id": "quiz-aweb-007",
+      "question": "Qu'affiche ce code ?",
+      "code": "$resultat = '';\nfor ($i = 1; $i <= 3; $i++) {\n    $resultat .= $i;\n}\necho $resultat;",
+      "answers": [
+        "123",
+        "6",
+        "3",
+        "012"
+      ]
+    },
+    {
+      "id": "quiz-aweb-008",
+      "question": "Quel est l'opérateur de concaténation de chaînes en PHP ?",
+      "answers": [
+        ". (point)",
+        "+ (plus)",
+        "& (et commercial)",
+        "~ (tilde)"
+      ]
+    },
+    {
+      "id": "quiz-aweb-009",
+      "question": "À quoi équivaut <?= $nom ?> ?",
+      "answers": [
+        "<?php echo $nom; ?>",
+        "<?php return $nom; ?>",
+        "<?php include $nom; ?>",
+        "<?php $nom = \"\"; ?>"
+      ]
+    },
+    {
+      "id": "quiz-aweb-010",
+      "question": "Différence entre require_once et include ?",
+      "answers": [
+        "require_once : erreur fatale si absent, inclusion unique",
+        "include : erreur fatale si absent, inclusion unique",
+        "require_once : simple warning si absent, inclusion unique",
+        "require_once : erreur fatale si absent, inclus à chaque appel"
+      ]
+    },
+    {
+      "id": "quiz-aweb-011",
+      "question": "Pourquoi utiliser prepare() puis execute() avec des paramètres :id dans PDO ?",
+      "answers": [
+        "Pour se protéger contre l'injection SQL",
+        "Pour se protéger contre les failles XSS",
+        "Pour chiffrer les données en base",
+        "Pour valider le type des colonnes"
+      ]
+    },
+    {
+      "id": "quiz-aweb-012",
+      "question": "Quelle est la différence entre fetch() et fetchAll() en PDO ?",
+      "answers": [
+        "fetch() lit une ligne, fetchAll() toutes les lignes",
+        "fetch() lit toutes les lignes, fetchAll() une ligne",
+        "fetch() exécute la requête, fetchAll() la prépare",
+        "fetch() lit la 1re colonne, fetchAll() toutes les colonnes"
+      ]
+    },
+    {
+      "id": "quiz-aweb-013",
+      "question": "Avec PDO::FETCH_ASSOC, chaque ligne est retournée sous forme de :",
+      "answers": [
+        "Tableau associatif indexé par nom de colonne",
+        "Tableau indexé par numéro de colonne",
+        "Objet anonyme avec une propriété par colonne",
+        "Tableau indexé à la fois par nom et par numéro"
+      ]
+    },
+    {
+      "id": "quiz-aweb-014",
+      "question": "Que retourne db()->lastInsertId() après un INSERT ?",
+      "answers": [
+        "L'id de la dernière ligne insérée",
+        "Le nombre de lignes insérées",
+        "true si l'insertion a réussi",
+        "Le nombre total de lignes de la table"
+      ]
+    },
+    {
+      "id": "quiz-aweb-015",
+      "question": "Que fait un INNER JOIN entre Books et Genres ?",
+      "answers": [
+        "Les lignes ayant une correspondance dans les deux tables",
+        "Toutes les lignes de Books, même sans genre correspondant",
+        "Toutes les lignes des deux tables, avec ou sans correspondance",
+        "Le produit cartésien de toutes les lignes des deux tables"
+      ]
+    },
+    {
+      "id": "quiz-aweb-016",
+      "question": "Quelle fonction utiliser pour stocker un mot de passe de façon sécurisée ?",
+      "answers": [
+        "password_hash()",
+        "md5()",
+        "base64_encode()",
+        "hash('sha256', $mdp)"
+      ]
+    },
+    {
+      "id": "quiz-aweb-017",
+      "question": "Que fait password_verify($saisi, $hash) ?",
+      "answers": [
+        "Vérifie que le mot de passe saisi correspond au hash",
+        "Déchiffre le hash pour le comparer au mot de passe saisi",
+        "Compare les deux chaînes caractère par caractère avec ===",
+        "Vérifie que le mot de passe respecte les règles de complexité"
+      ]
+    },
+    {
+      "id": "quiz-aweb-018",
+      "question": "Quel code HTTP renvoyer après la création réussie d'une ressource (POST) ?",
+      "answers": [
+        "201",
+        "200",
+        "204",
+        "302"
+      ]
+    },
+    {
+      "id": "quiz-aweb-019",
+      "question": "Quel code HTTP renvoyer quand la méthode (ex : PATCH) n'est pas supportée par l'endpoint ?",
+      "answers": [
+        "405",
+        "404",
+        "400",
+        "500"
+      ]
+    },
+    {
+      "id": "quiz-aweb-020",
+      "question": "Un utilisateur authentifié essaie de supprimer le message d'un autre. Quel code HTTP ?",
+      "answers": [
+        "403 Forbidden",
+        "401 Unauthorized",
+        "404 Not Found",
+        "400 Bad Request"
+      ]
+    },
+    {
+      "id": "quiz-aweb-021",
+      "question": "Qu'affiche ce code ?",
+      "code": "function isSuccess(int $code): bool {\n    return $code >= 200 && $code < 300;\n}\nvar_dump(isSuccess(204));",
+      "answers": [
+        "bool(true)",
+        "bool(false)",
+        "int(204)",
+        "true"
+      ]
+    },
+    {
+      "id": "quiz-aweb-022",
+      "question": "Dans un endpoint, que contient $_SERVER['REQUEST_METHOD'] ?",
+      "answers": [
+        "La méthode HTTP utilisée (GET, POST…)",
+        "L'URI demandée (ex : /api/messages)",
+        "Le type de contenu (application/json…)",
+        "Le protocole utilisé (HTTP/1.1…)"
+      ]
+    },
+    {
+      "id": "quiz-aweb-023",
+      "question": "Comment lire le corps JSON brut envoyé à une API PHP ?",
+      "answers": [
+        "file_get_contents('php://input')",
+        "json_decode($_POST)",
+        "$_REQUEST['json']",
+        "file_get_contents('php://stdin')"
+      ]
+    },
+    {
+      "id": "quiz-aweb-024",
+      "question": "Que fait json_decode($body, true) ?",
+      "answers": [
+        "Convertit un JSON en tableau associatif PHP",
+        "Convertit un tableau PHP en chaîne JSON",
+        "Convertit une chaîne JSON en objet stdClass",
+        "Envoie le corps décodé en réponse JSON"
+      ]
+    },
+    {
+      "id": "quiz-aweb-025",
+      "question": "Dans l'en-tête Authorization d'une API à jeton, quel format est utilisé ?",
+      "answers": [
+        "Bearer <token>",
+        "Token: <token>",
+        "Basic <token>",
+        "Cookie <token>"
+      ]
+    }
+  ]
+}

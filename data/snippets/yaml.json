@@ -655,5 +655,18 @@
       "depends-on"
     ],
     "code": "services:\n  db:\n    image: mariadb:11\n    environment:\n      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}\n      MARIADB_DATABASE: ${DB_NAME}\n    healthcheck:\n      test: [\"CMD\", \"healthcheck.sh\", \"--connect\", \"--innodb_initialized\"]\n      interval: 10s\n      retries: 5\n    networks:\n      - database\n  backend:\n    build: ./backend\n    depends_on:\n      db:\n        condition: service_healthy\n    networks:\n      - public\n      - database\n\nnetworks:\n  public:\n  database:"
+  },
+  {
+    "id": "yaml-ecole-docker-apache-mysql",
+    "language": "yaml",
+    "title": "docker-compose : Apache et MySQL avec volume (docker)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "docker",
+      "compose",
+      "mysql"
+    ],
+    "code": "# docker-compose.yml\nservices:\n  mysql:\n    image: mysql:latest\n    container_name: mysql-container\n    environment:\n      MYSQL_ROOT_PASSWORD: \"${MYSQL_ROOT_PASSWORD}\"\n    ports:\n      - \"3306:3306\"\n    volumes:\n      - data-base:/var/lib/mysql\n  webSite:\n    image: apache_image:1.0\n    container_name: \"mywebSite\"\n    ports:\n      - \"8000:80\"\n    volumes:\n      - \"./src:/var/www/html\"\n\nvolumes:\n  data-base:"
   }
 ]

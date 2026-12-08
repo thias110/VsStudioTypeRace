@@ -36,6 +36,26 @@ export function tableWrap(table: HTMLTableElement, className = 'table-wrap'): HT
   return h('div', { class: className }, table);
 }
 
+/**
+ * A data table in Bootstrap's style (`.table`): the first row is the header (<thead>), the
+ * others the body (<tbody>). Rows built in script get no implicit <tbody>, and Bootstrap's
+ * rules (`.table > * > *`) need it to reach the cells.
+ */
+export function dataTable(head: HTMLTableRowElement, ...rows: (HTMLTableRowElement | null)[]): HTMLTableElement {
+  return dataTableWith({}, head, ...rows);
+}
+
+/** Same, with a caption and/or an extra class. */
+export function dataTableWith(opts: { caption?: string; class?: string }, head: HTMLTableRowElement, ...rows: (HTMLTableRowElement | null)[]): HTMLTableElement {
+  return h(
+    'table',
+    { class: `table table-sm${opts.class ? ` ${opts.class}` : ''}` },
+    opts.caption !== undefined ? h('caption', {}, opts.caption) : null,
+    h('thead', {}, head),
+    h('tbody', {}, ...rows),
+  );
+}
+
 /** <kbd> sequence for a combination such as ["Ctrl", "Shift", "P"]. */
 export function kbd(keys: readonly string[], label: (k: string) => string = (k) => k): HTMLElement {
   const wrap = h('span', { class: 'combo' });

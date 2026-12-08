@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BACKUP_VERSION, backupFileName, buildBackup, mergeSessions, parseBackup } from '../src/storage/backup.ts';
 import { createLocalRepository } from '../src/storage/repository.ts';
-import type { SessionResult, ShortcutSessionResult, TypingSessionResult } from '../src/storage/repository.ts';
+import type { QuizResult, SessionResult, ShortcutSessionResult, TypingSessionResult } from '../src/storage/repository.ts';
 import { MemoryStorage, QuotaStorage } from './storage-stubs.ts';
 
 const typing = (id: string, date: string): TypingSessionResult => ({
@@ -115,9 +115,9 @@ describe('repository export / import', () => {
     const parsed = parseBackup(file);
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
-    expect(await target.importSessions(parsed.backup, 'merge')).toEqual({ ok: true, added: 2, duplicates: 0, total: 3 });
+    expect(await target.importSessions(parsed.backup, 'merge')).toEqual({ ok: true, added: 2, duplicates: 0, total: 3, quizAdded: 0 });
     expect(ids(await target.listSessions())).toEqual(['a', 'b', 'z']);
-    expect(await target.importSessions(parsed.backup, 'replace')).toEqual({ ok: true, added: 2, duplicates: 0, total: 2 });
+    expect(await target.importSessions(parsed.backup, 'replace')).toEqual({ ok: true, added: 2, duplicates: 0, total: 2, quizAdded: 0 });
     expect(ids(await target.listSessions())).toEqual(['a', 'b']);
   });
 
@@ -138,5 +138,39 @@ describe('repository export / import', () => {
     const bad = { version: 1, exportedAt: '', sessions: [{ id: 'x' }] } as never;
     expect((await repo.importSessions(bad, 'replace')).ok).toBe(false);
     expect(ids(await repo.listSessions())).toEqual(['a']);
+  });
+});
+
+describe('quiz results in the backup', () => {
+  const quiz = (id: string, date: string, score = 1000): QuizResult => ({ id, date, category: 'php', mode: 'classic', questions: 10, correct: 5, score, bestStreak: 2 });
+
+  it('exports and imports the quiz results with the history', async () => {
+    const source = createLocalRepository(new MemoryStorage());
+    await source.saveSession(typing('a', '2026-11-20T10:00:00Z'));
+    await source.saveQuizResult(quiz('q1', '2026-11-21T10:00:00Z'));
+    const parsed = parseBackup(JSON.stringify(await source.exportSessions()));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.backup.quiz).toHaveLength(1);
+    const target = createLocalRepository(new MemoryStorage());
+    await target.saveQuizResult(quiz('q0', '2026-11-19T10:00:00Z'));
+    expect(await target.importSessions(parsed.backup, 'merge')).toMatchObject({ ok: true, added: 1, quizAdded: 1 });
+    expect((await target.listQuizResults()).map((q) => q.id)).toEqual(['q0', 'q1']);
+    expect(await target.importSessions(parsed.backup, 'merge')).toMatchObject({ ok: true, added: 0, quizAdded: 0 });
+  });
+
+  it('keeps the quiz results when the file has none, and an export without quiz has no field', async () => {
+    const target = createLocalRepository(new MemoryStorage());
+    await target.saveQuizResult(quiz('q0', '2026-11-19T10:00:00Z'));
+    const old = buildBackup([typing('a', '2026-11-20T10:00:00Z')], new Date('2026-11-24T10:00:00Z'));
+    expect('quiz' in old).toBe(false);
+    expect(await target.importSessions(old, 'replace')).toMatchObject({ ok: true, quizAdded: 0 });
+    expect(await target.listQuizResults()).toHaveLength(1);
+  });
+
+  it('rejects malformed quiz results', () => {
+    const bad = { version: BACKUP_VERSION, exportedAt: '', sessions: [], quiz: [{ id: 'x' }] };
+    expect(parseBackup(JSON.stringify(bad)).ok).toBe(false);
+    expect(parseBackup(JSON.stringify({ ...bad, quiz: 'x' })).ok).toBe(false);
   });
 });

@@ -1,0 +1,267 @@
+{
+  "id": "aprog",
+  "name": "Atelier Programmation — C#",
+  "group": "cfpt",
+  "color": "#22c55e",
+  "badge": "APRG",
+  "questions": [
+    {
+      "id": "quiz-aprog-001",
+      "question": "Qu'est-ce qui caractérise une classe abstraite ?",
+      "answers": [
+        "On ne peut pas l'instancier avec new",
+        "Elle ne peut pas avoir de constructeur",
+        "Toutes ses méthodes doivent être abstract",
+        "Elle ne peut contenir aucun attribut"
+      ]
+    },
+    {
+      "id": "quiz-aprog-002",
+      "question": "Une méthode déclarée abstract dans la classe mère doit être :",
+      "answers": [
+        "Redéfinie avec override dans les filles concrètes",
+        "Masquée avec le mot-clé new dans chaque fille concrète",
+        "Implémentée avec un corps directement dans la classe mère",
+        "Redéclarée virtual dans chaque classe fille"
+      ]
+    },
+    {
+      "id": "quiz-aprog-003",
+      "question": "Que fait « : base(id, nom) » dans ce constructeur ?",
+      "code": "public EmployeHoraire(int id, string nom, decimal taux)\n    : base(id, nom)\n{\n    TauxHoraire = taux;\n}",
+      "answers": [
+        "Appelle le constructeur de la classe mère",
+        "Appelle un autre constructeur de la même classe",
+        "Crée un objet Employe distinct en mémoire",
+        "Appelle la méthode Base() de la classe mère"
+      ]
+    },
+    {
+      "id": "quiz-aprog-004",
+      "question": "Qu'affiche ce code ?",
+      "code": "abstract class Animal { public abstract string Cri(); }\nclass Chat : Animal {\n    public override string Cri() => \"Miaou\";\n}\nAnimal a = new Chat();\nConsole.WriteLine(a.Cri());",
+      "answers": [
+        "Miaou",
+        "Animal",
+        "Une erreur de compilation",
+        "Rien"
+      ]
+    },
+    {
+      "id": "quiz-aprog-005",
+      "question": "Comment s'appelle le principe illustré par « Animal a = new Chat(); a.Cri(); » qui appelle la version de Chat ?",
+      "answers": [
+        "Le polymorphisme",
+        "L'encapsulation",
+        "La surcharge",
+        "La liaison statique"
+      ]
+    },
+    {
+      "id": "quiz-aprog-006",
+      "question": "En C#, une classe peut hériter de :",
+      "answers": [
+        "Une seule classe et plusieurs interfaces",
+        "Plusieurs classes et une seule interface",
+        "Plusieurs classes et plusieurs interfaces",
+        "Une seule classe et une seule interface"
+      ]
+    },
+    {
+      "id": "quiz-aprog-007",
+      "question": "Qu'affiche ce code ?",
+      "code": "// Employe.ToString() :\n// return $\"{Id} - {Nom} ({GetType().Name})\";\nEmploye e = new EmployeFixe(1, \"Test\", 5000, 200);\nConsole.WriteLine(e.ToString());",
+      "answers": [
+        "1 - Test (EmployeFixe)",
+        "1 - Test (Employe)",
+        "EmployeFixe - Test (1)",
+        "1 - Test"
+      ]
+    },
+    {
+      "id": "quiz-aprog-008",
+      "question": "Qu'affiche ce code ?",
+      "code": "var heures = new Dictionary<string, int>();\nheures.Add(\"2025-1\", 10);\nif (heures.ContainsKey(\"2025-1\"))\n    heures[\"2025-1\"] += 5;\nConsole.WriteLine(heures[\"2025-1\"]);",
+      "answers": [
+        "15",
+        "10",
+        "5",
+        "Une KeyNotFoundException"
+      ]
+    },
+    {
+      "id": "quiz-aprog-009",
+      "question": "Dans le pattern Observer (Thermo'Home, Game center), que fait Notify() ?",
+      "answers": [
+        "Prévient chaque observateur abonné du changement",
+        "Ajoute un observateur à la liste des abonnés",
+        "Retire un observateur de la liste des abonnés",
+        "Prévient uniquement le dernier observateur abonné"
+      ]
+    },
+    {
+      "id": "quiz-aprog-010",
+      "question": "Quel design pattern est utilisé avec IShippingStrategy (frais standard, express, retrait magasin…) ?",
+      "answers": [
+        "Strategy",
+        "Observer",
+        "Singleton",
+        "Factory"
+      ]
+    },
+    {
+      "id": "quiz-aprog-011",
+      "question": "Qu'affiche ce code ?",
+      "code": "decimal Calculer(decimal montant, decimal poids) {\n    if (montant > 100) return 0;\n    return 6 + poids;\n}\nConsole.WriteLine(Calculer(80, 2));",
+      "answers": [
+        "8",
+        "0",
+        "6",
+        "82"
+      ]
+    },
+    {
+      "id": "quiz-aprog-012",
+      "question": "Pour que voitures.Sort() fonctionne sans paramètre sur une List<Voiture>, Voiture doit :",
+      "answers": [
+        "Implémenter IComparable<Voiture>",
+        "Implémenter IComparer<Voiture>",
+        "Implémenter IEquatable<Voiture>",
+        "Redéfinir Equals() et GetHashCode()"
+      ]
+    },
+    {
+      "id": "quiz-aprog-013",
+      "question": "Que retourne a.CompareTo(b) si a doit être placé AVANT b ?",
+      "answers": [
+        "Un nombre négatif",
+        "0",
+        "Un nombre positif",
+        "true"
+      ]
+    },
+    {
+      "id": "quiz-aprog-014",
+      "question": "Qu'affiche ce code ?",
+      "code": "List<int> tab = new List<int> { 1, 2, 3, 4 };\nint somme = 0;\nforeach (int n in tab)\n    if (n % 2 == 1)\n        somme += n * n;\nConsole.WriteLine(somme);",
+      "answers": [
+        "10",
+        "30",
+        "20",
+        "4"
+      ]
+    },
+    {
+      "id": "quiz-aprog-015",
+      "question": "Que se passe-t-il si on fait animal.EsperenceDeVie = -5; ?",
+      "code": "public int EsperenceDeVie {\n    get => _esperenceDeVie;\n    set {\n        if (value <= 0) throw new ArgumentException(\"Erreur\");\n        _esperenceDeVie = value;\n    }\n}",
+      "answers": [
+        "Une ArgumentException est levée",
+        "La valeur -5 est enregistrée",
+        "La valeur est remplacée par 0",
+        "La valeur absolue 5 est enregistrée"
+      ]
+    },
+    {
+      "id": "quiz-aprog-016",
+      "question": "Que signifie une propriété « public int Id { get; } » ?",
+      "answers": [
+        "Lecture seule, assignable dans le constructeur",
+        "Lecture seule, jamais assignable même au constructeur",
+        "Lecture publique, écriture privée dans toute la classe",
+        "Lecture et écriture publiques, comme { get; set; }"
+      ]
+    },
+    {
+      "id": "quiz-aprog-017",
+      "question": "Qu'affiche Console.WriteLine((int)Direction.Left); ?",
+      "code": "public enum Direction\n{\n    Up, Down, Left, Right\n}",
+      "answers": [
+        "2",
+        "1",
+        "3",
+        "Left"
+      ]
+    },
+    {
+      "id": "quiz-aprog-018",
+      "question": "Que fait « Piece p2 = obj as Piece; » si obj n'est pas une Piece ?",
+      "answers": [
+        "p2 vaut null",
+        "Une InvalidCastException est levée",
+        "p2 devient une Piece vide",
+        "Le programme ne compile pas"
+      ]
+    },
+    {
+      "id": "quiz-aprog-019",
+      "question": "Qu'est-ce que MongoDB ?",
+      "answers": [
+        "Une base NoSQL orientée documents",
+        "Une base relationnelle à tables SQL",
+        "Une base NoSQL orientée graphes",
+        "Une base clé-valeur en mémoire vive"
+      ]
+    },
+    {
+      "id": "quiz-aprog-020",
+      "question": "En C# avec le driver MongoDB, que fait cars.InsertOne(new BsonDocument {...}) ?",
+      "answers": [
+        "Ajoute un document dans la collection cars",
+        "Remplace tous les documents de la collection",
+        "Met à jour le premier document correspondant",
+        "Crée la collection cars et la vide d'abord"
+      ]
+    },
+    {
+      "id": "quiz-aprog-021",
+      "question": "Que fait la requête SQLite « CREATE TABLE IF NOT EXISTS contact (...) » ?",
+      "answers": [
+        "Crée la table seulement si elle est absente",
+        "Supprime puis recrée la table si elle existe",
+        "Lève une erreur si la table existe déjà",
+        "Ajoute les colonnes manquantes à la table existante"
+      ]
+    },
+    {
+      "id": "quiz-aprog-022",
+      "question": "À quoi sert « using SqliteConnection connection = new(...); » ?",
+      "answers": [
+        "Appeler Dispose() automatiquement en fin de portée",
+        "Importer le namespace Microsoft.Data.Sqlite",
+        "Ouvrir automatiquement la connexion à la création",
+        "Garder la connexion ouverte pour tout le programme"
+      ]
+    },
+    {
+      "id": "quiz-aprog-023",
+      "question": "Quel est l'avantage d'un WebSocket par rapport à une requête HTTP classique ?",
+      "answers": [
+        "Canal persistant où le serveur peut aussi envoyer",
+        "Connexion chiffrée par défaut, plus sûre que HTTPS",
+        "Requêtes plus rapides car sans aucun en-tête ni handshake",
+        "Connexion unidirectionnelle du serveur vers le client"
+      ]
+    },
+    {
+      "id": "quiz-aprog-024",
+      "question": "Dans le shoot them up Raylib, quelle fonction teste si deux rectangles (tir et ennemi) se touchent ?",
+      "answers": [
+        "Raylib.CheckCollisionRecs(rect1, rect2)",
+        "Raylib.CheckCollisionPointRec(rect1, rect2)",
+        "Raylib.CheckCollisionCircles(rect1, rect2)",
+        "Raylib.RectanglesOverlap(rect1, rect2)"
+      ]
+    },
+    {
+      "id": "quiz-aprog-025",
+      "question": "Comment fonctionne le tri à bulles ?",
+      "answers": [
+        "Échange les voisins mal ordonnés jusqu'à ne plus rien échanger",
+        "Cherche le minimum, le place en tête, puis recommence sur le reste",
+        "Coupe la liste en deux, trie chaque moitié puis les fusionne",
+        "Insère chaque élément à sa place dans la partie déjà triée"
+      ]
+    }
+  ]
+}

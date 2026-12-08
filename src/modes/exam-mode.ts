@@ -29,7 +29,7 @@ import type { ShortcutAttempt } from '../engine/session.ts';
 import { modeFor as lessonMode } from '../engine/tutorial.ts';
 import { newSessionId, repository } from '../storage/repository.ts';
 import type { TypingSessionResult } from '../storage/repository.ts';
-import { append, clear, formatPercent, formatSeconds, h, tableWrap } from '../ui/dom.ts';
+import { append, clear, dataTableWith, formatPercent, formatSeconds, h, tableWrap } from '../ui/dom.ts';
 import type { Cleanup } from '../ui/dom.ts';
 import { COMMAND_LABELS, IDE_LABELS, SAVE_FAILED_MESSAGE, SNIPPET_LABELS, sourceLabel } from '../ui/labels.ts';
 import { shortcutView } from './recognition-mode.ts';
@@ -105,7 +105,7 @@ export function renderExamMode(root: HTMLElement, params?: URLSearchParams): Cle
       'div',
       { class: 'exam-board' },
       h('div', { class: 'figure main', role: 'timer', 'aria-label': 'Temps restant' }, countdown, h('span', {}, 'temps restant')),
-      h('div', { class: 'exam-side' }, progress, h('button', { type: 'button', onclick: () => quit() }, 'Abandonner l\'examen')),
+      h('div', { class: 'exam-side' }, progress, h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: () => quit() }, 'Abandonner l\'examen')),
     ),
     h('div', { class: 'exam-timebar', 'aria-hidden': 'true' }, timeBar),
     announcer,
@@ -146,7 +146,7 @@ export function renderExamMode(root: HTMLElement, params?: URLSearchParams): Cle
         kind === 'code'
           ? h(
               'select',
-              { 'aria-label': 'Langage', onchange: (e: Event) => { codeSource = (e.target as HTMLSelectElement).value as SnippetLanguage; savePrefs(); void renderSetup(); } },
+              { class: 'form-select w-auto', 'aria-label': 'Langage', onchange: (e: Event) => { codeSource = (e.target as HTMLSelectElement).value as SnippetLanguage; savePrefs(); void renderSetup(); } },
               ...SNIPPET_LANGUAGES.map((l) => h('option', { value: l, selected: l === codeSource }, SNIPPET_LABELS[l])),
             )
           : null,
@@ -156,7 +156,7 @@ export function renderExamMode(root: HTMLElement, params?: URLSearchParams): Cle
         kind === 'commands'
           ? h(
               'select',
-              { 'aria-label': 'Module', onchange: (e: Event) => { commandSource = (e.target as HTMLSelectElement).value as CommandSource; savePrefs(); } },
+              { class: 'form-select w-auto', 'aria-label': 'Module', onchange: (e: Event) => { commandSource = (e.target as HTMLSelectElement).value as CommandSource; savePrefs(); } },
               h('option', { value: 'all' }, 'Tous les modules'),
               ...COMMAND_MODULES.map((m) => h('option', { value: m, selected: m === commandSource }, COMMAND_LABELS[m])),
             )
@@ -165,7 +165,7 @@ export function renderExamMode(root: HTMLElement, params?: URLSearchParams): Cle
       ),
       h('div', { class: 'exam-rules' }, h('h2', {}, 'Règles'), rules()),
       speed > 1 ? h('p', { class: 'note' }, `Mode développement : chronomètre ${speed} fois plus rapide.`) : null,
-      h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'primary', onclick: () => void begin() }, `Commencer l'examen (${minutes} min)`)),
+      h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'btn btn-ink', onclick: () => void begin() }, `Commencer l'examen (${minutes} min)`)),
     );
   }
 
@@ -398,9 +398,9 @@ export function renderExamMode(root: HTMLElement, params?: URLSearchParams): Cle
       h(
         'div',
         { class: 'toolbar' },
-        h('button', { type: 'button', class: 'primary', onclick: () => void begin() }, 'Rejouer'),
-        h('button', { type: 'button', onclick: backToSetup }, 'Réglages'),
-        h('a', { class: 'button', href: '#/stats' }, 'Statistiques'),
+        h('button', { type: 'button', class: 'btn btn-ink', onclick: () => void begin() }, 'Rejouer'),
+        h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: backToSetup }, 'Réglages'),
+        h('a', { class: 'btn btn-outline-ink', href: '#/stats' }, 'Statistiques'),
       ),
     );
     title.focus({ preventScroll: false });
@@ -415,10 +415,8 @@ export function renderExamMode(root: HTMLElement, params?: URLSearchParams): Cle
     if (exam.kind === 'shortcuts') {
       const byId = new Map(attempts.map((a) => [a.shortcutId, a]));
       return tableWrap(
-        h(
-          'table',
-          {},
-          h('caption', {}, 'Détail par question'),
+        dataTableWith(
+          { caption: 'Détail par question' },
           h('tr', {}, h('th', {}, 'N°'), h('th', {}, 'Action'), h('th', {}, 'Raccourci'), h('th', {}, 'Réponse'), h('th', { class: 'num' }, 'Temps')),
           ...asked.map((s, i) => {
             const a = byId.get(s.id);
@@ -438,10 +436,8 @@ export function renderExamMode(root: HTMLElement, params?: URLSearchParams): Cle
     }
     if (rows.length === 0) return h('p', { class: 'empty' }, 'Aucune frappe pendant l\'examen.');
     return tableWrap(
-      h(
-        'table',
-        {},
-        h('caption', {}, `Détail par ${kind === 'code' ? 'extrait' : 'commande'}`),
+      dataTableWith(
+        { caption: `Détail par ${kind === 'code' ? 'extrait' : 'commande'}` },
         h('tr', {}, h('th', {}, 'N°'), h('th', {}, kind === 'code' ? 'Extrait' : 'Commande'), h('th', {}, 'Langage'), h('th', { class: 'num' }, 'Précision'), h('th', { class: 'num' }, 'Mots/min'), h('th', {}, 'État')),
         ...rows.map((r, i) =>
           h(

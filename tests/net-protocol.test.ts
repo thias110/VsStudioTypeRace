@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_QUIZ_CONFIG,
   DEFAULT_RACE_CONFIG,
   MAX_PAYLOAD_BYTES,
+  PROTOCOL_VERSION,
   encode,
   isRaceConfig,
+  isRoomConfig,
   ordinal,
   parseClientMessage,
   parseServerMessage,
@@ -12,7 +15,7 @@ import {
 import { pickRaceItem, raceCandidates } from '../src/net/race-items.ts';
 import type { RaceItem } from '../src/net/race-items.ts';
 
-const raw = (type: string, payload: unknown, v: unknown = 1) => JSON.stringify({ v, type, payload });
+const raw = (type: string, payload: unknown, v: unknown = PROTOCOL_VERSION) => JSON.stringify({ v, type, payload });
 
 describe('sanitizeName', () => {
   it('trims, collapses spaces and caps at 20 characters', () => {
@@ -51,6 +54,15 @@ describe('isRaceConfig', () => {
   });
 });
 
+describe('isRoomConfig', () => {
+  it('accepts a race (no game key, as in version 1) or a quiz', () => {
+    expect(isRoomConfig(DEFAULT_RACE_CONFIG)).toBe(true);
+    expect(isRoomConfig(DEFAULT_QUIZ_CONFIG)).toBe(true);
+    expect(isRoomConfig({ ...DEFAULT_RACE_CONFIG, game: 'race' })).toBe(false);
+    expect(isRoomConfig({ game: 'quiz', category: 'mix-cfpt', count: 5, mode: 'marathon' })).toBe(true);
+  });
+});
+
 describe('parseClientMessage', () => {
   it('accepts well-formed messages', () => {
     expect(parseClientMessage(encode('hello', { name: 'Alice' }))).toMatchObject({ ok: true, message: { type: 'hello' } });
@@ -59,6 +71,11 @@ describe('parseClientMessage', () => {
     expect(parseClientMessage(encode('room:create', { name: 'Salle 1', config: DEFAULT_RACE_CONFIG })).ok).toBe(true);
     expect(parseClientMessage(encode('race:progress', { raceId: 'race-1', chars: 12 })).ok).toBe(true);
     expect(parseClientMessage(encode('race:finish', { raceId: 'race-1', durationMs: 12_000, wpm: 60, accuracy: 0.95 })).ok).toBe(true);
+    expect(parseClientMessage(encode('room:create', { name: 'Quiz', config: DEFAULT_QUIZ_CONFIG })).ok).toBe(true);
+    expect(parseClientMessage(encode('room:config', { config: { game: 'quiz', category: 'php', count: 20, mode: 'sudden' } })).ok).toBe(true);
+    expect(parseClientMessage(encode('quiz:answer', { gameId: 'quiz-1', index: 3, choice: 2 })).ok).toBe(true);
+    expect(parseClientMessage(encode('quiz:answer', { gameId: 'quiz-1', index: 3, text: 'git stash' })).ok).toBe(true);
+    expect(parseClientMessage(encode('quiz:joker', { gameId: 'quiz-1', index: 0, joker: 'fifty' })).ok).toBe(true);
   });
 
   it('rejects anything else, without throwing', () => {
@@ -66,7 +83,8 @@ describe('parseClientMessage', () => {
       'not json',
       '[]',
       'null',
-      raw('hello', { name: 'A' }, 2),
+      // Version 1 (before the quiz) is refused: the page and the server must be the same build.
+      raw('hello', { name: 'A' }, 1),
       raw('unknown', {}),
       raw('__proto__', {}),
       raw('hello', { name: '' }),
@@ -79,10 +97,21 @@ describe('parseClientMessage', () => {
       raw('race:finish', { raceId: 'r', durationMs: 0, wpm: 60, accuracy: 1 }),
       raw('race:finish', { raceId: 'r', durationMs: 1000, wpm: 60, accuracy: 1.2 }),
       raw('player:ready', { ready: 'yes' }),
-      JSON.stringify({ v: 1, type: 'room:list', payload: {}, extra: true }),
+      JSON.stringify({ v: PROTOCOL_VERSION, type: 'room:list', payload: {}, extra: true }),
+      raw('room:create', { name: 'Quiz', config: { ...DEFAULT_QUIZ_CONFIG, count: 7 } }),
+      raw('room:create', { name: 'Quiz', config: { ...DEFAULT_QUIZ_CONFIG, mode: 'turbo' } }),
+      raw('room:create', { name: 'Quiz', config: { ...DEFAULT_QUIZ_CONFIG, category: '../php' } }),
+      raw('room:create', { name: 'Quiz', config: { ...DEFAULT_QUIZ_CONFIG, family: 'code' } }),
+      raw('quiz:answer', { gameId: 'g', index: 0 }),
+      raw('quiz:answer', { gameId: 'g', index: 0, choice: 1, text: 'x' }),
+      raw('quiz:answer', { gameId: 'g', index: 0, choice: 6 }),
+      raw('quiz:answer', { gameId: 'g', index: 40, choice: 0 }),
+      raw('quiz:answer', { gameId: 'g', index: 0, text: '   ' }),
+      raw('quiz:answer', { gameId: 'g', index: 0, text: 'x'.repeat(61) }),
+      raw('quiz:joker', { gameId: 'g', index: 0, joker: 'skip' }),
     ];
     for (const b of bad) expect(parseClientMessage(b).ok, b).toBe(false);
-    expect(parseClientMessage(raw('hello', { name: 'A' }, 2))).toEqual({ ok: false, code: 'bad_version' });
+    expect(parseClientMessage(raw('hello', { name: 'A' }, 1))).toEqual({ ok: false, code: 'bad_version' });
   });
 
   it('rejects messages larger than the payload limit', () => {
@@ -98,6 +127,18 @@ describe('parseServerMessage', () => {
     expect(parseServerMessage(raw('error', { code: 'nope', message: 'x' })).ok).toBe(false);
     expect(parseServerMessage(raw('room:snapshot', { room: { id: 'r' }, you: 'p1' })).ok).toBe(false);
     expect(parseServerMessage(42).ok).toBe(false);
+  });
+
+  it('checks the quiz messages: a question never carries its answer', () => {
+    const player = { id: 'p1', name: 'Alice', lane: 0, score: 0, correct: 0, bestStreak: 0, eliminated: false, left: false, jokers: ['fifty', 'hint', 'x2', 'freeze'] };
+    const question = { gameId: 'quiz-1', index: 0, total: 10, id: 'quiz-php-001', question: 'Q ?', code: '', kind: 'choice', options: ['a', 'b', 'c', 'd'], startedAt: 1000, limitMs: 15_000, players: [player], answered: [] };
+    expect(parseServerMessage(raw('quiz:question', question)).ok).toBe(true);
+    expect(parseServerMessage(raw('quiz:question', { ...question, index: 10 })).ok).toBe(false);
+    expect(parseServerMessage(raw('quiz:question', { ...question, kind: 'typed' })).ok).toBe(false);
+    expect(parseServerMessage(raw('quiz:question', { ...question, options: ['x'.repeat(151), 'b'] })).ok).toBe(false);
+    expect(parseServerMessage(raw('quiz:question', { ...question, players: [{ ...player, jokers: ['cheat'] }] })).ok).toBe(false);
+    expect(parseServerMessage(raw('quiz:end', { gameId: 'quiz-1', asked: 10, standings: [{ ...player, rank: 1 }] })).ok).toBe(true);
+    expect(parseServerMessage(raw('quiz:end', { gameId: 'quiz-1', asked: 10, standings: [player] })).ok).toBe(false);
   });
 });
 

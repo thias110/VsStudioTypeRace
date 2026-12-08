@@ -1,8 +1,8 @@
 // What the race screen shows, computed without the DOM (unit-tested): the start lights,
 // the time left after the first arrival, the labels of the rooms and of the results.
-import { COMMAND_LABELS, SNIPPET_LABELS } from '../ui/labels.ts';
-import { COUNTDOWN_MS, ordinal } from './protocol.ts';
-import type { RaceConfig, RacerStatus, RoomPhase } from './protocol.ts';
+import { COMMAND_LABELS, QUIZ_MODE_LABELS, SNIPPET_LABELS } from '../ui/labels.ts';
+import { COUNTDOWN_MS, isQuizConfig, ordinal } from './protocol.ts';
+import type { RaceConfig, RacerStatus, RoomConfig, RoomPhase } from './protocol.ts';
 
 export interface Signal {
   /** Red lights on (0 to 3). */
@@ -42,10 +42,30 @@ export const PHASE_LABELS: Record<RoomPhase, string> = {
   results: 'Résultats',
 };
 
+const QUIZ_PHASE_LABELS: Record<RoomPhase, string> = {
+  lobby: 'En attente',
+  countdown: 'Début imminent',
+  racing: 'Quiz en cours',
+  results: 'Résultats',
+};
+
+/** Phase of a room, worded for a race or a quiz. */
+export function phaseLabel(phase: RoomPhase, config: RoomConfig): string {
+  return (isQuizConfig(config) ? QUIZ_PHASE_LABELS : PHASE_LABELS)[phase];
+}
+
 const DIFFICULTY_LABELS: Record<RaceConfig['difficulty'], string> = { all: 'toutes longueurs', '1': 'courts', '2': 'moyens', '3': 'longs' };
 
-/** "Extraits PHP courts, style école" / "Commandes Git, toutes longueurs". */
-export function configLabel(c: RaceConfig): string {
+/**
+ * "Extraits PHP courts, style école" / "Commandes Git, toutes longueurs" /
+ * "Quiz PHP, 10 questions, Blitz" (`quizName` gives the name of a quiz category).
+ */
+export function configLabel(c: RoomConfig, quizName: (category: string) => string = (id) => id): string {
+  if (isQuizConfig(c)) return `Quiz ${quizName(c.category)}, ${c.count} questions${c.mode === 'marathon' ? ' (×2)' : ''}, ${QUIZ_MODE_LABELS[c.mode].name}`;
+  return raceLabel(c);
+}
+
+function raceLabel(c: RaceConfig): string {
   const source = c.source === 'all' ? (c.family === 'code' ? 'tous langages' : 'tous modules') : ((SNIPPET_LABELS as Record<string, string>)[c.source] ?? (COMMAND_LABELS as Record<string, string>)[c.source] ?? c.source);
   const what = c.family === 'code' ? 'Extraits' : 'Commandes';
   return `${what} ${source}, ${DIFFICULTY_LABELS[c.difficulty]}${c.family === 'code' && c.schoolOnly ? ', style école' : ''}`;

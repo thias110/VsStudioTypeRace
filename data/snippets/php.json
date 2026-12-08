@@ -1781,5 +1781,388 @@
       "usort"
     ],
     "code": "$users = [['nom' => 'Zoe', 'age' => 31], ['nom' => 'Ali', 'age' => 31]];\nusort($users, fn(array $a, array $b) => [$b['age'], $a['nom']] <=> [$a['age'], $b['nom']]);\n$noms = array_column($users, 'nom');"
+  },
+  {
+    "id": "php-ecole-aweb-getpdo",
+    "language": "php",
+    "title": "getPDO : une connexion PDO par base (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "pdo",
+      "mysql"
+    ],
+    "code": "/**\n * Cette function va nous donner ou faire un objet PDO de la base de donne avec le nom de la base\n * @param string $name le nom de la base de donnees\n * @return PDO la base de donnees\n */\nfunction getPDO(string $name) : PDO {\n    static $dbList = []; // la list qui contient les database\n    $db = null; // la data base demande\n\n    //verifier si la base de donnees existe ? sinon on le cree\n    if(isset($dbList[$name])) {\n        $db = $dbList[$name];\n    }else{\n        //creation d'un nouveau base de donnees\n        $db = new PDO(\n            dsn: \"mysql:host=\".HOST.\";dbname=$name\",\n            username: USER_NAME,\n            password: PASSWORD\n        );\n        $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);\n        $db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);\n        $db->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);\n        //enregistrer la base de donnees\n        $dbList[$name] = $db;\n    }\n    return $db;\n}"
+  },
+  {
+    "id": "php-ecole-aweb-dbrun",
+    "language": "php",
+    "title": "En-tete de dataBase.php et dbRun (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "pdo",
+      "prepare"
+    ],
+    "code": "<?php\n/**\n* projet:  projet: Creation d'une system de blog pour chater entre personne\n* description: creation de la base de donnees\n* @version: 09.11.2025\n*/\n\nrequire_once ROOT.\"/php/secret.php\";\n\n/**\n * peraration d'une requete et execution de la requete\n * @param string $query // le query sql\n * @param array|null $params // les paramettre a passer\n * @param string $dbName le nom de la base de donnees a utiliser\n * @return bool|PDOStatement si la requete est bonne on return un PDOStatement sinon false\n */\nfunction dbRun(string $query,array|null $params=null , string $dbName=DB_NAME)\n    : PDOStatement | false {\n    $pdo = getPDO(name: $dbName);\n    $statement = $pdo->prepare($query);\n    if ($statement->execute($params) == false) {\n        return false;\n    }\n    return $statement;\n}"
+  },
+  {
+    "id": "php-ecole-aweb-session-credential",
+    "language": "php",
+    "title": "Session : chercher l'utilisateur et verifier le mot de passe (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "session",
+      "password"
+    ],
+    "code": "<?php\nsession_start();\ndefine('KEY_USER_NAME', 'userName');\n\nfunction getUserWithName(string $name) : array|false {\n    $pdo = getPDO(DB_NAME);\n    $statement = $pdo->prepare(\"SELECT id, hashed_password FROM user_login WHERE login_name=?\");\n    $statement->execute([$name]);\n    return $statement->fetch(PDO::FETCH_ASSOC);\n}\n\n/**\n * Verifier que les informations de connexion sont correctes\n *\n * @param string $userName Identifiant de l'utilisateur\n * @param string $userPass Mot de passe de l'utilisateur\n * @return boolean TRUE identifie avec succes, FALSE echec de l'identification\n */\nfunction checkCredential($userName, $userPass) {\n    $user  = getUserWithName($userName);\n    return $user !== false &&\n        password_verify($userPass,$user[\"hashed_password\"]);\n}"
+  },
+  {
+    "id": "php-ecole-aweb-session-login",
+    "language": "php",
+    "title": "Session : connecter et detruire la session (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "session",
+      "cookie"
+    ],
+    "code": "/**\n * Inscrire l'utilisateur indique comme connecte\n *\n * @param string $userName Identifiant de l'utilisateur\n */\nfunction LoginUser($userName) {\n    session_regenerate_id(true);\n    $_SESSION[KEY_USER_NAME] =  $userName;\n}\n\nfunction destroySession() {\n    $_SESSION = [];\n\n    if (ini_get(\"session.use_cookies\")) {\n        setcookie(session_name(), '', 0);\n    }\n\n    session_destroy();\n}"
+  },
+  {
+    "id": "php-ecole-aweb-session-islogged",
+    "language": "php",
+    "title": "Session : isLogged et getLoggedUserName (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "session"
+    ],
+    "code": "/**\n * Indique si un utilisateur est connecte ou non\n *\n * @return boolean TRUE quand un utilisateur est connecte, autrement FALSE\n */\nfunction isLogged() {\n    return ($_SESSION[KEY_USER_NAME] ?? '') !== '';\n}\n\n/**\n * Retourne le nom de l'utilisateur connecte\n *\n * @return string Nom de l'utilisateur connecte\n */\nfunction getLoggedUserName() {\n    return $_SESSION[KEY_USER_NAME];\n}"
+  },
+  {
+    "id": "php-ecole-aweb-password-form",
+    "language": "php",
+    "title": "Changement de mot de passe : lire le formulaire (aweb)",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "aweb",
+      "filter-input",
+      "form"
+    ],
+    "code": "<?php\n// Default message\n$message = \"Please fill the form\";\n$color= \"warning\";\n\n// Read form data\n$submit = filter_input(INPUT_POST, 'submit', FILTER_UNSAFE_RAW);\n$loginName = filter_input(INPUT_POST, 'loginName', FILTER_SANITIZE_SPECIAL_CHARS);\n$current = filter_input(INPUT_POST, 'current', FILTER_UNSAFE_RAW);\n$next = filter_input(INPUT_POST, 'next', FILTER_UNSAFE_RAW);\n$nextAgain = filter_input(INPUT_POST, 'nextAgain', FILTER_UNSAFE_RAW);"
+  },
+  {
+    "id": "php-ecole-aweb-password-update",
+    "language": "php",
+    "title": "Changement de mot de passe : verifier et mettre a jour (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "password",
+      "form"
+    ],
+    "code": "// verification des donnees\nif ($submit === \"update\" && !empty($loginName) && !empty($current)\n    && !empty($next) && !empty($nextAgain)) {\n    // chercher l'utilisateur correspondant\n    $user = selectUser($loginName);\n    // verifier si l'utilisateur est trouvee\n    $readyToUpdate = $user !== false\n        && password_verify($current, $user['hashedPassword'])\n        && $next === $nextAgain;\n    if ($readyToUpdate) {\n        // utilisateur touve\n        updatePassword($user['id'], $next);\n        $message = \"Password Updated\";\n        $color = \"success\";\n    } else {\n        //utilisateur non trouve\n        $message = \"Invalid data\";\n        $color = \"danger\";\n    }\n}"
+  },
+  {
+    "id": "php-ecole-aweb-http-codes",
+    "language": "php",
+    "title": "Constantes des codes HTTP d'une API (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "http"
+    ],
+    "code": "<?php\n\n/**\n * projet:  projet: Creation d'une system de blog pour chater entre personne\n * description: Les codes d'erreur\n * @version: 19.11.2025\n */\n\n//code succes\ndefine(\"HTTP_OK\", 200);\ndefine(\"HTTP_CREATED\", 201);\ndefine(\"HTTP_NO_CONTENT\", 204);\n\n// code erreur client\ndefine(\"HTTP_BAD_REQUEST\", 400);\ndefine(\"HTTP_UNAUTHORIZED\", 401);\ndefine(\"HTTP_FORBIDDEN\", 403);\ndefine(\"HTTP_NOT_FOUND\", 404);\ndefine(\"HTTP_METHOD_NOT_ALLOWED\", 405);\ndefine(\"HTTP_TRA_POT\", 418);\n\n//Code erreur serveur\ndefine(\"HTTP_INTERNAL_ERROR\", 500);"
+  },
+  {
+    "id": "php-ecole-aweb-send-response",
+    "language": "php",
+    "title": "sendResponse : envoyer du JSON et terminer (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "json"
+    ],
+    "code": "/**\n * Envoyer une reponse au client puis terminer le programme\n * @param array $response contient des donnees tell que les donnees que l'on veut envoyer\n * au client puis aussi le httpCode dont [\"httpCode\"=>XXX , \"data\"=>[...]]\n */\nfunction sendResponse(array $response): void\n{\n    // verifie que les donnees existe dans data\n    if (!isset($response[\"httpCode\"]) || !isset($response[\"data\"])) {\n        // envoyer une erreur en disant que nous avons pas pu traite la reponse\n        sendResponse([\n            \"httpCode\" => HTTP_INTERNAL_ERROR,\n            \"data\" => [\"message\" => \"Il y a eu une erreur lors du traitement de la reponse!\"]\n        ]);\n    } else {\n        // envoie de la reponse\n        http_response_code($response[\"httpCode\"]);\n        // format des donnees\n        header(\"Content-type: application/json; charset=utf-8\");\n        // encoder les donnees puis les envoyer\n        echo json_encode($response[\"data\"]);\n    }\n    // fin du programme\n    die;\n}"
+  },
+  {
+    "id": "php-ecole-aweb-verifier-body",
+    "language": "php",
+    "title": "VerifierLeBody et GenerateToken (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "json"
+    ],
+    "code": "<?php\nfunction VerifierLeBody($body): array\n{\n    if ($body == null) {\n        return [\n            \"httpCode\" => HTTP_BAD_REQUEST,\n            \"data\" => \"Vous n'avez pas envoyer de donnees\"\n        ];\n    }\n    $data = json_decode($body, true);\n    if (json_last_error() != 0) {\n        return [\n            \"httpCode\" => HTTP_BAD_REQUEST,\n            \"data\" => \"Le format de vos donnees ne sont pas juste\"\n        ];\n    }\n    return $data;\n}\n\nfunction GenerateToken(): string\n{\n    return bin2hex(random_bytes(32));\n}"
+  },
+  {
+    "id": "php-ecole-aweb-lire-jeton",
+    "language": "php",
+    "title": "Lire le jeton Bearer de l'en-tete (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "bearer"
+    ],
+    "code": "/**\n * Lire le jeton dans l'entete de la requete HTTP.\n * Le jeton doit se trouver dans : 'Authorization' => 'Bearer <TOKEN>'\n * @return string Le jeton trouve. Une chaine vide autrement.\n */\nfunction lireJetton(): string\n{\n    // Lire les donnees de l'entete de la requete (seulement avec Apache2)\n    $httpHeaders = getallheaders();\n    // Lecture du champ 'Authorization'\n    $bearerString = $httpHeaders['Authorization'] ?? '';\n    // Exploser les donnees -> [\"Bearer\", \"token\"]\n    $bearer = explode(' ', $bearerString, 3);\n    // Pas le bon type d'authentification\n    if ($bearer[0] !== 'Bearer' || count($bearer) != 2) {\n        return \"\";\n    }\n    // Retourner la case qui contient le jeton (ou autre chose)\n    return $bearer[1];\n}"
+  },
+  {
+    "id": "php-ecole-aweb-verifier-token",
+    "language": "php",
+    "title": "verifierToken : jeton absent ou faux (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "bearer"
+    ],
+    "code": "function verifierToken(string $token):array {\n    if ($token == null) {\n        return [\n            \"status\"=> false,\n            \"data\"=> [\n                \"httpCode\"=>HTTP_UNAUTHORIZED,\n                \"data\"=>\"Un Token est oubligatoire\"\n            ]\n        ];\n    }\n    $user = userGetByToken($token);\n    if (!$user ) {\n        return [\n            \"status\"=> false,\n            \"data\"=> [\n                \"httpCode\"=>HTTP_UNAUTHORIZED,\n                \"data\"=>\"Un Token est fausse!\"\n            ]\n        ];\n    }\n\n    return [\n        \"status\"=> true,\n        \"data\"=> $user\n    ];\n}"
+  },
+  {
+    "id": "php-ecole-aweb-message-lire",
+    "language": "php",
+    "title": "API messages : includes et lireLesMessage (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "crud"
+    ],
+    "code": "<?php\n\nrequire_once ROOT . \"/php/model/UserModel.php\";\nrequire_once ROOT . \"/php/functions.php\";\n\n/**\n * Recupere tout les message depuis la base de donnees puis les return\n * @return array{data: array|bool, httpCode: int} // la reponse\n */\nfunction lireLesMessage()\n{\n    return [\n        \"httpCode\" => HTTP_OK,\n        \"data\" =>  LireToutLesMessage()\n    ];\n}"
+  },
+  {
+    "id": "php-ecole-aweb-message-poster-1",
+    "language": "php",
+    "title": "API messages : posterUnMessage, debut (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "crud",
+      "post"
+    ],
+    "code": "/**\n * Recupere les donnees du body et si les donnees sont juste la function enregiste\n * dans la base de donnees\n * @param string $body body le json\n * @return array|array{data: array{message: string, httpCode: int}|array{data: array|bool,\n * httpCode: int}} la reponse\n */\nfunction posterUnMessage(string $body)\n{\n    //Verifier le body\n    $data = VerifierLeBody($body);\n    if (isset($data[\"httpCode\"])) {\n        return $data;\n    }\n    $dataError = [];\n    //valider le ownerId\n    // if (!isset($data[\"ownerId\"])) {\n    //     $dataError[\"ownerId\"] = \"Le champ est obligatoire\";\n    // } else {\n    //     $ownerId = filter_var($data[\"ownerId\"], FILTER_VALIDATE_INT);\n    //     if (is_int($ownerId) == null) {\n    //         $dataError[\"ownerId\"] = \"Nombre entier attendu\";\n    //     }\n    // }\n    $tokenVerifie = verifierToken(lireJetton());\n    if (!$tokenVerifie[\"status\"]) {\n        return $tokenVerifie[\"data\"];\n    }\n    $user = $tokenVerifie[\"data\"];"
+  },
+  {
+    "id": "php-ecole-aweb-message-poster-2",
+    "language": "php",
+    "title": "API messages : posterUnMessage, valider le texte (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "validation"
+    ],
+    "code": "    //Valider le message\n    if (!isset($data[\"postContent\"])) {\n        $dataError[\"postContent\"] = \"Le champ est obligatoire\";\n    } else {\n        $postContent = filter_var($data[\"postContent\"], FILTER_SANITIZE_FULL_SPECIAL_CHARS);\n        //verifier que le message n'est pas vide\n        if ($postContent == \"\") {\n            $dataError[\"postContent\"] = \" Le texte ne peut etre vide\";\n        }\n        // verifier la taille du message\n        if (strlen($postContent) > 160) {\n            $dataError[\"postContent\"] = \": Le texte est trop long, max 160 caracteres\";\n        }\n    }\n    //vALIDER TOUT LES CHAMPS\n    if (count($dataError) > 0) {\n        return [\n            \"httpCode\" => HTTP_BAD_REQUEST,\n            \"data\" => $dataError\n        ];\n    }"
+  },
+  {
+    "id": "php-ecole-aweb-message-poster-3",
+    "language": "php",
+    "title": "API messages : posterUnMessage, enregistrer (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "crud",
+      "post"
+    ],
+    "code": "    // //voir si le user existe\n    // if (!lireUtilisateur($data[\"ownerId\"])) {\n    //     return [\n    //         \"httpCode\" => HTTP_NOT_FOUND,\n    //         \"data\" => [\"ownerId\" => \" Reference inexistante\"]\n    //     ];\n    // }\n    //Ajouter le message a la base de donnees\n    $message = AjouterMessage([\"ownerId\" => $user[\"id\"], \"postContent\" => $postContent]);\n    // voir si le message e ete bien modifier\n    if (!$message) {\n        return [\n            \"httpCode\" => HTTP_INTERNAL_ERROR,\n            \"data\" => [\"message\" => \"Nous avons eu un probleme avec le serveur \"\n                . \"nous avons pas pu ajouter votre message!\"]\n        ];\n    }\n    $newMessage = LireUnMessage($message[\"id\"]);\n    // Renvoyer\n    return [\n        \"httpCode\" => HTTP_CREATED,\n        \"data\" => $newMessage\n    ];\n}"
+  },
+  {
+    "id": "php-ecole-aweb-message-delete-1",
+    "language": "php",
+    "title": "API messages : deleteUnMessage, jeton et id (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "crud",
+      "delete"
+    ],
+    "code": "/**\n * Prend l'id qui est dans l'url puis avec cette id supprime le message\n * @return array{data: array{message: string, httpCode: int}} // la reponse\n */\nfunction deleteUnMessage(): array\n{\n    $errorId = \"\";\n\n    //verifier utilisateur\n    $tokenVerifie = verifierToken(lireJetton());\n    if (!$tokenVerifie[\"status\"]) {\n        return $tokenVerifie[\"data\"];\n    }\n    $user = $tokenVerifie[\"data\"];\n    //valider le id\n\n    $id = filter_input(INPUT_GET, \"id\", FILTER_VALIDATE_INT);\n    if (is_int($id) == null) {\n        $errorId = \"Le champ est obligatoire et doit etre un nombre entier attendu\";\n    }\n    if ($errorId != \"\") {\n        return [\n            \"httpCode\" => HTTP_BAD_REQUEST,\n            \"data\" => [\"id\" => $errorId]\n        ];\n    }"
+  },
+  {
+    "id": "php-ecole-aweb-message-delete-2",
+    "language": "php",
+    "title": "API messages : deleteUnMessage, proprietaire (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "crud",
+      "delete"
+    ],
+    "code": "    $message = LireUnMessage($id);\n    if (!$message) {\n        return [\n            \"httpCode\" => HTTP_NOT_FOUND,\n            \"data\" => [\"message\" => \"Un message avec l'id ({$id}) n'existe pas!\"]\n        ];\n    }\n    if ($message[\"ownerId\"] != $user[\"id\"]) {\n        return [\n            \"httpCode\" => HTTP_FORBIDDEN,\n            \"data\" => [\"Token\" => \"Cette message ne vous appartien pas!\"]\n        ];\n    }\n    SupprimerUnMessage($id);\n    return [\n        \"httpCode\" => HTTP_OK,\n        // \"httpCode\" => HTTP_NO_CONTENT,\n        \"data\" => [\"message\" => \"Le message a ete supprimer!\"]\n    ];\n}"
+  },
+  {
+    "id": "php-ecole-aweb-message-put-1",
+    "language": "php",
+    "title": "API messages : putUnMessage, jeton et body (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "crud",
+      "put"
+    ],
+    "code": "/**\n * Recupere le id qui est dans l'url et les nouveaux donnees qui sont dans le body\n * puis met ajours les donnees\n * @param string $body // le json qui sont les nouveaux donnees\n * @return array|array{data: array{message: string, httpCode: int}|array{data: array|bool,\n * httpCode: int}} la reponse\n */\nfunction putUnMessage(string $body): array\n{\n    // verifier le token\n    $tokenVerifie = verifierToken(lireJetton());\n    if (!$tokenVerifie[\"status\"]) {\n        return $tokenVerifie[\"data\"];\n    }\n    $user = $tokenVerifie[\"data\"];\n\n    //Verifier le body\n    $data = VerifierLeBody($body);\n    if (isset($data[\"httpCode\"])) {\n        return $data;\n    }"
+  },
+  {
+    "id": "php-ecole-aweb-message-put-2",
+    "language": "php",
+    "title": "API messages : putUnMessage, valider les champs (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "validation"
+    ],
+    "code": "    $dataError = [];\n    //valider le id\n    $id = filter_input(INPUT_GET, \"id\", FILTER_VALIDATE_INT);\n    if (is_int($id) == null) {\n        $dataError[\"id\"] = \"Le champ est obligatoire et doit etre un nombre entier attendu\";\n    }\n\n    //Valider le message\n    if (!isset($data[\"postContent\"])) {\n        $dataError[\"postContent\"] = \"Le champ est obligatoire\";\n    } else {\n        $postContent = filter_var($data[\"postContent\"], FILTER_SANITIZE_FULL_SPECIAL_CHARS);\n        //verifier que le message n'est pas vide\n        if ($postContent == \"\") {\n            $dataError[\"postContent\"] = \" Le texte ne peut etre vide\";\n        }\n        // verifier la taille du message\n        if (strlen($postContent) > 160) {\n            $dataError[\"postContent\"] = \": Le texte est trop long, max 160 caracteres\";\n        }\n    }\n    //vALIDER TOUT LES CHAMPS\n    if (count($dataError) > 0) {\n        return [\n            \"httpCode\" => HTTP_BAD_REQUEST,\n            \"data\" => $dataError\n        ];\n    }"
+  },
+  {
+    "id": "php-ecole-aweb-message-put-3",
+    "language": "php",
+    "title": "API messages : putUnMessage, modifier (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "crud",
+      "put"
+    ],
+    "code": "    $message = LireUnMessage($id);\n    //voir si le message existe\n    if (!$message) {\n        return [\n            \"httpCode\" => HTTP_NOT_FOUND,\n            \"data\" => [\"iD\" => \"Le message {$id} n'existe pas!\"]\n        ];\n    }\n    if ($message[\"ownerId\"] != $user[\"id\"]) {\n        return [\n            \"httpCode\" => HTTP_FORBIDDEN,\n            \"data\" => [\"Token\" => \"Cette message ne vous appartien pas!\"]\n        ];\n    }\n    //modifier le message dans la base de donnees\n    $modifiedMessage = ModifierUnMessage([\n        \"id\" => $id,\n        \"postContent\" => $postContent\n    ]);"
+  },
+  {
+    "id": "php-ecole-aweb-message-put-4",
+    "language": "php",
+    "title": "API messages : putUnMessage, reponse (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "crud",
+      "put"
+    ],
+    "code": "    // voir si le message e ete bien modifier\n    if (!$modifiedMessage) {\n        return [\n            \"httpCode\" => HTTP_INTERNAL_ERROR,\n            \"data\" => [\"message\" => \"Nous avons eu un probleme avec le serveur \"\n                . \"nous avons pas pu modifier votre message!\"]\n        ];\n    }\n    $message = LireUnMessage($id);\n    // Renvoyer\n    return [\n        \"httpCode\" => HTTP_CREATED,\n        \"data\" => $message\n    ];\n}"
+  },
+  {
+    "id": "php-ecole-aweb-message-routeur-1",
+    "language": "php",
+    "title": "API messages : traiterMethode, GET et POST (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "switch"
+    ],
+    "code": "/**\n * Une sort de routeur qui appelle un functon precis pour la requette demandee\n * @param string $methode / la methode a appeler\n * @param string $body // le body qui est le json\n * @return array|array{data: array{data: array|bool, httpCode: int|array{httpCode: int,\n * message: string}}|array{data: array{httpCode: int, message: string}}|array{data: array|bool,\n * httpCode: int}|array{data: string, httpCode: int}} // la reponse\n */\nfunction traiterMethode(string $methode, string $body)\n{\n    switch ($methode) {\n        case 'GET':\n            $response = lireLesMessage();\n            break;\n        case 'POST':\n            $response = posterUnMessage($body);\n            break;"
+  },
+  {
+    "id": "php-ecole-aweb-message-routeur-2",
+    "language": "php",
+    "title": "API messages : traiterMethode, DELETE, PUT et 405 (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "switch"
+    ],
+    "code": "        case 'DELETE':\n            $response = deleteUnMessage();\n            break;\n        case 'PUT':\n            $response = putUnMessage($body);\n            break;\n        default:\n            $response = [\n                \"httpCode\" => HTTP_METHOD_NOT_ALLOWED,\n                \"data\" => \"La methode {$methode} n'est pas supportee.\"\n            ];\n    }\n    return $response;\n}"
+  },
+  {
+    "id": "php-ecole-m295-load-monsters",
+    "language": "php",
+    "title": "Charger les monstres depuis un fichier JSON (M295)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "json",
+      "file"
+    ],
+    "code": "<?php\n/**\n * Recuperer le nom d'un fichier pour en suis le charge et utiliser les donnees\n * Sous format JSON\n *\n * @param string $filename le nom du fichier\n * @return array les donne recuperer\n */\nfunction loadMonsters(string $filename): array\n{\n    $data = [];\n    $dataString = file_get_contents($filename);\n    if ($dataString) {\n        $data = json_decode($dataString, true);\n    }\n    return $data;\n}"
+  },
+  {
+    "id": "php-ecole-m295-save-input",
+    "language": "php",
+    "title": "Sauver en JSON et generer un champ de formulaire (M295)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m295",
+      "json",
+      "form"
+    ],
+    "code": "/**\n * Sauver les monstre dans le fichier\n *\n * @param array $monstres toutes les monstre\n * @return boolean\n */\nfunction saveMonstres(array $monstres) : bool {\n    $jsonData = json_encode($monstres,JSON_PRETTY_PRINT);\n    return file_put_contents(MONSTER_FILENAME, $jsonData, LOCK_EX) !== false;\n}\n\nfunction createInput(\n    string $idName,\n    string $lable,\n    mixed $value,\n    string $error,\n    string $type = \"text\"\n): string\n{\n    $value = htmlspecialchars((string) $value);\n    return \"\n    <div class='divInput'>\n        <label for='$idName'>$lable</label>\n        <input type='$type' id='$idName' name='$idName' value='$value'>\n        <p class='error'>$error</p>\n    </div>\n    \";\n}"
+  },
+  {
+    "id": "php-ecole-aweb-aliment-1",
+    "language": "php",
+    "title": "API aliments : postAliment, body et nom (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "validation"
+    ],
+    "code": "<?php\n/**\n * Ajouter un nouveaux aliment si toutes les donnees sont juste\n * @param string $body body c'est les donnees de  l'aliment\n * format json  {\n *\"id\" : 125,\n *\"name\" : \"Ketchup\",\n *\"calorie\" : 20,\n *\"prots\" : 3.5,\n *\"fats\" : 0.5,\n *\"carbs\" : 21.0,\n *}\n * @return array  la reponse du traitement\n */\nfunction postAliment(string $body): array\n{\n    $errors = [];\n    $data = VerifierLeBody($body);\n    if (isset($data[\"httpCode\"])) {\n        return $data;\n    }\n\n    $name = filter_var($data[\"name\"] ?? \"\", FILTER_SANITIZE_SPECIAL_CHARS);\n    $nameLen = strlen($name);\n    if ($nameLen < 2 || $nameLen > 255) {\n        $errors[\"name\"] = \"entre 2 et 255 caracteres\";\n    }"
+  },
+  {
+    "id": "php-ecole-aweb-aliment-2",
+    "language": "php",
+    "title": "API aliments : valider les nombres avec filter_var (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "filter-var"
+    ],
+    "code": "    $calories = filter_var($data[\"calories\"] ?? -1, FILTER_VALIDATE_INT);\n    if (!is_int($calories) || $calories < 0) {\n        $errors[\"calories\"] = \"calories > 0\";\n    }\n    $prots = filter_var($data[\"prots\"] ?? -1, FILTER_VALIDATE_FLOAT);\n    if ($prots === false || $prots < 0) {\n        $errors[\"prots\"] = \"prots > 0\";\n    }\n    $fats = filter_var($data[\"fats\"] ?? -1, FILTER_VALIDATE_FLOAT);\n    if ($fats === false || $fats < 0) {\n        $errors[\"fats\"] = \"fats > 0\";\n    }\n    $carbs = filter_var($data[\"carbs\"] ?? -1, FILTER_VALIDATE_FLOAT);\n    if ($carbs === false || $carbs < 0) {\n        $errors[\"carbs\"] = \"carbs > 0\";\n    }\n\n    if (count($errors) > 0) {\n        return [\n            \"httpCode\" => HTTP_BAD_REQUEST,\n            \"data\" => $errors\n        ];\n    }"
+  },
+  {
+    "id": "php-ecole-aweb-aliment-3",
+    "language": "php",
+    "title": "API aliments : ajouter et repondre 201 (aweb)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aweb",
+      "api",
+      "crud"
+    ],
+    "code": "    $aliment = ajouterUnFood($data);\n\n    if (!$aliment) {\n        return [\n            \"httpCode\" => HTTP_INTERNAL_ERROR,\n            \"data\" => \"Il y a eu une erreur cote serveur nous avons pas pu ajouter l'aliment!\",\n        ];\n    }\n\n    return [\n        \"httpCode\" => HTTP_CREATED,\n        \"data\" => $aliment,\n    ];\n}"
   }
 ]

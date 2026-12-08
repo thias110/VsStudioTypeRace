@@ -381,3 +381,94 @@ export function validateTutorial(x: unknown, ide: Ide, shortcutIds: ReadonlySet<
   }
   return errors;
 }
+
+// ---------------------------------------------------------------------------
+// Quiz (data/quiz/<id>.json, one category per file)
+// ---------------------------------------------------------------------------
+
+export const QUIZ_GROUPS = ['langage', 'cfpt'] as const;
+export type QuizGroup = (typeof QUIZ_GROUPS)[number];
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  /** Code shown under the question (optional). */
+  code?: string;
+  /** Multiple choice: the right answer first, then the wrong ones (shuffled when asked). */
+  answers?: string[];
+  /** Typed answer: the answer shown at the reveal, then the accepted variants. */
+  typed?: string[];
+  /** Optional for the quiz (the imported questions have none: shown as "non sourcée"). */
+  source?: string;
+}
+
+export interface QuizCategory {
+  id: string;
+  name: string;
+  group: QuizGroup;
+  /** Colour of the category badge, #rrggbb. */
+  color: string;
+  /** Short label of a CFPT module (e.g. "M114"). */
+  badge?: string;
+  questions: QuizQuestion[];
+}
+
+const QUIZ_QUESTION_MAX = 300;
+const QUIZ_ANSWER_MAX = 150;
+const QUIZ_CODE_MAX = 1200;
+const QUIZ_TYPED_MAX = 60;
+const QUIZ_BADGE_MAX = 8;
+const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+function isBoundedText(x: unknown, max: number): x is string {
+  return typeof x === 'string' && x.trim() !== '' && x.length <= max;
+}
+
+/** Same rule as normalizeAnswer in src/engine/quiz.ts: a typed answer must keep a letter or digit. */
+function typedKey(s: string): string {
+  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '');
+}
+
+export function validateQuizQuestion(x: unknown, categoryId: string): string[] {
+  if (!isObj(x)) return ['pas un objet'];
+  const errors: string[] = [];
+  checkFields(x, ['id', 'question', 'code', 'answers', 'typed', 'source'], ['id', 'question'], errors);
+  if (typeof x.id !== 'string' || !ID_RE.test(x.id) || !x.id.startsWith(`quiz-${categoryId}-`)) {
+    errors.push(`id invalide ou sans préfixe "quiz-${categoryId}-" : ${String(x.id)}`);
+  }
+  if (!isBoundedText(x.question, QUIZ_QUESTION_MAX)) errors.push(`question vide ou de plus de ${QUIZ_QUESTION_MAX} caractères`);
+  if ('code' in x && !isBoundedText(x.code, QUIZ_CODE_MAX)) errors.push(`code vide ou de plus de ${QUIZ_CODE_MAX} caractères`);
+  if ('answers' in x === 'typed' in x) errors.push('il faut soit answers (choix), soit typed (réponse tapée)');
+  if ('answers' in x) {
+    const a = x.answers;
+    if (!Array.isArray(a) || a.length < 2 || a.length > 6 || !a.every((s) => isBoundedText(s, QUIZ_ANSWER_MAX))) {
+      errors.push(`answers : 2 à 6 réponses non vides de ${QUIZ_ANSWER_MAX} caractères au plus`);
+    } else if (new Set(a).size !== a.length) {
+      errors.push('answers : réponses en double');
+    }
+  }
+  if ('typed' in x) {
+    const t = x.typed;
+    if (!Array.isArray(t) || t.length < 1 || t.length > 10 || !t.every((s) => isBoundedText(s, QUIZ_TYPED_MAX) && typedKey(s) !== '')) {
+      errors.push(`typed : 1 à 10 réponses de ${QUIZ_TYPED_MAX} caractères au plus, avec au moins une lettre ou un chiffre`);
+    }
+  }
+  if ('source' in x && (typeof x.source !== 'string' || !/^https:\/\/\S+$/.test(x.source))) {
+    errors.push(`source : URL https attendue (reçu ${String(x.source)})`);
+  }
+  return errors;
+}
+
+/** Checks the category itself; the questions are checked one by one with validateQuizQuestion. */
+export function validateQuizCategory(x: unknown, fileId: string): string[] {
+  if (!isObj(x)) return ['pas un objet'];
+  const errors: string[] = [];
+  checkFields(x, ['id', 'name', 'group', 'color', 'badge', 'questions'], ['id', 'name', 'group', 'color', 'questions'], errors);
+  if (x.id !== fileId || !ID_RE.test(fileId)) errors.push(`id "${String(x.id)}" différent du nom du fichier "${fileId}"`);
+  if (!isBoundedText(x.name, 80)) errors.push('name vide ou trop long');
+  if (!(QUIZ_GROUPS as readonly unknown[]).includes(x.group)) errors.push(`group doit valoir ${QUIZ_GROUPS.join(' ou ')}`);
+  if (typeof x.color !== 'string' || !COLOR_RE.test(x.color)) errors.push(`color : #rrggbb attendu (reçu ${String(x.color)})`);
+  if ('badge' in x && !isBoundedText(x.badge, QUIZ_BADGE_MAX)) errors.push(`badge vide ou de plus de ${QUIZ_BADGE_MAX} caractères`);
+  if (!Array.isArray(x.questions)) errors.push('questions doit être un tableau');
+  return errors;
+}

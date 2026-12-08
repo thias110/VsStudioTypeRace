@@ -1,0 +1,266 @@
+{
+  "id": "ajs",
+  "name": "AJS — JavaScript avancé",
+  "group": "cfpt",
+  "color": "#eab308",
+  "badge": "AJS",
+  "questions": [
+    {
+      "id": "quiz-ajs-001",
+      "question": "Qu'affiche ce code (dans l'ordre) ?",
+      "code": "function c(){ console.log('c'); }\nfunction b(){ console.log('b'); c(); }\nfunction a(){ console.log('a'); b(); console.log('fin a'); }\na();",
+      "answers": [
+        "a, b, c, fin a",
+        "a, fin a, b, c",
+        "c, b, a, fin a",
+        "a, b, fin a, c"
+      ]
+    },
+    {
+      "id": "quiz-ajs-002",
+      "question": "La pile d'appels (call stack) fonctionne selon quel principe ?",
+      "answers": [
+        "LIFO (dernier entré, premier sorti)",
+        "FIFO (premier entré, premier sorti)",
+        "Round-robin (tour de rôle entre fonctions)",
+        "Par ordre de déclaration des fonctions"
+      ]
+    },
+    {
+      "id": "quiz-ajs-003",
+      "question": "La file des callbacks (callback queue) traite les tâches selon quel principe ?",
+      "answers": [
+        "FIFO (premier entré, premier sorti)",
+        "LIFO (dernier entré, premier sorti)",
+        "Par délai croissant, le plus court en premier",
+        "Par ordre de priorité des callbacks"
+      ]
+    },
+    {
+      "id": "quiz-ajs-004",
+      "question": "Qu'affiche ce code ?",
+      "code": "console.log('1');\nsetTimeout(() => console.log('2'), 0);\nconsole.log('3');",
+      "answers": [
+        "1, 3, 2",
+        "1, 2, 3",
+        "1, 3",
+        "2, 1, 3"
+      ]
+    },
+    {
+      "id": "quiz-ajs-005",
+      "question": "Quelle est la différence entre setTimeout et setInterval ?",
+      "answers": [
+        "setTimeout exécute une fois après le délai, setInterval répète à chaque délai",
+        "setInterval exécute une fois après le délai, setTimeout répète à chaque délai",
+        "setTimeout bloque le thread pendant le délai, setInterval est asynchrone",
+        "setInterval exécute tout de suite puis répète, setTimeout attend avant d'exécuter"
+      ]
+    },
+    {
+      "id": "quiz-ajs-006",
+      "question": "Comment arrêter un minuteur créé avec setInterval ?",
+      "answers": [
+        "clearInterval(intervalId)",
+        "removeInterval(intervalId)",
+        "stopInterval(intervalId)",
+        "intervalId.cancel()"
+      ]
+    },
+    {
+      "id": "quiz-ajs-007",
+      "question": "Combien de fois « Nombre » est affiché par ce compte à rebours ?",
+      "code": "let compteur = 3;\nconst id = setInterval(() => {\n  console.log(`Nombre : ${compteur}`);\n  compteur--;\n  if (compteur === 0) clearInterval(id);\n}, 1000);",
+      "answers": [
+        "3 fois",
+        "2 fois",
+        "4 fois",
+        "Une infinité de fois"
+      ]
+    },
+    {
+      "id": "quiz-ajs-008",
+      "question": "Quand le bloc finally s'exécute-t-il ?",
+      "answers": [
+        "Dans tous les cas, avec ou sans erreur",
+        "Seulement si une erreur a été levée",
+        "Seulement si le try se termine sans erreur",
+        "Seulement si le catch ne relance pas d'erreur"
+      ]
+    },
+    {
+      "id": "quiz-ajs-009",
+      "question": "Qu'affiche ce code ?",
+      "code": "function verifier(age) {\n  if (age < 0) throw new Error('Âge négatif');\n  return 'OK';\n}\ntry { console.log(verifier(-5)); }\ncatch (e) { console.log(e.message); }\nfinally { console.log('fin'); }",
+      "answers": [
+        "Âge négatif puis fin",
+        "OK puis fin",
+        "Âge négatif seulement",
+        "Error: Âge négatif puis fin"
+      ]
+    },
+    {
+      "id": "quiz-ajs-010",
+      "question": "Quels sont les trois états d'une Promise ?",
+      "answers": [
+        "pending, fulfilled, rejected",
+        "pending, running, completed",
+        "waiting, fulfilled, rejected",
+        "created, resolved, settled"
+      ]
+    },
+    {
+      "id": "quiz-ajs-011",
+      "question": "Dans une Promise, appeler reject(new Error(...)) déclenche :",
+      "answers": [
+        "le .catch()",
+        "le .then()",
+        "le .resolve()",
+        "le try/catch autour"
+      ]
+    },
+    {
+      "id": "quiz-ajs-012",
+      "question": "Qu'affiche ce code (dans l'ordre) ?",
+      "code": "function livrer() {\n  return new Promise(resolve => {\n    setTimeout(() => resolve('Livré'), 1000);\n  });\n}\nconsole.log('Début');\nlivrer().then(msg => console.log(msg));\nconsole.log('Fin');",
+      "answers": [
+        "Début, Fin, Livré",
+        "Début, Livré, Fin",
+        "Livré, Début, Fin",
+        "Début, Fin"
+      ]
+    },
+    {
+      "id": "quiz-ajs-013",
+      "question": "Pour enchaîner des promesses (se réveiller → petit-déjeuner → travail), que doit faire chaque .then() ?",
+      "answers": [
+        "Retourner la promesse suivante",
+        "Appeler resolve() de la suivante",
+        "Appeler la suivante sans return",
+        "Imbriquer un .then() dans le .catch()"
+      ]
+    },
+    {
+      "id": "quiz-ajs-014",
+      "question": "Pourquoi vérifier reponse.ok après un fetch() ?",
+      "answers": [
+        "Car fetch ne rejette pas la promesse sur un 404 ou 500",
+        "Car fetch rejette sur 404 mais pas sur une coupure réseau",
+        "Car reponse.ok contient déjà les données JSON parsées",
+        "Car sans ce test, reponse.json() lève toujours une erreur"
+      ]
+    },
+    {
+      "id": "quiz-ajs-015",
+      "question": "Que retourne reponse.json() ?",
+      "answers": [
+        "Une Promise qui donnera les données",
+        "Les données déjà parsées en objet",
+        "Une chaîne JSON à passer à JSON.parse",
+        "Un objet Response avec le statut"
+      ]
+    },
+    {
+      "id": "quiz-ajs-016",
+      "question": "Avec XMLHttpRequest, quelle méthode envoie la requête après xhr.open(...) ?",
+      "answers": [
+        "xhr.send()",
+        "xhr.submit()",
+        "xhr.execute()",
+        "xhr.load()"
+      ]
+    },
+    {
+      "id": "quiz-ajs-017",
+      "question": "Dans le catch d'un fetch, une coupure réseau produit typiquement quelle erreur ?",
+      "answers": [
+        "TypeError",
+        "SyntaxError",
+        "RangeError",
+        "ReferenceError"
+      ]
+    },
+    {
+      "id": "quiz-ajs-018",
+      "question": "Si la réponse de l'API n'est pas du JSON valide, reponse.json() produit :",
+      "answers": [
+        "une SyntaxError",
+        "une TypeError",
+        "une RangeError",
+        "un code HTTP 404"
+      ]
+    },
+    {
+      "id": "quiz-ajs-019",
+      "question": "Que retourne document.querySelectorAll('.btn') ?",
+      "answers": [
+        "Une NodeList de tous les éléments .btn",
+        "Le premier élément .btn trouvé",
+        "Un tableau Array de tous les éléments .btn",
+        "Une HTMLCollection mise à jour en direct"
+      ]
+    },
+    {
+      "id": "quiz-ajs-020",
+      "question": "Que fait element.classList.toggle('active') ?",
+      "answers": [
+        "Ajoute la classe si absente, la retire si présente",
+        "Ajoute la classe si absente, sinon ne fait rien",
+        "Retire la classe si présente, sinon lève une erreur",
+        "Renvoie true si la classe est présente, sans modifier"
+      ]
+    },
+    {
+      "id": "quiz-ajs-021",
+      "question": "Quelle est la différence entre textContent et innerHTML ?",
+      "answers": [
+        "innerHTML interprète les balises, textContent les affiche en texte",
+        "textContent interprète les balises, innerHTML les affiche en texte",
+        "innerHTML lit le contenu, textContent sert uniquement à écrire",
+        "textContent inclut les balises HTML, innerHTML les ignore"
+      ]
+    },
+    {
+      "id": "quiz-ajs-022",
+      "question": "Dans un écouteur « submit », à quoi sert event.preventDefault() ?",
+      "answers": [
+        "Empêcher l'envoi et le rechargement de la page",
+        "Empêcher l'événement de remonter aux parents",
+        "Empêcher la saisie dans les champs du formulaire",
+        "Désactiver la validation des champs required"
+      ]
+    },
+    {
+      "id": "quiz-ajs-023",
+      "question": "Qu'affiche ce code ?",
+      "code": "const livres = [{pages: 450}, {pages: 300}, {pages: 600}];\nconst total = livres.reduce((t, l) => t + l.pages, 0);\nconsole.log(total);",
+      "answers": [
+        "1350",
+        "1050",
+        "600",
+        "0450300600"
+      ]
+    },
+    {
+      "id": "quiz-ajs-024",
+      "question": "Quelle est la différence entre find() et filter() sur un tableau ?",
+      "answers": [
+        "find renvoie le premier élément trouvé, filter un tableau de tous",
+        "find renvoie l'index du premier trouvé, filter un tableau de tous",
+        "find renvoie un tableau de tous, filter le premier élément trouvé",
+        "find renvoie un booléen, filter un tableau des éléments trouvés"
+      ]
+    },
+    {
+      "id": "quiz-ajs-025",
+      "question": "Qu'affiche ce code ?",
+      "code": "console.log('5' == 5);\nconsole.log('5' === 5);",
+      "answers": [
+        "true puis false",
+        "true puis true",
+        "false puis false",
+        "false puis true"
+      ]
+    }
+  ]
+}

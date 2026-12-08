@@ -48,8 +48,8 @@ export function shareActions(input: ShareInput): HTMLElement {
     h(
       'div',
       { class: 'toolbar' },
-      h('button', { type: 'button', onclick: () => void copy() }, 'Copier le résultat'),
-      h('button', { type: 'button', onclick: () => void saveImage() }, 'Enregistrer en image'),
+      h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: () => void copy() }, 'Copier le résultat'),
+      h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: () => void saveImage() }, 'Enregistrer en image'),
     ),
     status,
   );

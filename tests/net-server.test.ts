@@ -6,18 +6,21 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import { lanAddresses, isPrivateIPv4 } from '../server/addresses.ts';
-import { loadRaceItems } from '../server/catalog.ts';
+import { loadQuizCategories, loadRaceItems } from '../server/catalog.ts';
 import { originAllowed, startMultiServer } from '../server/multi-server.ts';
 import type { MultiServer } from '../server/multi-server.ts';
-import { COUNTDOWN_MS, DEFAULT_RACE_CONFIG, FINISH_GRACE_MS, MAX_PLAYERS_PER_ROOM, RESUME_WINDOW_MS, encode, parseServerMessage } from '../src/net/protocol.ts';
+import { COUNTDOWN_MS, DEFAULT_QUIZ_CONFIG, DEFAULT_RACE_CONFIG, FINISH_GRACE_MS, MAX_PLAYERS_PER_ROOM, RESUME_WINDOW_MS, encode, parseServerMessage } from '../src/net/protocol.ts';
 import type { ClientPayloads, ClientType, ServerMessage, ServerPayloads, ServerType } from '../src/net/protocol.ts';
 import type { RaceItem } from '../src/net/race-items.ts';
+import type { QuizBank } from '../src/net/room.ts';
+import { QUIZ_MODES } from '../src/engine/quiz.ts';
 
 const LENGTH = 20;
 const items: RaceItem[] = [
   { id: 'php-a', family: 'code', source: 'php', tags: ['ecole'], difficulty: 1, length: LENGTH },
   { id: 'php-b', family: 'code', source: 'php', tags: ['ecole'], difficulty: 1, length: LENGTH },
 ];
+const quiz: QuizBank[] = [{ id: 'git', group: 'langage', questions: [1, 2, 3, 4, 5].map((n) => ({ id: `quiz-git-00${n}`, question: `Question ${n} ?`, answers: ['bonne', 'fausse A', 'fausse B', 'fausse C'] })) }];
 
 let skew = 0;
 let server: MultiServer;
@@ -89,7 +92,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 beforeAll(async () => {
   dist = mkdtempSync(join(tmpdir(), 'vstr-dist-'));
   writeFileSync(join(dist, 'index.html'), '<!doctype html><title>VsStudioTypeRace</title>');
-  server = await startMultiServer({ port: 0, host: '127.0.0.1', distDir: dist, items, now: () => Date.now() + skew, maxConnections: 20, maxConnectionsPerIp: 20 });
+  server = await startMultiServer({ port: 0, host: '127.0.0.1', distDir: dist, items, quiz, now: () => Date.now() + skew, maxConnections: 20, maxConnectionsPerIp: 20 });
 });
 
 afterAll(async () => {
@@ -198,6 +201,57 @@ describe('serveur multijoueur', () => {
     expect(res.results.map((r) => r.status)).toEqual(['finished', 'dnf']);
     a.c.close();
     b.c.close();
+  });
+
+  it('joue un quiz : questions sans la réponse, jokers, chrono du serveur, révélation, classement', async () => {
+    const a = await player('Alice');
+    const b = await player('Bob');
+    a.c.send('room:create', { name: 'Quiz', config: { ...DEFAULT_QUIZ_CONFIG, category: 'git', count: 5 } });
+    const roomId = (await a.c.next('room:snapshot', (p) => p.room !== null)).room!.id;
+    b.c.send('room:join', { roomId });
+    await a.c.next('room:snapshot', (p) => p.room?.players.length === 2);
+    a.c.send('player:ready', { ready: true });
+    b.c.send('player:ready', { ready: true });
+    await a.c.next('room:snapshot', (p) => p.room?.players.every((x) => x.ready) === true);
+    a.c.send('race:start', {});
+    const start = await b.c.next('quiz:start');
+    expect(start.total).toBe(5);
+    a.c.send('quiz:answer', { gameId: start.gameId, index: 0, choice: 0 });
+    expect((await a.c.next('error')).code).toBe('too_early');
+
+    skew += COUNTDOWN_MS;
+    for (let i = 0; i < 5; i++) {
+      const q = await a.c.next('quiz:question', (x) => x.index === i);
+      await b.c.next('quiz:question', (x) => x.index === i);
+      expect(q.options).toHaveLength(4);
+      expect(Object.keys(q)).not.toContain('correct');
+      if (i === 0) {
+        b.c.send('quiz:joker', { gameId: start.gameId, index: 0, joker: 'fifty' });
+        const j = await b.c.next('quiz:joker_result');
+        expect(j.removed).toHaveLength(2);
+        expect(a.c.messages.some((m) => m.type === 'quiz:joker_result')).toBe(false);
+      }
+      const right = q.options.indexOf('bonne');
+      a.c.send('quiz:answer', { gameId: start.gameId, index: i, choice: right });
+      await b.c.next('quiz:answered', (x) => x.answered.includes(a.id));
+      b.c.send('quiz:answer', { gameId: start.gameId, index: i, choice: (right + 1) % 4 });
+      const rev = await a.c.next('quiz:reveal', (x) => x.index === i);
+      expect(rev.correctIndex).toBe(right);
+      expect(rev.turns.find((t) => t.id === a.id)).toMatchObject({ correct: true });
+      expect(rev.turns.find((t) => t.id === b.id)).toMatchObject({ correct: false, points: 0 });
+      skew += QUIZ_MODES.classic.revealMs;
+    }
+    const end = await b.c.next('quiz:end');
+    expect(end.asked).toBe(5);
+    expect(end.standings.map((s) => [s.id, s.rank, s.correct])).toEqual([[a.id, 1, 5], [b.id, 2, 0]]);
+    expect(end.standings[1].jokers).toEqual(['hint', 'x2', 'freeze']);
+    await a.c.next('room:snapshot', (p) => p.room?.phase === 'results');
+
+    // A player arriving after the end sees the standing.
+    const late = await player('Léo');
+    late.c.send('room:join', { roomId });
+    expect((await late.c.next('quiz:end')).gameId).toBe(start.gameId);
+    for (const c of [a.c, b.c, late.c]) c.close();
   });
 
   it('met un arrivant tardif en spectateur et laisse revenir un joueur avec son jeton', async () => {
@@ -350,5 +404,12 @@ describe('outils du serveur', () => {
     expect(all.some((i) => i.family === 'commands' && i.source === 'git')).toBe(true);
     expect(all.every((i) => i.length > 0)).toBe(true);
     expect(new Set(all.map((i) => i.id)).size).toBe(all.length);
+  });
+
+  it('charge les questions du quiz du dépôt', () => {
+    const banks = loadQuizCategories(join(import.meta.dirname, '..', 'data'));
+    expect(banks.length).toBeGreaterThanOrEqual(29);
+    expect(banks.find((b) => b.id === 'php')?.group).toBe('langage');
+    expect(banks.every((b) => b.questions.length >= 10 && b.questions.every((q) => (q.answers?.length ?? 0) >= 2 || (q.typed?.length ?? 0) >= 1))).toBe(true);
   });
 });

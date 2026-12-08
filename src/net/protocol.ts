@@ -1,10 +1,13 @@
 // Multiplayer protocol (LAN races), shared by the browser client and the Node server.
-// Pure: no DOM, no network. Every message is JSON `{ v: 1, type, payload }`; anything
+// Pure: no DOM, no network. Every message is JSON `{ v: 2, type, payload }`; anything
 // that does not match exactly one of the shapes below is rejected (strict validation).
 // Run directly by Node (server/), so only erasable TypeScript syntax here.
+// Version 2: a room plays either a race or a quiz (`QuizConfig`), with the quiz:* messages.
 import { COMMAND_MODULES, SNIPPET_LANGUAGES } from '../data/schema.ts';
+import { JOKER_IDS, QUIZ_COUNTS, TYPED_ANSWER_MAX_LENGTH, isJokerId, isQuizModeId } from '../engine/quiz.ts';
+import type { JokerId, QuizModeId } from '../engine/quiz.ts';
 
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 /** Largest accepted message, in bytes (the server closes the socket above it). */
 export const MAX_PAYLOAD_BYTES = 4096;
 export const MAX_PLAYERS_PER_ROOM = 6;
@@ -30,6 +33,13 @@ export const RESUME_WINDOW_MS = 15_000;
 export const RATE_LIMIT_PER_SECOND = 20;
 export const NAME_MAX_LENGTH = 20;
 export const ROOM_NAME_MAX_LENGTH = 30;
+/** Most questions in one quiz game (20 asked × 2 in Marathon). */
+export const MAX_QUIZ_QUESTIONS = 40;
+/** Most options of a multiple-choice question. */
+export const MAX_QUIZ_OPTIONS = 6;
+const QUIZ_QUESTION_MAX_LENGTH = 300;
+const QUIZ_OPTION_MAX_LENGTH = 150;
+const QUIZ_CODE_MAX_LENGTH = 1200;
 const ID_MAX_LENGTH = 64;
 const TOKEN_MAX_LENGTH = 64;
 
@@ -47,6 +57,24 @@ export interface RaceConfig {
 }
 
 export const DEFAULT_RACE_CONFIG: RaceConfig = { family: 'code', source: 'all', schoolOnly: true, difficulty: '1' };
+
+/** A quiz instead of a race: category (or mix), number of questions, mode. */
+export interface QuizConfig {
+  game: 'quiz';
+  /** A quiz category id, 'mix' or 'mix-cfpt'; the server checks it has questions at the start. */
+  category: string;
+  count: number;
+  mode: QuizModeId;
+}
+
+export const DEFAULT_QUIZ_CONFIG: QuizConfig = { game: 'quiz', category: 'mix', count: 10, mode: 'classic' };
+
+/** What a room plays: a race (no `game` key, as in version 1) or a quiz. */
+export type RoomConfig = RaceConfig | QuizConfig;
+
+export function isQuizConfig(c: RoomConfig): c is QuizConfig {
+  return 'game' in c && c.game === 'quiz';
+}
 
 export type RoomPhase = 'lobby' | 'countdown' | 'racing' | 'results';
 
@@ -67,9 +95,9 @@ export interface RoomView {
   name: string;
   phase: RoomPhase;
   hostId: string;
-  config: RaceConfig;
+  config: RoomConfig;
   players: PlayerView[];
-  /** Current or last race. */
+  /** Current or last race (or quiz game). */
   raceId: string | null;
   itemId: string | null;
   /** Server time of the start (GO). */
@@ -82,7 +110,7 @@ export interface RoomSummary {
   phase: RoomPhase;
   players: number;
   maxPlayers: number;
-  config: RaceConfig;
+  config: RoomConfig;
 }
 
 export type RacerStatus = 'racing' | 'finished' | 'dnf' | 'left';
@@ -122,6 +150,94 @@ export interface RaceResultsPayload {
   results: RaceResult[];
 }
 
+// ----- quiz -----
+
+/** A player of a quiz game, as everyone sees them. */
+export interface QuizPlayerView {
+  id: string;
+  name: string;
+  lane: number;
+  score: number;
+  /** Right answers so far. */
+  correct: number;
+  bestStreak: number;
+  /** Out (Mort subite). */
+  eliminated: boolean;
+  /** Left the room during the game. */
+  left: boolean;
+  /** Jokers this player can still use. */
+  jokers: JokerId[];
+}
+
+/** One question, without its answer (sent at the reveal only). */
+export interface QuizQuestionPayload {
+  gameId: string;
+  /** 0-based. */
+  index: number;
+  total: number;
+  /** Question id: the category and the source are looked up in the same catalogue as the server's. */
+  id: string;
+  question: string;
+  code: string;
+  kind: 'choice' | 'typed';
+  /** Display order; empty for a typed answer. */
+  options: string[];
+  /** Server time the question appeared, and the time allowed (without the +5 s joker). */
+  startedAt: number;
+  limitMs: number;
+  players: QuizPlayerView[];
+  /** Players who have already answered (what they answered stays hidden). */
+  answered: string[];
+}
+
+/** What a joker did, for the player who used it only. */
+export interface QuizJokerPayload {
+  gameId: string;
+  index: number;
+  joker: JokerId;
+  /** Options removed (50/50, Indice on a multiple choice). */
+  removed: number[];
+  /** Indice on a typed answer: first letter then dots. */
+  hint: string | null;
+  letters: number;
+  /** +5 s. */
+  extraMs: number;
+}
+
+/** The answer of one player to the question just revealed. */
+export interface QuizTurnView {
+  id: string;
+  answered: boolean;
+  correct: boolean;
+  points: number;
+  /** Option picked, or text typed (null: none). */
+  choice: number | null;
+  text: string | null;
+  doubled: boolean;
+  eliminatedNow: boolean;
+}
+
+export interface QuizRevealPayload {
+  gameId: string;
+  index: number;
+  total: number;
+  /** Multiple choice: index of the right option; typed: the expected answer. */
+  correctIndex: number | null;
+  display: string | null;
+  turns: QuizTurnView[];
+  players: QuizPlayerView[];
+  /** Server time of the next question (or of the end). */
+  nextAt: number;
+  last: boolean;
+}
+
+export interface QuizEndPayload {
+  gameId: string;
+  /** Questions asked. */
+  asked: number;
+  standings: (QuizPlayerView & { rank: number })[];
+}
+
 export type ErrorCode =
   | 'bad_message'
   | 'bad_version'
@@ -142,7 +258,10 @@ export type ErrorCode =
   | 'not_racing'
   | 'too_early'
   | 'implausible'
-  | 'unknown_player';
+  | 'unknown_player'
+  | 'not_playing'
+  | 'too_late'
+  | 'joker_used';
 
 export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   bad_message: 'Message invalide.',
@@ -165,6 +284,9 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   too_early: 'La course n\'a pas encore commencé.',
   implausible: 'Résultat refusé : il ne correspond pas au temps mesuré par le serveur.',
   unknown_player: 'Joueur inconnu.',
+  not_playing: 'Tu ne joues pas cette question.',
+  too_late: 'Trop tard : le temps de cette question est écoulé.',
+  joker_used: 'Ce joker est déjà utilisé (ou ne sert pas pour cette question).',
 };
 
 // ----- messages -----
@@ -173,10 +295,10 @@ export interface ClientPayloads {
   hello: { name: string; token?: string };
   'time:ping': { clientSentAt: number };
   'room:list': Record<string, never>;
-  'room:create': { name: string; config: RaceConfig };
+  'room:create': { name: string; config: RoomConfig };
   'room:join': { roomId: string };
   'room:leave': Record<string, never>;
-  'room:config': { config: RaceConfig };
+  'room:config': { config: RoomConfig };
   /** Gives the host role to another player of the room. */
   'room:host': { playerId: string };
   'player:ready': { ready: boolean };
@@ -184,6 +306,9 @@ export interface ClientPayloads {
   'race:progress': { raceId: string; chars: number };
   'race:finish': { raceId: string; durationMs: number; wpm: number; accuracy: number };
   'race:rematch': Record<string, never>;
+  /** One answer per question: an option index or a text. */
+  'quiz:answer': { gameId: string; index: number; choice: number } | { gameId: string; index: number; text: string };
+  'quiz:joker': { gameId: string; index: number; joker: JokerId };
 }
 
 export interface ServerPayloads {
@@ -195,13 +320,20 @@ export interface ServerPayloads {
   'race:countdown': { raceId: string; itemId: string; length: number; startAtServerMs: number };
   'race:state': RaceStatePayload;
   'race:results': RaceResultsPayload;
+  /** A quiz game starts at `startAtServerMs` (countdown, like a race). */
+  'quiz:start': { gameId: string; total: number; startAtServerMs: number };
+  'quiz:question': QuizQuestionPayload;
+  'quiz:answered': { gameId: string; index: number; answered: string[] };
+  'quiz:joker_result': QuizJokerPayload;
+  'quiz:reveal': QuizRevealPayload;
+  'quiz:end': QuizEndPayload;
   error: { code: ErrorCode; message: string };
 }
 
 export type ClientType = keyof ClientPayloads;
 export type ServerType = keyof ServerPayloads;
-export type ClientMessage = { [K in ClientType]: { v: 1; type: K; payload: ClientPayloads[K] } }[ClientType];
-export type ServerMessage = { [K in ServerType]: { v: 1; type: K; payload: ServerPayloads[K] } }[ServerType];
+export type ClientMessage = { [K in ClientType]: { v: 2; type: K; payload: ClientPayloads[K] } }[ClientType];
+export type ServerMessage = { [K in ServerType]: { v: 2; type: K; payload: ServerPayloads[K] } }[ServerType];
 
 export function encode<K extends ClientType>(type: K, payload: ClientPayloads[K]): string;
 export function encode<K extends ServerType>(type: K, payload: ServerPayloads[K]): string;
@@ -251,6 +383,24 @@ export function isRaceConfig(x: unknown): x is RaceConfig {
   return x.source === 'all' || familySources(x.family as RaceFamily).includes(x.source as string);
 }
 
+/** Quiz category ids: lower case, digits and dashes (the server checks it exists at the start). */
+const QUIZ_CATEGORY_RE = /^[a-z0-9][a-z0-9-]{0,29}$/;
+
+export function isQuizConfigShape(x: unknown): x is QuizConfig {
+  return (
+    isObject(x) &&
+    hasKeys(x, ['game', 'category', 'count', 'mode']) &&
+    x.game === 'quiz' &&
+    typeof x.category === 'string' && QUIZ_CATEGORY_RE.test(x.category) &&
+    (QUIZ_COUNTS as readonly unknown[]).includes(x.count) &&
+    isQuizModeId(x.mode)
+  );
+}
+
+export function isRoomConfig(x: unknown): x is RoomConfig {
+  return isRaceConfig(x) || isQuizConfigShape(x);
+}
+
 /**
  * The name as shown: control and invisible formatting characters (bidi overrides, zero
  * width…) removed, spaces collapsed, at most NAME_MAX_LENGTH characters. Null when empty.
@@ -275,10 +425,10 @@ const CLIENT_VALIDATORS: { [K in ClientType]: (p: Obj) => boolean } = {
   hello: (p) => hasKeys(p, ['name'], ['token']) && sanitizeName(p.name) !== null && (p.token === undefined || isId(p.token, TOKEN_MAX_LENGTH)),
   'time:ping': (p) => hasKeys(p, ['clientSentAt']) && isFiniteNumber(p.clientSentAt),
   'room:list': isEmpty,
-  'room:create': (p) => hasKeys(p, ['name', 'config']) && sanitizeName(p.name, ROOM_NAME_MAX_LENGTH) !== null && isRaceConfig(p.config),
+  'room:create': (p) => hasKeys(p, ['name', 'config']) && sanitizeName(p.name, ROOM_NAME_MAX_LENGTH) !== null && isRoomConfig(p.config),
   'room:join': (p) => hasKeys(p, ['roomId']) && isId(p.roomId),
   'room:leave': isEmpty,
-  'room:config': (p) => hasKeys(p, ['config']) && isRaceConfig(p.config),
+  'room:config': (p) => hasKeys(p, ['config']) && isRoomConfig(p.config),
   'room:host': (p) => hasKeys(p, ['playerId']) && isId(p.playerId),
   'player:ready': (p) => hasKeys(p, ['ready']) && typeof p.ready === 'boolean',
   'race:start': isEmpty,
@@ -290,6 +440,13 @@ const CLIENT_VALIDATORS: { [K in ClientType]: (p: Obj) => boolean } = {
     isFiniteNumber(p.wpm) && p.wpm >= 0 && p.wpm <= 10_000 &&
     isFiniteNumber(p.accuracy) && p.accuracy >= 0 && p.accuracy <= 1,
   'race:rematch': isEmpty,
+  'quiz:answer': (p) =>
+    isId(p.gameId) &&
+    isInt(p.index, 0, MAX_QUIZ_QUESTIONS - 1) &&
+    (hasKeys(p, ['gameId', 'index', 'choice'])
+      ? isInt(p.choice, 0, MAX_QUIZ_OPTIONS - 1)
+      : hasKeys(p, ['gameId', 'index', 'text']) && typeof p.text === 'string' && p.text.trim().length > 0 && [...p.text].length <= TYPED_ANSWER_MAX_LENGTH),
+  'quiz:joker': (p) => hasKeys(p, ['gameId', 'index', 'joker']) && isId(p.gameId) && isInt(p.index, 0, MAX_QUIZ_QUESTIONS - 1) && isJokerId(p.joker),
 };
 
 /** Size of a text message in bytes (UTF-8), as the socket counts it. */
@@ -312,7 +469,7 @@ export function parseClientMessage(raw: string): Parsed<ClientMessage> {
   if (typeof type !== 'string' || !Object.hasOwn(CLIENT_VALIDATORS, type)) return { ok: false, code: 'bad_message' };
   const payload = data.payload;
   if (!isObject(payload) || !CLIENT_VALIDATORS[type as ClientType](payload)) return { ok: false, code: 'bad_message' };
-  return { ok: true, message: { v: 1, type, payload } as ClientMessage };
+  return { ok: true, message: { v: PROTOCOL_VERSION, type, payload } as ClientMessage };
 }
 
 // ----- server messages (checked by the client: a wrong server must not break the page) -----
@@ -339,7 +496,7 @@ function isRoomView(x: unknown): x is RoomView {
     isNameString(x.name, ROOM_NAME_MAX_LENGTH) &&
     PHASES.includes(x.phase) &&
     isId(x.hostId) &&
-    isRaceConfig(x.config) &&
+    isRoomConfig(x.config) &&
     Array.isArray(x.players) && x.players.length <= MAX_PLAYERS_PER_ROOM && x.players.every(isPlayerView) &&
     isNullable(x.raceId, isId) &&
     isNullable(x.itemId, isId) &&
@@ -348,7 +505,7 @@ function isRoomView(x: unknown): x is RoomView {
 }
 
 function isRoomSummary(x: unknown): x is RoomSummary {
-  return isObject(x) && isId(x.id) && isNameString(x.name, ROOM_NAME_MAX_LENGTH) && PHASES.includes(x.phase) && isInt(x.players, 0, MAX_PLAYERS_PER_ROOM) && isInt(x.maxPlayers, 1, MAX_PLAYERS_PER_ROOM) && isRaceConfig(x.config);
+  return isObject(x) && isId(x.id) && isNameString(x.name, ROOM_NAME_MAX_LENGTH) && PHASES.includes(x.phase) && isInt(x.players, 0, MAX_PLAYERS_PER_ROOM) && isInt(x.maxPlayers, 1, MAX_PLAYERS_PER_ROOM) && isRoomConfig(x.config);
 }
 
 function isRacerView(x: unknown): x is RacerView {
@@ -369,6 +526,67 @@ function isRaceResult(x: unknown): x is RaceResult {
   return isRacerView(x) && isNullable((x as unknown as Obj).accuracy, isFiniteNumber);
 }
 
+function isText(x: unknown, max: number, allowEmpty = false): x is string {
+  return typeof x === 'string' && x.length <= max && (allowEmpty || x.length > 0);
+}
+
+function isIdList(x: unknown): x is string[] {
+  return Array.isArray(x) && x.length <= MAX_PLAYERS_PER_ROOM && x.every((v) => isId(v));
+}
+
+function isQuizPlayerView(x: unknown): x is QuizPlayerView {
+  return (
+    isObject(x) &&
+    isId(x.id) &&
+    isNameString(x.name, NAME_MAX_LENGTH) &&
+    isInt(x.lane, 0, MAX_PLAYERS_PER_ROOM - 1) &&
+    isInt(x.score, 0, 1_000_000) &&
+    isInt(x.correct, 0, MAX_QUIZ_QUESTIONS) &&
+    isInt(x.bestStreak, 0, MAX_QUIZ_QUESTIONS) &&
+    typeof x.eliminated === 'boolean' &&
+    typeof x.left === 'boolean' &&
+    Array.isArray(x.jokers) && x.jokers.length <= JOKER_IDS.length && x.jokers.every(isJokerId)
+  );
+}
+
+function isQuizPlayers(x: unknown): x is QuizPlayerView[] {
+  return Array.isArray(x) && x.length <= MAX_PLAYERS_PER_ROOM && x.every(isQuizPlayerView);
+}
+
+function isQuizTurnView(x: unknown): x is QuizTurnView {
+  return (
+    isObject(x) &&
+    isId(x.id) &&
+    typeof x.answered === 'boolean' &&
+    typeof x.correct === 'boolean' &&
+    isInt(x.points, 0, 100_000) &&
+    isNullable(x.choice, (v): v is number => isInt(v, 0, MAX_QUIZ_OPTIONS - 1)) &&
+    isNullable(x.text, (v): v is string => isText(v, TYPED_ANSWER_MAX_LENGTH * 2)) &&
+    typeof x.doubled === 'boolean' &&
+    typeof x.eliminatedNow === 'boolean'
+  );
+}
+
+const QUESTION_KINDS: readonly unknown[] = ['choice', 'typed'];
+
+function isQuizQuestionPayload(p: Obj): boolean {
+  return (
+    isId(p.gameId) &&
+    isInt(p.total, 1, MAX_QUIZ_QUESTIONS) &&
+    isInt(p.index, 0, (p.total as number) - 1) &&
+    isId(p.id) &&
+    isText(p.question, QUIZ_QUESTION_MAX_LENGTH) &&
+    isText(p.code, QUIZ_CODE_MAX_LENGTH, true) &&
+    QUESTION_KINDS.includes(p.kind) &&
+    Array.isArray(p.options) && p.options.length <= MAX_QUIZ_OPTIONS && p.options.every((o) => isText(o, QUIZ_OPTION_MAX_LENGTH)) &&
+    (p.kind === 'choice' ? p.options.length >= 2 : p.options.length === 0) &&
+    isFiniteNumber(p.startedAt) &&
+    isInt(p.limitMs, 1, 120_000) &&
+    isQuizPlayers(p.players) &&
+    isIdList(p.answered)
+  );
+}
+
 const SERVER_VALIDATORS: { [K in ServerType]: (p: Obj) => boolean } = {
   welcome: (p) => isId(p.playerId) && isId(p.token, TOKEN_MAX_LENGTH) && isFiniteNumber(p.serverNow) && typeof p.resumed === 'boolean',
   'time:pong': (p) => isFiniteNumber(p.clientSentAt) && isFiniteNumber(p.serverNow),
@@ -377,6 +595,32 @@ const SERVER_VALIDATORS: { [K in ServerType]: (p: Obj) => boolean } = {
   'race:countdown': (p) => isId(p.raceId) && isId(p.itemId) && isInt(p.length, 1, 100_000) && isFiniteNumber(p.startAtServerMs),
   'race:state': (p) => isId(p.raceId) && isFiniteNumber(p.serverNow) && isInt(p.length, 1, 100_000) && isFiniteNumber(p.startAt) && isNullable(p.deadlineAt, isFiniteNumber) && Array.isArray(p.racers) && p.racers.length <= MAX_PLAYERS_PER_ROOM && p.racers.every(isRacerView),
   'race:results': (p) => isId(p.raceId) && isId(p.itemId) && isInt(p.length, 1, 100_000) && Array.isArray(p.results) && p.results.length <= MAX_PLAYERS_PER_ROOM && p.results.every(isRaceResult),
+  'quiz:start': (p) => isId(p.gameId) && isInt(p.total, 1, MAX_QUIZ_QUESTIONS) && isFiniteNumber(p.startAtServerMs),
+  'quiz:question': isQuizQuestionPayload,
+  'quiz:answered': (p) => isId(p.gameId) && isInt(p.index, 0, MAX_QUIZ_QUESTIONS - 1) && isIdList(p.answered),
+  'quiz:joker_result': (p) =>
+    isId(p.gameId) &&
+    isInt(p.index, 0, MAX_QUIZ_QUESTIONS - 1) &&
+    isJokerId(p.joker) &&
+    Array.isArray(p.removed) && p.removed.length < MAX_QUIZ_OPTIONS && p.removed.every((i) => isInt(i, 0, MAX_QUIZ_OPTIONS - 1)) &&
+    isNullable(p.hint, (v): v is string => isText(v, QUIZ_OPTION_MAX_LENGTH)) &&
+    isInt(p.letters, 0, QUIZ_OPTION_MAX_LENGTH) &&
+    isInt(p.extraMs, 0, 60_000),
+  'quiz:reveal': (p) =>
+    isId(p.gameId) &&
+    isInt(p.total, 1, MAX_QUIZ_QUESTIONS) &&
+    isInt(p.index, 0, (p.total as number) - 1) &&
+    isNullable(p.correctIndex, (v): v is number => isInt(v, 0, MAX_QUIZ_OPTIONS - 1)) &&
+    isNullable(p.display, (v): v is string => isText(v, QUIZ_OPTION_MAX_LENGTH)) &&
+    Array.isArray(p.turns) && p.turns.length <= MAX_PLAYERS_PER_ROOM && p.turns.every(isQuizTurnView) &&
+    isQuizPlayers(p.players) &&
+    isFiniteNumber(p.nextAt) &&
+    typeof p.last === 'boolean',
+  'quiz:end': (p) =>
+    isId(p.gameId) &&
+    isInt(p.asked, 0, MAX_QUIZ_QUESTIONS) &&
+    Array.isArray(p.standings) && p.standings.length <= MAX_PLAYERS_PER_ROOM &&
+    p.standings.every((s) => isQuizPlayerView(s) && isInt((s as unknown as Obj).rank, 1, MAX_PLAYERS_PER_ROOM)),
   error: (p) => typeof p.code === 'string' && Object.hasOwn(ERROR_MESSAGES, p.code) && typeof p.message === 'string' && p.message.length <= 300,
 };
 
@@ -394,7 +638,7 @@ export function parseServerMessage(raw: unknown): Parsed<ServerMessage> {
   const type = data.type;
   if (typeof type !== 'string' || !Object.hasOwn(SERVER_VALIDATORS, type)) return { ok: false, code: 'bad_message' };
   if (!isObject(data.payload) || !SERVER_VALIDATORS[type as ServerType](data.payload)) return { ok: false, code: 'bad_message' };
-  return { ok: true, message: { v: 1, type, payload: data.payload } as ServerMessage };
+  return { ok: true, message: { v: PROTOCOL_VERSION, type, payload: data.payload } as ServerMessage };
 }
 
 /** "1er", "2e"… */

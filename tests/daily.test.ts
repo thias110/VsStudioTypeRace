@@ -6,7 +6,11 @@ import {
   dailyProgress,
   hashString,
   mulberry32,
+  DAILY_QUIZ_QUESTIONS,
+  dayStreak,
   pickDailyCommand,
+  pickDailyQuiz,
+  quizStreak,
   pickDailyShortcuts,
   pickDailySnippet,
   resolveGoal,
@@ -216,5 +220,33 @@ describe('first-visit banner preference', () => {
     repo.setPreferences({ onboarding: { dismissed: true } });
     repo.setPreferences({ daily: { snippets: 3 } });
     expect(createLocalRepository(storage).getPreferences()).toEqual({ onboarding: { dismissed: true }, daily: { snippets: 3 } });
+  });
+});
+
+describe('quiz of the day', () => {
+  const cat = (id: string, n: number) => ({ id, questions: Array.from({ length: n }, (_, i) => ({ id: `quiz-${id}-${i}` })) });
+  const cats = [cat('php', 25), cat('sql', 20), cat('tiny', 5)];
+
+  it('is the same for the same day, whatever the order of the catalogue', () => {
+    const a = pickDailyQuiz(D, cats);
+    const b = pickDailyQuiz(D, [...cats].reverse());
+    expect(a?.category.id).toBe(b?.category.id);
+    expect(a?.questions.map((q) => q.id)).toEqual(b?.questions.map((q) => q.id));
+    expect(a?.questions).toHaveLength(DAILY_QUIZ_QUESTIONS);
+    expect(new Set(a?.questions.map((q) => q.id)).size).toBe(DAILY_QUIZ_QUESTIONS);
+    expect(a?.category.id).not.toBe('tiny');
+  });
+
+  it('changes from day to day and needs a big enough category', () => {
+    const days = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'];
+    const picks = new Set(days.map((d) => pickDailyQuiz(d, cats)?.questions.map((q) => q.id).join()));
+    expect(picks.size).toBeGreaterThan(1);
+    expect(pickDailyQuiz(D, [cat('tiny', 5)])).toBeNull();
+  });
+
+  it('counts the streak of days played', () => {
+    const r = quizStreak([{ daily: '2026-11-22' }, { daily: '2026-11-23' }, {}, { daily: '2026-11-23' }], '2026-11-24');
+    expect(r).toEqual({ current: 2, best: 2, activeToday: false });
+    expect(dayStreak(['2026-11-24', '2026-11-25'], '2026-11-24')).toEqual({ current: 1, best: 1, activeToday: true });
   });
 });

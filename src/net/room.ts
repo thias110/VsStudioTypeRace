@@ -1,4 +1,5 @@
 // Room state machine of the LAN races: LOBBY → COUNTDOWN → RACING → RESULTS → LOBBY.
+// A room plays a race or a quiz game (its RACING phase is then the questions, see quiz-game.ts).
 // Pure: no network, no timers. The server feeds it the messages and the current time
 // (`now`, server milliseconds) and calls `tick(now)` regularly; everything is unit-tested.
 import {
@@ -12,9 +13,14 @@ import {
   MIN_PLAYERS_TO_START,
   RESUME_WINDOW_MS,
 } from './protocol.ts';
-import type { ErrorCode, RaceConfig, RaceResult, RaceResultsPayload, RaceStatePayload, RacerStatus, RacerView, RoomPhase, RoomSummary, RoomView } from './protocol.ts';
+import { isQuizConfig } from './protocol.ts';
+import type { ErrorCode, QuizConfig, QuizJokerPayload, RoomConfig, RaceResult, RaceResultsPayload, RaceStatePayload, RacerStatus, RacerView, RoomPhase, RoomSummary, RoomView } from './protocol.ts';
 import { pickRaceItem } from './race-items.ts';
 import type { RaceItem } from './race-items.ts';
+import { QuizGame } from './quiz-game.ts';
+import type { QuizAnswerInput } from './quiz-game.ts';
+import { pickQuestions, quizPool } from '../engine/quiz.ts';
+import type { JokerId, QuizSourceQuestion } from '../engine/quiz.ts';
 
 export type Result = { ok: true } | { ok: false; code: ErrorCode };
 
@@ -26,6 +32,15 @@ export interface RoomDeps {
   random: () => number;
   /** Unique ids for races (and rooms in the lobby). */
   newId: (prefix: string) => string;
+  /** Quiz categories (data/quiz/); none: quiz rooms cannot start. */
+  quiz?: readonly QuizBank[];
+}
+
+/** A quiz category as the server keeps it. */
+export interface QuizBank {
+  id: string;
+  group: string;
+  questions: readonly QuizSourceQuestion[];
 }
 
 interface Member {
@@ -84,6 +99,9 @@ export function standings<T extends { status: RacerStatus; finishedAt: number | 
 export type RoomEvent =
   | { type: 'racing' }
   | { type: 'results' }
+  /** Quiz: a new question is asked, or the current one is revealed. */
+  | { type: 'question' }
+  | { type: 'reveal' }
   /** A dropped player did not come back in time and was removed. */
   | { type: 'expired'; playerId: string };
 
@@ -91,13 +109,14 @@ export class Room {
   readonly id: string;
   readonly name: string;
   hostId = '';
-  config: RaceConfig;
+  config: RoomConfig;
   phase: RoomPhase = 'lobby';
   private members: Member[] = [];
   private race: Race | null = null;
+  private game: QuizGame | null = null;
   private readonly deps: RoomDeps;
 
-  constructor(id: string, name: string, config: RaceConfig, deps: RoomDeps) {
+  constructor(id: string, name: string, config: RoomConfig, deps: RoomDeps) {
     this.id = id;
     this.name = name;
     this.config = { ...config };
@@ -124,9 +143,9 @@ export class Room {
       hostId: this.hostId,
       config: { ...this.config },
       players: this.members.map((m) => ({ id: m.id, name: m.name, ready: m.ready, spectator: m.spectator, connected: m.connected, lane: m.lane })),
-      raceId: this.race?.raceId ?? null,
+      raceId: this.race?.raceId ?? this.game?.gameId ?? null,
       itemId: this.race?.itemId ?? null,
-      startAt: this.race?.startAt ?? null,
+      startAt: this.race?.startAt ?? this.game?.startAt ?? null,
     };
   }
 
@@ -154,6 +173,7 @@ export class Room {
     this.members = this.members.filter((x) => x !== m);
     const racer = this.race?.racers.get(playerId);
     if (racer && racer.status === 'racing' && (this.phase === 'countdown' || this.phase === 'racing')) racer.status = 'left';
+    if (this.game && (this.phase === 'countdown' || this.phase === 'racing')) this.game.leave(playerId);
     if (this.hostId === playerId) this.hostId = this.nextHost();
   }
 
@@ -191,7 +211,7 @@ export class Room {
     return OK;
   }
 
-  configure(playerId: string, config: RaceConfig): Result {
+  configure(playerId: string, config: RoomConfig): Result {
     if (!this.has(playerId)) return fail('not_in_room');
     if (playerId !== this.hostId) return fail('not_host');
     if (this.phase !== 'lobby' && this.phase !== 'results') return fail('wrong_phase');
@@ -222,6 +242,7 @@ export class Room {
     const players = this.contenders();
     if (players.length < MIN_PLAYERS_TO_START) return fail('not_enough_players');
     if (!players.every((m) => m.ready)) return fail('not_ready');
+    if (isQuizConfig(this.config)) return this.startQuiz(this.config, players, now);
     const item = pickRaceItem(this.deps.items, this.config, this.deps.random, this.race?.itemId ?? null);
     if (!item) return fail('no_item');
     this.race = {
@@ -233,6 +254,7 @@ export class Room {
       racers: new Map(players.map((m) => [m.id, { id: m.id, name: m.name, lane: m.lane, chars: 0, status: 'racing', finishedAt: null, durationMs: null, wpm: null, accuracy: null }])),
       finishOrder: [],
     };
+    this.game = null;
     // Dropped members are not in this race: they watch it if they come back.
     for (const m of this.members) {
       if (!this.race.racers.has(m.id)) m.spectator = true;
@@ -240,6 +262,50 @@ export class Room {
     }
     this.phase = 'countdown';
     return OK;
+  }
+
+  private startQuiz(config: QuizConfig, players: Member[], now: number): Result {
+    const pool = quizPool(this.deps.quiz ?? [], config.category);
+    const questions = pickQuestions(pool, config.mode, config.count, this.deps.random);
+    if (questions.length === 0) return fail('no_item');
+    this.game = new QuizGame({
+      gameId: this.deps.newId('quiz'),
+      mode: config.mode,
+      questions,
+      players: players.map((m) => ({ id: m.id, name: m.name, lane: m.lane })),
+      startAt: now + COUNTDOWN_MS,
+      random: this.deps.random,
+    });
+    this.race = null;
+    for (const m of this.members) {
+      if (!this.game.isPlayer(m.id)) m.spectator = true;
+      m.ready = false;
+    }
+    this.phase = 'countdown';
+    return OK;
+  }
+
+  /** The quiz game of the room (current or last), null for a race. */
+  get quiz(): QuizGame | null {
+    return this.game;
+  }
+
+  private quizTurn(playerId: string): Result {
+    if (!this.has(playerId)) return fail('not_in_room');
+    if (!this.game || !this.game.isPlayer(playerId)) return fail('not_playing');
+    if (this.phase === 'countdown') return fail('too_early');
+    if (this.phase !== 'racing') return fail('wrong_phase');
+    return OK;
+  }
+
+  quizAnswer(playerId: string, gameId: string, index: number, input: QuizAnswerInput, now: number): Result {
+    const r = this.quizTurn(playerId);
+    return r.ok ? this.game!.answer(playerId, gameId, index, input, now) : r;
+  }
+
+  quizJoker(playerId: string, gameId: string, index: number, joker: JokerId, now: number): { ok: true; effect: QuizJokerPayload } | { ok: false; code: ErrorCode } {
+    const r = this.quizTurn(playerId);
+    return r.ok ? this.game!.joker(playerId, gameId, index, joker, now) : r;
   }
 
   private activeRacer(playerId: string, raceId: string, now: number): { ok: true; racer: Racer; race: Race } | { ok: false; code: ErrorCode } {
@@ -307,9 +373,18 @@ export class Room {
       }
     }
     const race = this.race;
-    if (this.phase === 'countdown' && race && now >= race.startAt) {
+    const startAt = race?.startAt ?? this.game?.startAt ?? null;
+    if (this.phase === 'countdown' && startAt !== null && now >= startAt) {
       this.phase = 'racing';
       events.push({ type: 'racing' });
+    }
+    if (this.phase === 'racing' && this.game) {
+      for (const e of this.game.tick(now, (id) => this.member(id)?.connected === true)) {
+        if (e === 'over') {
+          this.phase = 'results';
+          events.push({ type: 'results' });
+        } else events.push({ type: e });
+      }
     }
     if (this.phase === 'racing' && race) {
       const racing = [...race.racers.values()].filter((r) => r.status === 'racing');
@@ -395,7 +470,7 @@ export class Lobby {
     return id ? this.rooms.get(id) : undefined;
   }
 
-  create(playerId: string, playerName: string, roomName: string, config: RaceConfig): { ok: true; room: Room } | { ok: false; code: ErrorCode } {
+  create(playerId: string, playerName: string, roomName: string, config: RoomConfig): { ok: true; room: Room } | { ok: false; code: ErrorCode } {
     if (this.roomOfPlayer.has(playerId)) return { ok: false, code: 'already_in_room' };
     if (this.rooms.size >= this.maxRooms) return { ok: false, code: 'too_many_rooms' };
     const room = new Room(this.deps.newId('room'), roomName, config, this.deps);

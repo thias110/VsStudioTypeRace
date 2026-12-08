@@ -1,0 +1,271 @@
+{
+  "id": "devops",
+  "name": "DevOps — Docker, GitLab, CI/CD & artefacts",
+  "group": "cfpt",
+  "color": "#ea580c",
+  "badge": "DEV",
+  "questions": [
+    {
+      "id": "quiz-devops-001",
+      "question": "Quelle caractéristique décrit un conteneur plutôt qu'une VM ?",
+      "answers": [
+        "Il partage le noyau de l'hôte",
+        "Il embarque son propre noyau",
+        "Il émule le matériel via un hyperviseur",
+        "Il nécessite un OS invité complet"
+      ]
+    },
+    {
+      "id": "quiz-devops-002",
+      "question": "Dans un Dockerfile, quelle est la différence entre RUN et CMD ?",
+      "answers": [
+        "RUN agit au build de l'image, CMD au lancement du conteneur",
+        "RUN agit au lancement du conteneur, CMD au build de l'image",
+        "RUN agit au build, CMD fixe un point d'entrée non remplaçable",
+        "RUN agit au build, CMD s'exécute à chaque docker exec"
+      ]
+    },
+    {
+      "id": "quiz-devops-003",
+      "question": "Que fait cette ligne du Dockerfile ?",
+      "code": "COPY --from=composer:2 /usr/bin/composer /usr/bin/composer",
+      "answers": [
+        "Elle copie le binaire composer depuis l'image composer:2",
+        "Elle télécharge composer:2 puis l'installe via apk au build",
+        "Elle crée un lien symbolique vers le composer de l'hôte",
+        "Elle monte composer de l'hôte dans le conteneur au démarrage"
+      ]
+    },
+    {
+      "id": "quiz-devops-004",
+      "question": "Pourquoi copier composer.json et lancer composer install AVANT de copier le reste du code ?",
+      "code": "COPY composer.json composer.lock* /app/\nRUN composer install --no-interaction\nCOPY . /app",
+      "answers": [
+        "Pour le cache : l'install n'est relancé que si composer.json change",
+        "Pour que composer install puisse lire le code avant d'écrire l'autoload",
+        "Pour que vendor/ soit exclu de l'image finale par la dernière COPY",
+        "Pour réduire la taille finale de l'image en évitant une couche"
+      ]
+    },
+    {
+      "id": "quiz-devops-005",
+      "question": "Dans docker-compose.yml, que représente 8001 dans cette ligne ?",
+      "code": "ports:\n  - \"8001:8000\"",
+      "answers": [
+        "Le port ouvert sur la machine hôte",
+        "Le port écouté à l'intérieur du conteneur",
+        "Le port déclaré par la directive EXPOSE",
+        "Le port du réseau interne entre services"
+      ]
+    },
+    {
+      "id": "quiz-devops-006",
+      "question": "À quoi sert ce bloc RUN dans le Dockerfile allégé ?",
+      "code": "RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \\\n    && docker-php-ext-install pdo_mysql \\\n    && apk del .build-deps",
+      "answers": [
+        "Installer les outils de compilation puis les retirer dans la même couche",
+        "Installer les outils de compilation dans une couche séparée réutilisable",
+        "Garder les outils de compilation pour pouvoir recompiler au démarrage",
+        "Installer pdo_mysql depuis un paquet apk précompilé sans compiler"
+      ]
+    },
+    {
+      "id": "quiz-devops-007",
+      "question": "Quel fichier ne doit JAMAIS être versionné dans le dépôt ?",
+      "answers": [
+        ".env",
+        ".env.example",
+        "composer.lock",
+        ".gitignore"
+      ]
+    },
+    {
+      "id": "quiz-devops-008",
+      "question": "Après l'UE05, que doit afficher cette commande ?",
+      "code": "git ls-files composer.lock vendor",
+      "answers": [
+        "Seulement composer.lock",
+        "Seulement vendor/",
+        "composer.lock et vendor/",
+        "Rien, les deux sont ignorés"
+      ]
+    },
+    {
+      "id": "quiz-devops-009",
+      "question": "Que fait cette commande ?",
+      "code": "git switch -c feature/user-liste-vide",
+      "answers": [
+        "Elle crée la branche et bascule dessus",
+        "Elle bascule sur une branche distante",
+        "Elle crée la branche sans quitter la branche actuelle",
+        "Elle crée la branche et la pousse sur origin"
+      ]
+    },
+    {
+      "id": "quiz-devops-010",
+      "question": "Selon le CONTRIBUTING.md, quel nom de branche respecte la convention ?",
+      "answers": [
+        "feature/<utilisateur>-<intention-courte>",
+        "feature/<intention-courte>-<utilisateur>",
+        "<utilisateur>/feature-<intention-courte>",
+        "feature-<utilisateur>/<intention-courte>"
+      ]
+    },
+    {
+      "id": "quiz-devops-011",
+      "question": "Quel message de commit respecte la convention de l'équipe ?",
+      "answers": [
+        "Affiche un message quand la liste est vide (#8)",
+        "Fix: liste vide, voir issue 8 (wip)",
+        "affichage liste vide corrigé + autres modifs",
+        "Modifications diverses sur index.php et le template de la liste"
+      ]
+    },
+    {
+      "id": "quiz-devops-012",
+      "question": "Dans une merge request, que fait la ligne « Closes #8 » ?",
+      "answers": [
+        "Elle ferme l'issue 8 à la fusion de la MR",
+        "Elle ferme l'issue 8 dès la création de la MR",
+        "Elle ferme la MR numéro 8 à la fusion",
+        "Elle lie l'issue 8 sans jamais la fermer"
+      ]
+    },
+    {
+      "id": "quiz-devops-013",
+      "question": "Quelle règle de revue est fixée dans le CONTRIBUTING.md ?",
+      "answers": [
+        "Approbation d'un autre membre et un commentaire sur une ligne",
+        "Approbation de l'auteur une fois que le pipeline est passé au vert",
+        "Approbation du Scrum Master seul, sans commentaire nécessaire",
+        "Approbation de deux membres, commentaires facultatifs sur la MR"
+      ]
+    },
+    {
+      "id": "quiz-devops-014",
+      "question": "Que produit cette commande ?",
+      "code": "docker save todo-user:1.1.0 | gzip > /tmp/todo-user-1.1.0.tar.gz",
+      "answers": [
+        "Une archive compressée de l'image Docker",
+        "Une archive du conteneur en cours",
+        "Une archive compressée des volumes de l'image",
+        "Une archive compressée du code source du projet"
+      ]
+    },
+    {
+      "id": "quiz-devops-015",
+      "question": "Que fait cette commande ?",
+      "code": "gunzip -c todo-user-1.1.0.tar.gz | docker load",
+      "answers": [
+        "Elle charge l'image contenue dans l'archive",
+        "Elle démarre un conteneur depuis l'archive",
+        "Elle importe un conteneur exporté avec docker export",
+        "Elle publie l'archive dans le Package Registry"
+      ]
+    },
+    {
+      "id": "quiz-devops-016",
+      "question": "Pourquoi l'image est-elle rangée dans le Package Registry et pas dans le Container Registry ?",
+      "answers": [
+        "Le Container Registry est désactivé sur le GitLab de l'école",
+        "Le Container Registry ne stocke que des images signées par l'école",
+        "Le Package Registry est le seul à accepter les images Docker",
+        "Le Container Registry ne gère que les images publiques"
+      ]
+    },
+    {
+      "id": "quiz-devops-017",
+      "question": "Dans l'URL de l'API GitLab, à quoi sert %2F ?",
+      "code": "export P=user%2Ftodo-user\nexport URL=$G/$P/packages/generic/todo-user/1.1.0",
+      "answers": [
+        "Il encode la barre oblique entre utilisateur et projet",
+        "Il encode l'espace entre le nom et la version du paquet",
+        "Il encode le jeton d'accès pour qu'il passe dans l'URL",
+        "Il sépare le namespace du nom du paquet générique"
+      ]
+    },
+    {
+      "id": "quiz-devops-018",
+      "question": "La publication répond 413 Request Entity Too Large. Cause probable ?",
+      "answers": [
+        "Archive trop lourde : d'anciennes archives copiées dans l'image",
+        "Le jeton n'a pas le scope write_package nécessaire pour publier un paquet",
+        "Le paquet 1.1.0 existe déjà et ne peut pas être écrasé",
+        "L'URL pointe vers le Container Registry au lieu du Package"
+      ]
+    },
+    {
+      "id": "quiz-devops-019",
+      "question": "Pourquoi utiliser read -s TOKEN ?",
+      "answers": [
+        "Le jeton est saisi sans écho et reste dans la session du terminal",
+        "Le jeton est saisi puis écrit automatiquement dans le fichier .env",
+        "Le jeton est saisi puis chiffré avant d'être envoyé à GitLab",
+        "Le jeton est saisi puis exporté vers les variables CI du projet"
+      ]
+    },
+    {
+      "id": "quiz-devops-020",
+      "question": "L'aperçu MkDocs affiche une page 404. Cause la plus probable ?",
+      "answers": [
+        "Le fichier dans docs/ ne correspond pas au nav de mkdocs.yml",
+        "Le port 8001 n'est pas publié dans le docker-compose.yml du projet",
+        "Le thème défini dans mkdocs.yml n'est pas installé",
+        "Le fichier index.md manque à la racine du dépôt"
+      ]
+    },
+    {
+      "id": "quiz-devops-021",
+      "question": "À qui s'adresse le CHANGELOG ?",
+      "answers": [
+        "Aux utilisateurs : un renommage de variable n'y figure pas",
+        "Aux développeurs : chaque commit et renommage de variable y figure",
+        "Au pipeline : GitLab le lit pour numéroter les versions",
+        "Aux relecteurs : il remplace la description des MR"
+      ]
+    },
+    {
+      "id": "quiz-devops-022",
+      "question": "Que fait ce job du pipeline ?",
+      "code": "build-job:\n  stage: build\n  script:\n    - composer install --no-interaction\n  artifacts:\n    paths:\n      - vendor/",
+      "answers": [
+        "Il installe les dépendances et transmet vendor/ aux jobs suivants",
+        "Il installe les dépendances et met vendor/ en cache entre pipelines",
+        "Il installe les dépendances et publie vendor/ dans le Package Registry",
+        "Il installe les dépendances et ajoute vendor/ au dépôt Git"
+      ]
+    },
+    {
+      "id": "quiz-devops-023",
+      "question": "Dans ce job de test, à quoi sert le bloc services ?",
+      "code": "test-job:\n  image: php:8.3-cli\n  services:\n    - name: mariadb:10.11\n      alias: db\n  script:\n    - php tests/test-taches.php",
+      "answers": [
+        "Démarrer un conteneur MariaDB joignable sous le nom db",
+        "Installer le client et serveur MariaDB dans l'image php:8.3-cli",
+        "Démarrer MariaDB sur l'hôte du runner, sur localhost",
+        "Lier le job à la base MariaDB de production nommée db"
+      ]
+    },
+    {
+      "id": "quiz-devops-024",
+      "question": "Comment le pipeline sait-il que le script de test a échoué ?",
+      "answers": [
+        "Le script termine avec un code de sortie non nul",
+        "Le script affiche « FAIL » dans la sortie du job",
+        "Le script écrit une erreur sur la sortie d'erreur stderr",
+        "Le script génère un rapport JUnit contenant un échec"
+      ]
+    },
+    {
+      "id": "quiz-devops-025",
+      "question": "Que signifie cette règle sur le job pages ?",
+      "code": "rules:\n  - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'",
+      "answers": [
+        "Le job tourne seulement sur la branche par défaut",
+        "Le job tourne sur toutes les branches sauf main",
+        "Le job tourne seulement sur les merge requests",
+        "Le job tourne seulement si la variable CI_DEFAULT_BRANCH existe"
+      ]
+    }
+  ]
+}

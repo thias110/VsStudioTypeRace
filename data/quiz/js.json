@@ -1,0 +1,267 @@
+{
+  "id": "js",
+  "name": "JavaScript",
+  "group": "langage",
+  "color": "#F7DF1E",
+  "questions": [
+    {
+      "id": "quiz-js-001",
+      "question": "Que retourne typeof null ?",
+      "answers": [
+        "\"object\"",
+        "\"null\"",
+        "\"undefined\"",
+        "\"number\""
+      ]
+    },
+    {
+      "id": "quiz-js-002",
+      "question": "Quel mot-clé déclare une variable qui ne peut pas être réassignée ?",
+      "answers": [
+        "const",
+        "let",
+        "var",
+        "readonly"
+      ]
+    },
+    {
+      "id": "quiz-js-003",
+      "question": "Qu'affiche ce code ?",
+      "code": "console.log(\"5\" + 3);",
+      "answers": [
+        "\"53\"",
+        "8",
+        "\"8\"",
+        "NaN"
+      ]
+    },
+    {
+      "id": "quiz-js-004",
+      "question": "Quel est le résultat ?",
+      "code": "[1, 2, 3].map(x => x * 2);",
+      "answers": [
+        "[2, 4, 6]",
+        "[1, 2, 3]",
+        "12",
+        "[1, 4, 9]"
+      ]
+    },
+    {
+      "id": "quiz-js-005",
+      "question": "Que vaut cette expression ?",
+      "code": "0.1 + 0.2 === 0.3",
+      "answers": [
+        "false",
+        "true",
+        "undefined",
+        "NaN"
+      ]
+    },
+    {
+      "id": "quiz-js-006",
+      "question": "Quelle méthode sélectionne le premier élément correspondant à un sélecteur CSS ?",
+      "answers": [
+        "document.querySelector()",
+        "document.querySelectorAll()",
+        "document.getElementById()",
+        "document.getElementsByName()"
+      ]
+    },
+    {
+      "id": "quiz-js-007",
+      "question": "Quelle méthode ajoute un élément à la fin d'un tableau ?",
+      "answers": [
+        "push()",
+        "pop()",
+        "shift()",
+        "unshift()"
+      ]
+    },
+    {
+      "id": "quiz-js-008",
+      "question": "Comment convertir une chaîne JSON en objet JavaScript ?",
+      "answers": [
+        "JSON.parse()",
+        "JSON.stringify()",
+        "JSON.decode()",
+        "Object.fromJSON()"
+      ]
+    },
+    {
+      "id": "quiz-js-009",
+      "question": "Quelle est la portée d'une variable déclarée avec let ?",
+      "answers": [
+        "Le bloc { } englobant",
+        "La fonction englobante",
+        "Le module entier",
+        "L'objet global window"
+      ]
+    },
+    {
+      "id": "quiz-js-010",
+      "question": "Qu'affiche ce code ?",
+      "code": "const a = [1, 2, 3];\nconst [, b] = a;\nconsole.log(b);",
+      "answers": [
+        "2",
+        "1",
+        "3",
+        "undefined"
+      ]
+    },
+    {
+      "id": "quiz-js-011",
+      "question": "Quel mot-clé attend la résolution d'une Promise dans une fonction async ?",
+      "answers": [
+        "await",
+        "yield",
+        "then",
+        "async"
+      ]
+    },
+    {
+      "id": "quiz-js-012",
+      "question": "Quel événement se déclenche quand on clique sur un élément ?",
+      "answers": [
+        "click",
+        "press",
+        "touch",
+        "tap"
+      ]
+    },
+    {
+      "id": "quiz-js-013",
+      "question": "Qu'affiche ce code ?",
+      "code": "const a = [1, 2, 3];\na[5] = 6;\nconsole.log(a.length);",
+      "answers": [
+        "6",
+        "4",
+        "5",
+        "3"
+      ]
+    },
+    {
+      "id": "quiz-js-014",
+      "question": "Quelle méthode garde les éléments d'un tableau qui respectent une condition ?",
+      "answers": [
+        "filter()",
+        "find()",
+        "select()",
+        "some()"
+      ]
+    },
+    {
+      "id": "quiz-js-015",
+      "question": "Qu'affiche ce code ?",
+      "code": "console.log(1 == \"1\");",
+      "answers": [
+        "true",
+        "false",
+        "\"1\"",
+        "TypeError"
+      ]
+    },
+    {
+      "id": "quiz-js-016",
+      "question": "Comment écrit-on un template literal ?",
+      "answers": [
+        "`Bonjour ${nom}`",
+        "\"Bonjour ${nom}\"",
+        "'Bonjour ${nom}'",
+        "`Bonjour {nom}`"
+      ]
+    },
+    {
+      "id": "quiz-js-017",
+      "question": "Quelle méthode ajoute un écouteur d'événement ?",
+      "answers": [
+        "addEventListener()",
+        "addEventHandler()",
+        "dispatchEvent()",
+        "registerListener()"
+      ]
+    },
+    {
+      "id": "quiz-js-018",
+      "question": "Que vaut typeof NaN ?",
+      "answers": [
+        "\"number\"",
+        "\"NaN\"",
+        "\"undefined\"",
+        "\"object\""
+      ]
+    },
+    {
+      "id": "quiz-js-019",
+      "question": "Quelle fonction native du navigateur lance une requête HTTP ?",
+      "answers": [
+        "fetch()",
+        "request()",
+        "http.get()",
+        "$.ajax()"
+      ]
+    },
+    {
+      "id": "quiz-js-020",
+      "question": "Qu'affiche ce code ?",
+      "code": "const o = { a: 1, b: 2 };\nconst { b } = o;\nconsole.log(b + 1);",
+      "answers": [
+        "3",
+        "NaN",
+        "2",
+        "undefined"
+      ]
+    },
+    {
+      "id": "quiz-js-021",
+      "question": "Quelle méthode convertit un objet en chaîne JSON ?",
+      "answers": [
+        "JSON.stringify()",
+        "JSON.parse()",
+        "JSON.serialize()",
+        "Object.toJSON()"
+      ]
+    },
+    {
+      "id": "quiz-js-022",
+      "question": "Que fait l'opérateur ... ici ?",
+      "code": "const b = [...a];",
+      "answers": [
+        "Copie superficielle de a",
+        "Copie profonde de a",
+        "Référence partagée vers a",
+        "Aplatit a sur un niveau"
+      ]
+    },
+    {
+      "id": "quiz-js-023",
+      "question": "Quelle fonction exécute du code une fois après un délai ?",
+      "answers": [
+        "setTimeout()",
+        "setInterval()",
+        "sleep()",
+        "setDelay()"
+      ]
+    },
+    {
+      "id": "quiz-js-024",
+      "question": "Où sont stockées les données de localStorage ?",
+      "answers": [
+        "Dans le navigateur, sans expiration",
+        "Dans le navigateur, effacées à la fermeture de l'onglet",
+        "Dans un cookie envoyé à chaque requête",
+        "Sur le serveur, liées à la session"
+      ]
+    },
+    {
+      "id": "quiz-js-025",
+      "question": "Qu'affiche ce code ?",
+      "code": "console.log([1, 2, 3].reduce((s, x) => s + x, 0));",
+      "answers": [
+        "6",
+        "123",
+        "0123",
+        "NaN"
+      ]
+    }
+  ]
+}

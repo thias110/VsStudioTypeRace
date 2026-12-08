@@ -1,0 +1,233 @@
+{
+  "id": "nosql",
+  "name": "NoSQL — ArangoDB, AQL & graphes",
+  "group": "cfpt",
+  "color": "#16a34a",
+  "badge": "NOSQL",
+  "questions": [
+    {
+      "id": "quiz-nosql-001",
+      "question": "Quel type de base de données est ArangoDB ?",
+      "answers": [
+        "Multi-modèle : document, graphe, clé-valeur",
+        "Relationnelle, interrogée en SQL standard",
+        "Orientée graphes uniquement, comme Neo4j",
+        "Orientée documents uniquement, comme MongoDB"
+      ]
+    },
+    {
+      "id": "quiz-nosql-002",
+      "question": "Comment s'appelle le langage de requête d'ArangoDB ?",
+      "answers": [
+        "AQL",
+        "SQL",
+        "GraphQL",
+        "Cypher"
+      ]
+    },
+    {
+      "id": "quiz-nosql-003",
+      "question": "Quelle est la particularité d'une collection d'arêtes (edge collection) ?",
+      "answers": [
+        "Ses documents ont les attributs _from et _to",
+        "Ses documents n'ont pas d'attribut _key",
+        "Ses documents ont les attributs _parent et _child",
+        "Elle ne peut pas être interrogée par FOR ... IN"
+      ]
+    },
+    {
+      "id": "quiz-nosql-004",
+      "question": "Quelle méthode arangojs crée une collection d'arêtes ?",
+      "answers": [
+        "db.createEdgeCollection(\"branches\")",
+        "db.createCollection(\"branches\", \"graph\")",
+        "db.collection(\"branches\").create()",
+        "db.createGraph(\"branches\")"
+      ]
+    },
+    {
+      "id": "quiz-nosql-005",
+      "question": "Si _key vaut \"A\" dans la collection noeuds, que vaut _id ?",
+      "answers": [
+        "noeuds/A",
+        "A/noeuds",
+        "noeuds.A",
+        "noeuds:A"
+      ]
+    },
+    {
+      "id": "quiz-nosql-006",
+      "question": "Arbre : A→B, A→C, A→D, B→E, B→F, D→G, D→H, D→I. Qu'affiche le parcours en PROFONDEUR (dfs) ?",
+      "code": "FOR v IN 1..3 OUTBOUND 'noeuds/A' branches\n  OPTIONS { order: \"dfs\" }\n  RETURN v.name",
+      "answers": [
+        "BEFCDGHI",
+        "BCDEFGHI",
+        "ABEFCDGHI",
+        "IHGDCFEB"
+      ]
+    },
+    {
+      "id": "quiz-nosql-007",
+      "question": "Même arbre (A→B,C,D ; B→E,F ; D→G,H,I). Qu'affiche le parcours en LARGEUR (bfs) ?",
+      "code": "FOR v IN 1..3 OUTBOUND 'noeuds/A' branches\n  OPTIONS { order: \"bfs\" }\n  RETURN v.name",
+      "answers": [
+        "BCDEFGHI",
+        "BEFCDGHI",
+        "ABCDEFGHI",
+        "EFGHIBCD"
+      ]
+    },
+    {
+      "id": "quiz-nosql-008",
+      "question": "Dans « FOR v IN 1..3 OUTBOUND 'noeuds/A' branches », que signifie 1..3 ?",
+      "answers": [
+        "Profondeur de 1 à 3, sans renvoyer A",
+        "Profondeur de 0 à 3, A compris",
+        "Au maximum 3 résultats, à partir du 1er",
+        "Les arêtes numérotées de 1 à 3"
+      ]
+    },
+    {
+      "id": "quiz-nosql-009",
+      "question": "Que signifie OUTBOUND dans un parcours de graphe ?",
+      "answers": [
+        "Suivre les arêtes de _from vers _to",
+        "Suivre les arêtes de _to vers _from",
+        "Suivre les arêtes dans les deux sens",
+        "Sortir du graphe après le premier niveau"
+      ]
+    },
+    {
+      "id": "quiz-nosql-010",
+      "question": "Quel mot-clé AQL parcourt les arêtes dans les deux sens ?",
+      "answers": [
+        "ANY",
+        "BOTH",
+        "INBOUND",
+        "ALL"
+      ]
+    },
+    {
+      "id": "quiz-nosql-011",
+      "question": "Que renvoie cette requête ?",
+      "code": "FOR airport IN airports\n  SORT airport.value ASC\n  RETURN airport._key",
+      "answers": [
+        "Les _key triées par value croissante",
+        "Les _key triées par value décroissante",
+        "Les _key triées par _key croissante",
+        "Les documents entiers triés par value"
+      ]
+    },
+    {
+      "id": "quiz-nosql-012",
+      "question": "Quel mot-clé AQL sert à garder seulement certains documents ?",
+      "answers": [
+        "FILTER",
+        "WHERE",
+        "SELECT",
+        "LIMIT"
+      ]
+    },
+    {
+      "id": "quiz-nosql-013",
+      "question": "Quel mot-clé AQL limite le nombre de résultats ?",
+      "answers": [
+        "LIMIT",
+        "TOP",
+        "MAX",
+        "COUNT"
+      ]
+    },
+    {
+      "id": "quiz-nosql-014",
+      "question": "Que fait l'option { overwriteMode: \"ignore\" } lors d'un save() ?",
+      "answers": [
+        "Le document existant est conservé, sans erreur",
+        "Le document existant est remplacé par le nouveau",
+        "Les champs du nouveau sont fusionnés à l'existant",
+        "Une erreur de conflit de _key est levée"
+      ]
+    },
+    {
+      "id": "quiz-nosql-015",
+      "question": "Que renvoie « await cursor.all() » après db.query(...) ?",
+      "answers": [
+        "Un tableau de tous les résultats",
+        "Le premier résultat seulement",
+        "Le nombre total de résultats",
+        "Un nouveau curseur sur les résultats"
+      ]
+    },
+    {
+      "id": "quiz-nosql-016",
+      "question": "En JavaScript, où peut-on utiliser le mot-clé await ?",
+      "answers": [
+        "Dans une fonction async ou un module",
+        "Dans n'importe quelle fonction fléchée",
+        "Uniquement dans un bloc try / catch",
+        "Uniquement dans un callback de .then()"
+      ]
+    },
+    {
+      "id": "quiz-nosql-017",
+      "question": "Quel est le port par défaut d'un serveur ArangoDB ?",
+      "answers": [
+        "8529",
+        "3306",
+        "27017",
+        "7474"
+      ]
+    },
+    {
+      "id": "quiz-nosql-018",
+      "question": "Que permet \"type\": \"module\" dans package.json ?",
+      "answers": [
+        "Utiliser import / export dans Node.js",
+        "Installer arangojs au premier lancement",
+        "Exécuter le code dans le navigateur",
+        "Utiliser require() et module.exports"
+      ]
+    },
+    {
+      "id": "quiz-nosql-019",
+      "question": "Pourquoi concaténer une saisie dans une requête AQL est risqué ?",
+      "code": "db.query(`FOR a IN airports\n  FILTER a._key == \"` + nom + `\"\n  RETURN a`);",
+      "answers": [
+        "Une saisie peut modifier la requête : injection",
+        "AQL n'accepte pas les chaînes concaténées",
+        "La requête n'est plus mise en cache par ArangoDB",
+        "Les guillemets doubles sont interdits en AQL"
+      ]
+    },
+    {
+      "id": "quiz-nosql-020",
+      "question": "En NoSQL orienté documents, à quoi correspond à peu près une collection en SQL ?",
+      "answers": [
+        "Une table",
+        "Une ligne",
+        "Une colonne",
+        "Une base de données"
+      ]
+    },
+    {
+      "id": "quiz-nosql-021",
+      "question": "Quel est un avantage d'une base orientée documents par rapport à une base relationnelle ?",
+      "answers": [
+        "Un schéma flexible d'un document à l'autre",
+        "Des jointures plus simples qu'en SQL",
+        "Un schéma strict vérifié à chaque insertion",
+        "Des transactions impossibles à rater"
+      ]
+    },
+    {
+      "id": "quiz-nosql-022",
+      "question": "Dans un graphe ArangoDB, que sont les sommets (vertices) ?",
+      "answers": [
+        "Des documents d'une collection normale",
+        "Des documents d'une collection d'arêtes",
+        "Des attributs _from et _to des arêtes",
+        "Des index créés sur la collection"
+      ]
+    }
+  ]
+}

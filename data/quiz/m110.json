@@ -1,0 +1,241 @@
+{
+  "id": "m110",
+  "name": "M110 — Données, logs & fiabilité (SRE)",
+  "group": "cfpt",
+  "color": "#0f766e",
+  "badge": "M110",
+  "questions": [
+    {
+      "id": "quiz-m110-001",
+      "question": "Que veut dire SLI ?",
+      "answers": [
+        "La mesure réelle d'un indicateur de service",
+        "L'objectif chiffré fixé pour un indicateur",
+        "L'engagement contractuel signé avec le client",
+        "Le seuil d'alerte configuré dans les logs"
+      ]
+    },
+    {
+      "id": "quiz-m110-002",
+      "question": "Que veut dire SLO ?",
+      "answers": [
+        "L'objectif chiffré fixé pour un indicateur",
+        "La mesure réelle d'un indicateur de service",
+        "L'engagement contractuel signé avec le client",
+        "Le temps moyen de réparation d'une panne"
+      ]
+    },
+    {
+      "id": "quiz-m110-003",
+      "question": "Sur les 20 derniers appels API, 2 ont échoué. Quel est le taux d'échec ?",
+      "answers": [
+        "10 %",
+        "2 %",
+        "20 %",
+        "5 %"
+      ]
+    },
+    {
+      "id": "quiz-m110-004",
+      "question": "Quelle librairie PHP écrit les logs dans le projet météo ?",
+      "answers": [
+        "Monolog",
+        "Log4j",
+        "Winston",
+        "Serilog"
+      ]
+    },
+    {
+      "id": "quiz-m110-005",
+      "question": "Quel est l'ordre croissant de gravité des niveaux de log ?",
+      "answers": [
+        "DEBUG < INFO < WARNING < ERROR < CRITICAL",
+        "INFO < DEBUG < ERROR < WARNING < CRITICAL",
+        "CRITICAL < ERROR < WARNING < INFO < DEBUG",
+        "DEBUG < WARNING < INFO < CRITICAL < ERROR"
+      ]
+    },
+    {
+      "id": "quiz-m110-006",
+      "question": "Dans cette ligne de log, quel est le canal ?",
+      "code": "[2026-09-08 08:26:26] api.INFO: api.call\n{\"city\":\"Geneva,CH\",\"http_status\":200,\"duration_ms\":116} []",
+      "answers": [
+        "api",
+        "INFO",
+        "api.call",
+        "api.INFO"
+      ]
+    },
+    {
+      "id": "quiz-m110-007",
+      "question": "Pourquoi une ville inconnue (404) est loggée en WARNING et une clé refusée (401) en CRITICAL ?",
+      "answers": [
+        "Le 404 dépend de la saisie, le 401 bloque tous les appels",
+        "Le 404 bloque tous les appels, le 401 dépend de la saisie",
+        "Le 404 vient du serveur, le 401 vient du cache local",
+        "Le 404 est temporaire, le 401 signale un quota dépassé"
+      ]
+    },
+    {
+      "id": "quiz-m110-008",
+      "question": "Que signifie le code HTTP 429 renvoyé par l'API météo ?",
+      "answers": [
+        "Trop de requêtes envoyées",
+        "Ville introuvable dans l'API",
+        "Clé API invalide ou absente",
+        "Accès interdit à cette ressource"
+      ]
+    },
+    {
+      "id": "quiz-m110-009",
+      "question": "Que renvoie get() dans ce cas ?",
+      "code": "// ttl = 600 secondes\n$age = time() - filemtime($file); // 900\nif ($age > $this->config['ttl']) {\n    $this->logger->debug('cache.miss', [...]);\n    return null;\n}",
+      "answers": [
+        "null, car le cache est expiré",
+        "Les données du cache, encore valides",
+        "Une exception, car le fichier est trop vieux",
+        "true, car le fichier existe"
+      ]
+    },
+    {
+      "id": "quiz-m110-010",
+      "question": "Pourquoi mettre en cache les réponses de l'API météo pendant 10 minutes ?",
+      "answers": [
+        "Les données varient peu et ça épargne le quota",
+        "Les logs deviennent plus courts et plus lisibles",
+        "L'API refuse deux appels identiques en 10 min",
+        "Cela masque les erreurs renvoyées par l'API"
+      ]
+    },
+    {
+      "id": "quiz-m110-011",
+      "question": "Pourquoi ajouter un « sel » avant de hasher les adresses IP écrites dans les logs ?",
+      "answers": [
+        "Sans sel, on retrouve vite l'IP par force brute",
+        "Le sel rend le hash réversible avec la bonne clé",
+        "Le sel raccourcit l'empreinte écrite dans le log",
+        "Sans sel, deux IP différentes donnent le même hash"
+      ]
+    },
+    {
+      "id": "quiz-m110-012",
+      "question": "Pourquoi tronquer la saisie (50 caractères) avant de la logger ?",
+      "answers": [
+        "Éviter qu'une saisie énorme gonfle le fichier de log",
+        "Monolog refuse les messages de plus de 50 caractères",
+        "Cacher le message d'erreur à l'utilisateur",
+        "Respecter la limite de longueur de l'API météo"
+      ]
+    },
+    {
+      "id": "quiz-m110-013",
+      "question": "Dans q=Geneva,CH, pourquoi ajouter le code pays ?",
+      "answers": [
+        "Lever l'ambiguïté entre villes homonymes",
+        "Obtenir les températures en degrés Celsius",
+        "Obtenir la description météo en français",
+        "Respecter le format exigé par la clé API"
+      ]
+    },
+    {
+      "id": "quiz-m110-014",
+      "question": "Quel paramètre de l'API OpenWeatherMap donne les températures en °C ?",
+      "answers": [
+        "units=metric",
+        "lang=fr",
+        "units=celsius",
+        "temp=c"
+      ]
+    },
+    {
+      "id": "quiz-m110-015",
+      "question": "Dans Power BI, quel outil sert à importer et préparer les données (types, nouvelles colonnes) ?",
+      "answers": [
+        "Power Query",
+        "DAX",
+        "Power Pivot",
+        "Power View"
+      ]
+    },
+    {
+      "id": "quiz-m110-016",
+      "question": "Quels critères de validation des données ont été vus en cours ?",
+      "answers": [
+        "Type, format, valeur minimale et maximale",
+        "Unicité, clé primaire, clé étrangère et index",
+        "Moyenne, médiane, écart-type et variance",
+        "Source, auteur, date et version"
+      ]
+    },
+    {
+      "id": "quiz-m110-017",
+      "question": "Un accident peut impliquer plusieurs véhicules. Quelle relation crée-t-on entre Accidents et Véhicules ?",
+      "answers": [
+        "Un à plusieurs",
+        "Un à un",
+        "Plusieurs à plusieurs",
+        "Aucune relation"
+      ]
+    },
+    {
+      "id": "quiz-m110-018",
+      "question": "Quel graphique convient pour montrer la composition de 3 catégories formant 100 % ?",
+      "answers": [
+        "Un graphique en anneau",
+        "Un graphique en courbes",
+        "Un nuage de points",
+        "Un histogramme"
+      ]
+    },
+    {
+      "id": "quiz-m110-019",
+      "question": "Pour comparer des catégories aux noms longs, quel graphique est le plus lisible ?",
+      "answers": [
+        "Des barres horizontales triées",
+        "Des colonnes verticales triées",
+        "Un graphique en secteurs",
+        "Une courbe par catégorie"
+      ]
+    },
+    {
+      "id": "quiz-m110-020",
+      "question": "Pour montrer la distribution des accidents selon l'heure (0 à 23), on utilise :",
+      "answers": [
+        "Des colonnes dans l'ordre des heures",
+        "Des colonnes triées par nombre d'accidents",
+        "Un graphique en anneau à 24 parts",
+        "Une carte avec le total des accidents"
+      ]
+    },
+    {
+      "id": "quiz-m110-021",
+      "question": "Qu'est-ce que le « decluttering » d'un tableau de bord ?",
+      "answers": [
+        "Retirer les éléments visuels inutiles",
+        "Retirer les données aberrantes du jeu",
+        "Regrouper tous les visuels sur une page",
+        "Ajouter des couleurs pour chaque catégorie"
+      ]
+    },
+    {
+      "id": "quiz-m110-022",
+      "question": "Quelle fonction DAX compte le nombre de lignes d'une table ?",
+      "answers": [
+        "COUNTROWS",
+        "COUNT",
+        "DISTINCTCOUNT",
+        "SUM"
+      ]
+    },
+    {
+      "id": "quiz-m110-023",
+      "question": "10 « conducteurs » de 6 à 15 ans étaient en fait des cyclistes. Que fallait-il faire ?",
+      "answers": [
+        "Les garder : ce sont des données réelles",
+        "Les supprimer : un enfant ne conduit pas",
+        "Corriger leur âge à 18 ans minimum",
+        "Les remplacer par l'âge moyen des conducteurs"
+      ]
+    }
+  ]
+}

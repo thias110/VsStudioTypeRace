@@ -1,0 +1,259 @@
+{
+  "id": "linux",
+  "name": "Linux",
+  "group": "langage",
+  "color": "#F5B301",
+  "questions": [
+    {
+      "id": "quiz-linux-001",
+      "question": "Quelle commande liste le contenu d'un dossier ?",
+      "answers": [
+        "ls",
+        "list",
+        "show",
+        "dirs"
+      ]
+    },
+    {
+      "id": "quiz-linux-002",
+      "question": "Quelle commande affiche le répertoire courant ?",
+      "answers": [
+        "pwd",
+        "cwd",
+        "where",
+        "whoami"
+      ]
+    },
+    {
+      "id": "quiz-linux-003",
+      "question": "Quelle commande modifie les permissions d'un fichier ?",
+      "answers": [
+        "chmod",
+        "chown",
+        "umask",
+        "attrib"
+      ]
+    },
+    {
+      "id": "quiz-linux-004",
+      "question": "À quoi correspond chmod 755 ?",
+      "answers": [
+        "rwxr-xr-x",
+        "rwxrwxrwx",
+        "rw-r--r--",
+        "rwx------"
+      ]
+    },
+    {
+      "id": "quiz-linux-005",
+      "question": "Quelle commande recherche un motif texte dans des fichiers ?",
+      "answers": [
+        "grep",
+        "find",
+        "locate",
+        "search"
+      ]
+    },
+    {
+      "id": "quiz-linux-006",
+      "question": "Dans quel dossier se trouvent généralement les fichiers de configuration système ?",
+      "answers": [
+        "/etc",
+        "/bin",
+        "/usr",
+        "/var"
+      ]
+    },
+    {
+      "id": "quiz-linux-007",
+      "question": "Quelle commande exécute une commande avec les privilèges administrateur ?",
+      "answers": [
+        "sudo",
+        "admin",
+        "root",
+        "runas"
+      ]
+    },
+    {
+      "id": "quiz-linux-008",
+      "question": "Quelle commande supprime un dossier et tout son contenu ?",
+      "answers": [
+        "rm -r dossier",
+        "rmdir dossier",
+        "rmdir -p dossier",
+        "rm dossier"
+      ]
+    },
+    {
+      "id": "quiz-linux-009",
+      "question": "Quel opérateur ajoute la sortie à la fin d'un fichier sans l'écraser ?",
+      "answers": [
+        ">>",
+        ">",
+        "<<",
+        "|"
+      ]
+    },
+    {
+      "id": "quiz-linux-010",
+      "question": "Que représente le symbole ~ ?",
+      "answers": [
+        "Le dossier personnel",
+        "Le dossier racine /",
+        "Le dossier courant .",
+        "Le dossier temporaire /tmp"
+      ]
+    },
+    {
+      "id": "quiz-linux-011",
+      "question": "Quelle commande change le propriétaire d'un fichier ?",
+      "answers": [
+        "chown",
+        "chgrp",
+        "chmod",
+        "usermod"
+      ]
+    },
+    {
+      "id": "quiz-linux-012",
+      "question": "Quelle commande affiche les processus en temps réel ?",
+      "answers": [
+        "top",
+        "ps",
+        "tasklist",
+        "jobs"
+      ]
+    },
+    {
+      "id": "quiz-linux-013",
+      "question": "Quelle commande change de répertoire ?",
+      "answers": [
+        "cd",
+        "pwd",
+        "go",
+        "chdir -p"
+      ]
+    },
+    {
+      "id": "quiz-linux-014",
+      "question": "Quelle commande crée un dossier ?",
+      "answers": [
+        "mkdir",
+        "touch",
+        "md -p",
+        "newdir"
+      ]
+    },
+    {
+      "id": "quiz-linux-015",
+      "question": "Quelle commande copie un fichier ?",
+      "answers": [
+        "cp",
+        "mv",
+        "copy",
+        "ln"
+      ]
+    },
+    {
+      "id": "quiz-linux-016",
+      "question": "Quelle commande déplace ou renomme un fichier ?",
+      "answers": [
+        "mv",
+        "cp",
+        "rename -m",
+        "move"
+      ]
+    },
+    {
+      "id": "quiz-linux-017",
+      "question": "Quelle commande affiche le contenu d'un fichier ?",
+      "answers": [
+        "cat",
+        "echo",
+        "type",
+        "touch"
+      ]
+    },
+    {
+      "id": "quiz-linux-018",
+      "question": "Quelle commande crée un fichier vide ?",
+      "answers": [
+        "touch",
+        "mkdir",
+        "new",
+        "create"
+      ]
+    },
+    {
+      "id": "quiz-linux-019",
+      "question": "Que fait le pipe | ?",
+      "answers": [
+        "Envoie la sortie vers la commande suivante",
+        "Envoie la sortie vers un fichier",
+        "Lance la commande suivante en arrière-plan",
+        "Lance la suivante seulement si la première réussit"
+      ]
+    },
+    {
+      "id": "quiz-linux-020",
+      "question": "Quelle commande affiche le manuel d'une commande ?",
+      "answers": [
+        "man",
+        "doc",
+        "manual",
+        "which"
+      ]
+    },
+    {
+      "id": "quiz-linux-021",
+      "question": "Quelle commande termine un processus par son PID ?",
+      "answers": [
+        "kill",
+        "pkill",
+        "killall",
+        "stop"
+      ]
+    },
+    {
+      "id": "quiz-linux-022",
+      "question": "Quelle commande installe un paquet sur Debian/Ubuntu ?",
+      "answers": [
+        "apt install",
+        "yum install",
+        "pacman -S",
+        "brew install"
+      ]
+    },
+    {
+      "id": "quiz-linux-023",
+      "question": "Quelle commande affiche l'espace disque des partitions ?",
+      "answers": [
+        "df -h",
+        "du -h",
+        "free -h",
+        "ls -h"
+      ]
+    },
+    {
+      "id": "quiz-linux-024",
+      "question": "Quel est le dossier racine du système ?",
+      "answers": [
+        "/",
+        "~",
+        "/root",
+        "/home"
+      ]
+    },
+    {
+      "id": "quiz-linux-025",
+      "question": "Que fait ce script ?",
+      "code": "#!/bin/bash\necho \"Bonjour $1\"",
+      "answers": [
+        "Affiche Bonjour suivi du 1er argument",
+        "Affiche Bonjour suivi du nom du script",
+        "Affiche littéralement Bonjour $1",
+        "Affiche Bonjour suivi de tous les arguments"
+      ]
+    }
+  ]
+}

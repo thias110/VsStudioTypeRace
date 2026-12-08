@@ -1,0 +1,268 @@
+{
+  "id": "python",
+  "name": "Python",
+  "group": "langage",
+  "color": "#3776AB",
+  "questions": [
+    {
+      "id": "quiz-python-001",
+      "question": "Quelle fonction affiche du texte dans la console ?",
+      "answers": [
+        "print()",
+        "echo()",
+        "puts()",
+        "printf()"
+      ]
+    },
+    {
+      "id": "quiz-python-002",
+      "question": "Quel caractère commence un commentaire sur une ligne ?",
+      "answers": [
+        "#",
+        "//",
+        "--",
+        "/*"
+      ]
+    },
+    {
+      "id": "quiz-python-003",
+      "question": "Qu'affiche ce code ?",
+      "code": "print(len([1, 2, 3]))",
+      "answers": [
+        "3",
+        "2",
+        "4",
+        "[1, 2, 3]"
+      ]
+    },
+    {
+      "id": "quiz-python-004",
+      "question": "Quel mot-clé définit une fonction ?",
+      "answers": [
+        "def",
+        "function",
+        "func",
+        "fn"
+      ]
+    },
+    {
+      "id": "quiz-python-005",
+      "question": "Qu'affiche ce code ?",
+      "code": "print(type(3.0))",
+      "answers": [
+        "<class 'float'>",
+        "<class 'int'>",
+        "<class 'double'>",
+        "<class 'number'>"
+      ]
+    },
+    {
+      "id": "quiz-python-006",
+      "question": "Qu'affiche ce code ?",
+      "code": "print(\"abc\"[::-1])",
+      "answers": [
+        "cba",
+        "abc",
+        "c",
+        "ca"
+      ]
+    },
+    {
+      "id": "quiz-python-007",
+      "question": "Quelle structure de données est immuable ?",
+      "answers": [
+        "tuple",
+        "list",
+        "dict",
+        "set"
+      ]
+    },
+    {
+      "id": "quiz-python-008",
+      "question": "Que vaut cette expression ?",
+      "code": "2 ** 3",
+      "answers": [
+        "8",
+        "6",
+        "9",
+        "5"
+      ]
+    },
+    {
+      "id": "quiz-python-009",
+      "question": "Que vaut cette expression ?",
+      "code": "10 // 3",
+      "answers": [
+        "3",
+        "3.33",
+        "4",
+        "1"
+      ]
+    },
+    {
+      "id": "quiz-python-010",
+      "question": "Qu'affiche ce code ?",
+      "code": "print([x * x for x in range(3)])",
+      "answers": [
+        "[0, 1, 4]",
+        "[1, 4, 9]",
+        "[0, 1, 2]",
+        "[0, 2, 4]"
+      ]
+    },
+    {
+      "id": "quiz-python-011",
+      "question": "Comment Python délimite-t-il les blocs de code ?",
+      "answers": [
+        "Par l'indentation",
+        "Par des accolades { }",
+        "Par begin / end",
+        "Par des points-virgules"
+      ]
+    },
+    {
+      "id": "quiz-python-012",
+      "question": "Quelle méthode ajoute un élément à la fin d'une liste ?",
+      "answers": [
+        "append()",
+        "push()",
+        "add()",
+        "extend()"
+      ]
+    },
+    {
+      "id": "quiz-python-013",
+      "question": "En Python 3, quelle fonction lit une saisie de l'utilisateur ?",
+      "answers": [
+        "input()",
+        "scan()",
+        "raw_input()",
+        "readline()"
+      ]
+    },
+    {
+      "id": "quiz-python-014",
+      "question": "Qu'affiche ce code ?",
+      "code": "print(\"5\" + \"5\")",
+      "answers": [
+        "55",
+        "10",
+        "5 5",
+        "TypeError"
+      ]
+    },
+    {
+      "id": "quiz-python-015",
+      "question": "Comment convertir \"42\" en entier ?",
+      "answers": [
+        "int(\"42\")",
+        "parseInt(\"42\")",
+        "Integer(\"42\")",
+        "\"42\".to_i()"
+      ]
+    },
+    {
+      "id": "quiz-python-016",
+      "question": "Quel mot-clé attrape une exception ?",
+      "answers": [
+        "except",
+        "catch",
+        "rescue",
+        "finally"
+      ]
+    },
+    {
+      "id": "quiz-python-017",
+      "question": "Quelle structure stocke des paires clé/valeur ?",
+      "answers": [
+        "dict",
+        "list",
+        "tuple",
+        "set"
+      ]
+    },
+    {
+      "id": "quiz-python-018",
+      "question": "Qu'affiche ce code ?",
+      "code": "l = [1, 2, 3, 4]\nprint(l[0:2])",
+      "answers": [
+        "[1, 2]",
+        "[1, 2, 3]",
+        "[0, 1]",
+        "[2, 3]"
+      ]
+    },
+    {
+      "id": "quiz-python-019",
+      "question": "Quel mot-clé crée une classe ?",
+      "answers": [
+        "class",
+        "struct",
+        "def",
+        "object"
+      ]
+    },
+    {
+      "id": "quiz-python-020",
+      "question": "Quel est, par convention, le premier paramètre d'une méthode d'instance ?",
+      "answers": [
+        "self",
+        "this",
+        "cls",
+        "me"
+      ]
+    },
+    {
+      "id": "quiz-python-021",
+      "question": "Qu'affiche ce code ?",
+      "code": "for i in range(3):\n    print(i, end=\" \")",
+      "answers": [
+        "0 1 2",
+        "1 2 3",
+        "0 1 2 3",
+        "1 2"
+      ]
+    },
+    {
+      "id": "quiz-python-022",
+      "question": "Quelle valeur représente « rien » en Python ?",
+      "answers": [
+        "None",
+        "null",
+        "nil",
+        "NULL"
+      ]
+    },
+    {
+      "id": "quiz-python-023",
+      "question": "Que fait with open(\"f.txt\") as f: ?",
+      "answers": [
+        "Ouvre en lecture et ferme à la sortie du bloc",
+        "Ouvre en écriture et ferme à la sortie du bloc",
+        "Ouvre en lecture, à fermer avec f.close()",
+        "Ouvre en ajout et ferme à la fin du script"
+      ]
+    },
+    {
+      "id": "quiz-python-024",
+      "question": "Qu'affiche ce code ?",
+      "code": "print(3 in [1, 2, 3])",
+      "answers": [
+        "True",
+        "False",
+        "2",
+        "true"
+      ]
+    },
+    {
+      "id": "quiz-python-025",
+      "question": "Quel outil installe des paquets Python ?",
+      "answers": [
+        "pip",
+        "npm",
+        "pypi",
+        "gem"
+      ]
+    }
+  ]
+}

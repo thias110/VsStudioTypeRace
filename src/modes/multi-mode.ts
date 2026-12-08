@@ -1,13 +1,16 @@
-// Multiplayer page (#/multi): LAN races against friends. Name, rooms, ready, start lights,
-// one lane per player with a car that moves with their progress, live ranking, results.
+// Multiplayer page (#/multi): LAN races (or quiz games) against friends. Name, rooms, ready,
+// start lights, one lane per player with a car that moves with their progress, live ranking,
+// results; a quiz room shows the questions instead (multi-quiz.ts).
 // Needs the server of `npm run multi`; the rest of the app stays 100 % local.
 import { COMMAND_MODULES, SNIPPET_LANGUAGES } from '../data/schema.ts';
-import type { TypingItem } from '../data/schema.ts';
+import type { QuizCategory, TypingItem } from '../data/schema.ts';
+import { QUIZ_COUNTS, QUIZ_MODE_IDS } from '../engine/quiz.ts';
 import { MultiClient, RESUME_SECONDS, defaultSocketUrl } from '../net/client.ts';
 import type { ConnectionState } from '../net/client.ts';
 import { SampleBuffer, approach, emptyAnnounceState, raceAnnouncements } from '../net/live.ts';
 import type { AnnounceState } from '../net/live.ts';
 import {
+  DEFAULT_QUIZ_CONFIG,
   DEFAULT_RACE_CONFIG,
   FINISH_GRACE_MS,
   MAX_PLAYERS_PER_ROOM,
@@ -16,17 +19,20 @@ import {
   ROOM_NAME_MAX_LENGTH,
   STATE_INTERVAL_MS,
   familySources,
+  isQuizConfig,
   ordinal,
   sanitizeName,
 } from '../net/protocol.ts';
-import type { RaceConfig, RaceResultsPayload, RaceStatePayload, RacerView, RoomSummary, RoomView, ServerMessage } from '../net/protocol.ts';
-import { PHASE_LABELS, clockText, configLabel, graceText, placeLabel, resultVerdict, secondsLeft, startSignal } from '../net/race-view.ts';
+import type { QuizConfig, RaceConfig, RaceResultsPayload, RaceStatePayload, RacerView, RoomConfig, RoomSummary, RoomView, ServerMessage } from '../net/protocol.ts';
+import { clockText, configLabel, graceText, phaseLabel, placeLabel, resultVerdict, secondsLeft, startSignal } from '../net/race-view.ts';
 import type { TypingSession } from '../engine/typing.ts';
 import { repository } from '../storage/repository.ts';
 import type { TypingSessionResult, TypingSource } from '../storage/repository.ts';
 import { append, clear, formatPercent, formatSeconds, h, tableWrap } from '../ui/dom.ts';
 import type { Cleanup } from '../ui/dom.ts';
-import { SAVE_FAILED_MESSAGE, sourceLabel } from '../ui/labels.ts';
+import { QUIZ_MODE_LABELS, SAVE_FAILED_MESSAGE, sourceLabel } from '../ui/labels.ts';
+import { createMultiQuiz } from './multi-quiz.ts';
+import { categorySelect, quizChoiceName } from './quiz-mode.ts';
 import { createTypingEditor, typingResult } from './typing-editor.ts';
 
 /** Other players are drawn this far in the past, between two server states. */
@@ -124,7 +130,8 @@ function reducedMotion(): boolean {
 export function renderMultiMode(root: HTMLElement): Cleanup {
   const prefs = repository().getPreferences().multi ?? {};
   let name = prefs.name ?? '';
-  let draft: RaceConfig = { ...(prefs.config ?? DEFAULT_RACE_CONFIG) };
+  let draft: RoomConfig = { ...(prefs.config ?? DEFAULT_RACE_CONFIG) };
+  let quizCategories: QuizCategory[] = [];
   let client: MultiClient | null = null;
   let room: RoomView | null = null;
   let you = '';
@@ -185,6 +192,19 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
     results,
   );
 
+  const quiz = createMultiQuiz({
+    you: () => you,
+    send: (type, payload) => void client?.send(type, payload),
+    serverNow: () => client?.serverNow() ?? Date.now(),
+    categories: () => quizCategories,
+    config: () => (room && isQuizConfig(room.config) ? room.config : null),
+    isHost: () => room?.hostId === you,
+    isSpectator: () => room?.players.find((p) => p.id === you)?.spectator ?? false,
+    rematch: () => client?.send('race:rematch', {}),
+    leave: () => leaveRoom(),
+    say,
+  });
+
   clear(root);
   append(
     root,
@@ -192,7 +212,7 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
       'header',
       { class: 'mode-header' },
       h('h1', {}, 'Multijoueur'),
-      h('p', { class: 'intro' }, 'Course en réseau local contre tes amis : même texte, même départ, le premier arrivé gagne.'),
+      h('p', { class: 'intro' }, 'Course ou quiz en réseau local contre tes amis : même texte (ou mêmes questions), même départ, le meilleur gagne.'),
     ),
     status,
     errorBox,
@@ -200,8 +220,14 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
     lobbyView,
     roomView,
     raceView,
+    quiz.el,
     announcer,
   );
+
+  /** Name of a quiz category (or mix) for the room labels. */
+  function quizName(id: string): string {
+    return quizChoiceName(quizCategories, id);
+  }
 
   function say(text: string): void {
     if (!text) return;
@@ -229,7 +255,7 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
     if (state === 'closed') {
       append(
         status,
-        h('button', { type: 'button', onclick: () => connect() }, 'Réessayer'),
+        h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: () => connect() }, 'Réessayer'),
         h(
           'div',
           { class: 'multi-help' },
@@ -264,7 +290,7 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
   // ----- identity -----
   function renderIdentity(): void {
     clear(identity);
-    const input = h('input', { type: 'text', class: 'text-input', id: 'multi-name', maxlength: NAME_MAX_LENGTH, value: name, autocomplete: 'nickname', spellcheck: 'false' });
+    const input = h('input', { type: 'text', class: 'form-control text-input', id: 'multi-name', maxlength: NAME_MAX_LENGTH, value: name, autocomplete: 'nickname', spellcheck: 'false' });
     const submit = (e: Event) => {
       e.preventDefault();
       const clean = sanitizeName(input.value);
@@ -290,7 +316,7 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
         { class: 'toolbar name-form', onsubmit: submit },
         h('label', { for: 'multi-name' }, 'Ton pseudo'),
         input,
-        h('button', { type: 'submit', class: client ? '' : 'primary', disabled: inRoom }, client ? 'Changer de pseudo' : 'Se connecter'),
+        h('button', { type: 'submit', class: client ? 'btn btn-outline-ink' : 'btn btn-ink', disabled: inRoom }, client ? 'Changer de pseudo' : 'Se connecter'),
       ),
       inRoom ? h('p', { class: 'note' }, 'Pour changer de pseudo, quitte d\'abord le salon.') : null,
     );
@@ -298,23 +324,47 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
   }
 
   // ----- lobby: the rooms of the server -----
-  function configControls(config: RaceConfig, onChange: (c: RaceConfig) => void, disabled = false): HTMLElement {
+  /** Game of the room (race or quiz), then its settings. */
+  function configControls(config: RoomConfig, onChange: (c: RoomConfig) => void, disabled = false): HTMLElement {
+    const game = h(
+      'select',
+      { class: 'form-select w-auto', 'aria-label': 'Jeu', disabled },
+      h('option', { value: 'race', selected: !isQuizConfig(config) }, 'Course de frappe'),
+      h('option', { value: 'quiz', selected: isQuizConfig(config) }, 'Quiz'),
+    );
+    game.addEventListener('change', () => onChange(game.value === 'quiz' ? { ...DEFAULT_QUIZ_CONFIG } : { ...DEFAULT_RACE_CONFIG }));
+    return h('div', { class: 'toolbar', role: 'group', 'aria-label': 'Jeu du salon' }, game, isQuizConfig(config) ? quizControls(config, onChange, disabled) : raceControls(config, onChange, disabled));
+  }
+
+  function quizControls(config: QuizConfig, onChange: (c: QuizConfig) => void, disabled: boolean): HTMLElement {
+    const category = categorySelect(quizCategories, config.category, (v) => onChange({ ...config, category: v }), 'multi-quiz-category');
+    category.setAttribute('aria-label', 'Catégorie du quiz');
+    category.classList.add('w-auto');
+    category.disabled = disabled;
+    const mode = h('select', { class: 'form-select w-auto', 'aria-label': 'Mode du quiz', disabled }, ...QUIZ_MODE_IDS.map((m) => h('option', { value: m, selected: m === config.mode }, `${QUIZ_MODE_LABELS[m].name} (${QUIZ_MODE_LABELS[m].rule})`)));
+    const count = h('select', { class: 'form-select w-auto', 'aria-label': 'Nombre de questions', disabled }, ...QUIZ_COUNTS.map((n) => h('option', { value: String(n), selected: n === config.count }, `${n} questions`)));
+    mode.addEventListener('change', () => onChange({ ...config, mode: mode.value as QuizConfig['mode'] }));
+    count.addEventListener('change', () => onChange({ ...config, count: Number(count.value) }));
+    return h('span', { class: 'toolbar', role: 'group', 'aria-label': 'Questions du quiz' }, category, mode, count);
+  }
+
+  function raceControls(config: RaceConfig, onChange: (c: RaceConfig) => void, disabled: boolean): HTMLElement {
     const sources = familySources(config.family);
     const family = h(
       'select',
-      { 'aria-label': 'Type de texte', disabled },
+      { class: 'form-select w-auto', 'aria-label': 'Type de texte', disabled },
       h('option', { value: 'code', selected: config.family === 'code' }, 'Extraits de code'),
       h('option', { value: 'commands', selected: config.family === 'commands' }, 'Commandes'),
     );
     const source = h(
       'select',
-      { 'aria-label': config.family === 'code' ? 'Langage' : 'Module', disabled },
+      { class: 'form-select w-auto', 'aria-label': config.family === 'code' ? 'Langage' : 'Module', disabled },
       h('option', { value: 'all' }, config.family === 'code' ? 'Tous les langages' : 'Tous les modules'),
       ...sources.map((s) => h('option', { value: s, selected: s === config.source }, sourceLabel(s))),
     );
     const difficulty = h(
       'select',
-      { 'aria-label': 'Longueur', disabled },
+      { class: 'form-select w-auto', 'aria-label': 'Longueur', disabled },
       h('option', { value: '1', selected: config.difficulty === '1' }, 'Courts'),
       h('option', { value: '2', selected: config.difficulty === '2' }, 'Moyens'),
       h('option', { value: '3', selected: config.difficulty === '3' }, 'Longs'),
@@ -345,7 +395,7 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
     // The room name being typed survives the refresh of the list.
     const typedName = lobbyView.querySelector<HTMLInputElement>('#room-name')?.value;
     clear(lobbyView);
-    const roomName = h('input', { type: 'text', class: 'text-input', id: 'room-name', maxlength: ROOM_NAME_MAX_LENGTH, value: typedName ?? `Salon de ${name}` });
+    const roomName = h('input', { type: 'text', class: 'form-control text-input', id: 'room-name', maxlength: ROOM_NAME_MAX_LENGTH, value: typedName ?? `Salon de ${name}` });
     append(
       lobbyView,
       h('h2', {}, 'Salons ouverts'),
@@ -359,10 +409,10 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
                 {},
                 h('div', { class: 'room-card-text' },
                   h('strong', {}, r.name),
-                  h('span', { class: 'note' }, configLabel(r.config)),
-                  h('span', { class: 'note' }, `${PHASE_LABELS[r.phase]}${r.phase === 'countdown' || r.phase === 'racing' ? ' (tu entrerais en spectateur)' : ''}, ${r.players} / ${r.maxPlayers} joueurs`),
+                  h('span', { class: 'note' }, configLabel(r.config, quizName)),
+                  h('span', { class: 'note' }, `${phaseLabel(r.phase, r.config)}${r.phase === 'countdown' || r.phase === 'racing' ? ' (tu entrerais en spectateur)' : ''}, ${r.players} / ${r.maxPlayers} joueurs`),
                 ),
-                h('button', { type: 'button', disabled: r.players >= r.maxPlayers, onclick: () => client?.send('room:join', { roomId: r.id }), 'aria-label': r.players >= r.maxPlayers ? `${r.name} : salon plein` : `Rejoindre ${r.name}` }, r.players >= r.maxPlayers ? 'Plein' : 'Rejoindre'),
+                h('button', { class: 'btn btn-outline-ink', type: 'button', disabled: r.players >= r.maxPlayers, onclick: () => client?.send('room:join', { roomId: r.id }), 'aria-label': r.players >= r.maxPlayers ? `${r.name} : salon plein` : `Rejoindre ${r.name}` }, r.players >= r.maxPlayers ? 'Plein' : 'Rejoindre'),
               ),
             ),
           )
@@ -390,8 +440,8 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
           repository().setPreferences({ multi: { name, config: draft } });
           renderLobby();
         }),
-        h('p', { class: 'note' }, `Jusqu'à ${MAX_PLAYERS_PER_ROOM} joueurs par salon. Les raccourcis ne se jouent pas en course.`),
-        h('div', { class: 'toolbar' }, h('button', { type: 'submit', class: 'primary' }, 'Créer le salon')),
+        h('p', { class: 'note' }, `Jusqu'à ${MAX_PLAYERS_PER_ROOM} joueurs par salon. Les raccourcis ne se jouent pas en course. En quiz, le serveur chronomètre les réponses.`),
+        h('div', { class: 'toolbar' }, h('button', { type: 'submit', class: 'btn btn-ink' }, 'Créer le salon')),
       ),
     );
   }
@@ -434,21 +484,21 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
     clear(roomView);
     const startReason = racers.length < MIN_PLAYERS_TO_START ? `Il faut au moins ${MIN_PLAYERS_TO_START} joueurs connectés.` : !allReady ? 'Tous les joueurs doivent être prêts.' : '';
     const others = r.players.filter((p) => p.id !== you && p.connected);
-    const giveSelect = h('select', { 'aria-label': 'Joueur qui devient maître du salon' }, ...others.map((p) => h('option', { value: p.id }, p.name)));
+    const giveSelect = h('select', { class: 'form-select w-auto', 'aria-label': 'Joueur qui devient maître du salon' }, ...others.map((p) => h('option', { value: p.id }, p.name)));
     if (!inLobby) {
       // During the race the track and the ranking show the players: the panel shrinks to one line.
       roomView.classList.add('compact');
       append(
         roomView,
-        h('div', { class: 'room-head' }, h('h2', { id: 'room-title', tabindex: '-1' }, r.name), h('span', { class: 'badge' }, PHASE_LABELS[r.phase]), h('span', { class: 'note' }, configLabel(r.config)), h('button', { type: 'button', class: 'room-leave', onclick: leaveRoom }, 'Quitter le salon')),
+        h('div', { class: 'room-head' }, h('h2', { id: 'room-title', tabindex: '-1' }, r.name), h('span', { class: 'badge' }, phaseLabel(r.phase, r.config)), h('span', { class: 'note' }, configLabel(r.config, quizName)), h('button', { type: 'button', class: 'btn btn-outline-ink room-leave', onclick: leaveRoom }, 'Quitter le salon')),
       );
       return;
     }
     roomView.classList.remove('compact');
     append(
       roomView,
-      h('div', { class: 'room-head' }, h('h2', { id: 'room-title', tabindex: '-1' }, r.name), h('span', { class: 'badge' }, PHASE_LABELS[r.phase])),
-      h('p', { class: 'note' }, configLabel(r.config)),
+      h('div', { class: 'room-head' }, h('h2', { id: 'room-title', tabindex: '-1' }, r.name), h('span', { class: 'badge' }, phaseLabel(r.phase, r.config))),
+      h('p', { class: 'note' }, configLabel(r.config, quizName)),
       h(
         'ul',
         { class: 'player-list', 'aria-label': 'Joueurs du salon' },
@@ -465,23 +515,23 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
         ),
       ),
       inLobby && host
-        ? details('room-config', 'Changer le texte de la course', configControls(r.config, (c) => client?.send('room:config', { config: c })))
+        ? details('room-config', isQuizConfig(r.config) ? 'Changer le jeu ou les questions' : 'Changer le jeu ou le texte de la course', configControls(r.config, (c) => client?.send('room:config', { config: c })))
         : null,
       inLobby
         ? h(
             'div',
             { class: 'toolbar' },
             me && !me.spectator
-              ? h('button', { type: 'button', class: me.ready ? '' : 'primary', 'aria-pressed': me.ready ? 'true' : 'false', onclick: () => client?.send('player:ready', { ready: !me.ready }) }, me.ready ? 'Prêt (annuler)' : 'Je suis prêt')
+              ? h('button', { type: 'button', class: me.ready ? 'btn btn-outline-ink' : 'btn btn-ink', 'aria-pressed': me.ready ? 'true' : 'false', onclick: () => client?.send('player:ready', { ready: !me.ready }) }, me.ready ? 'Prêt (annuler)' : 'Je suis prêt')
               : null,
-            host ? h('button', { type: 'button', class: allReady ? 'primary' : '', disabled: !allReady, onclick: () => client?.send('race:start', {}) }, 'Lancer la course') : null,
-            h('button', { type: 'button', onclick: leaveRoom }, 'Quitter le salon'),
+            host ? h('button', { type: 'button', class: allReady ? 'btn btn-ink' : 'btn btn-outline-ink', disabled: !allReady, onclick: () => client?.send('race:start', {}) }, isQuizConfig(r.config) ? 'Lancer le quiz' : 'Lancer la course') : null,
+            h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: leaveRoom }, 'Quitter le salon'),
           )
-        : h('div', { class: 'toolbar' }, h('button', { type: 'button', onclick: leaveRoom }, 'Quitter le salon')),
+        : h('div', { class: 'toolbar' }, h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: leaveRoom }, 'Quitter le salon')),
       inLobby && host && startReason ? h('p', { class: 'note' }, startReason) : null,
-      inLobby && !host ? h('p', { class: 'note' }, 'Le maître du salon lance la course quand tout le monde est prêt.') : null,
+      inLobby && !host ? h('p', { class: 'note' }, `Le maître du salon lance ${isQuizConfig(r.config) ? 'le quiz' : 'la course'} quand tout le monde est prêt.`) : null,
       host && others.length
-        ? details('room-host', 'Donner la main à un autre joueur', h('div', { class: 'toolbar' }, giveSelect, h('button', { type: 'button', onclick: () => client?.send('room:host', { playerId: giveSelect.value }) }, 'Le faire maître du salon')))
+        ? details('room-host', 'Donner la main à un autre joueur', h('div', { class: 'toolbar' }, giveSelect, h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: () => client?.send('room:host', { playerId: giveSelect.value }) }, 'Le faire maître du salon')))
         : null,
     );
   }
@@ -542,7 +592,8 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
     signalText.textContent = '';
     renderAll();
     if (!spectator) {
-      const item = await findItem(room?.config ?? DEFAULT_RACE_CONFIG, p.itemId);
+      const config = room && !isQuizConfig(room.config) ? room.config : DEFAULT_RACE_CONFIG;
+      const item = await findItem(config, p.itemId);
       if (race !== current) return;
       if (!item || item.code.length !== p.length) {
         current.spectator = true;
@@ -688,8 +739,8 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
       h(
         'div',
         { class: 'toolbar' },
-        host ? h('button', { type: 'button', class: 'primary', onclick: () => client?.send('race:rematch', {}) }, 'Revanche (retour au salon)') : h('p', { class: 'note' }, 'Le maître du salon peut proposer une revanche.'),
-        h('button', { type: 'button', onclick: leaveRoom }, 'Quitter le salon'),
+        host ? h('button', { type: 'button', class: 'btn btn-ink', onclick: () => client?.send('race:rematch', {}) }, 'Revanche (retour au salon)') : h('p', { class: 'note' }, 'Le maître du salon peut proposer une revanche.'),
+        h('button', { class: 'btn btn-outline-ink', type: 'button', onclick: leaveRoom }, 'Quitter le salon'),
       ),
     );
   }
@@ -805,6 +856,7 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
         you = m.payload.you;
         if (!room) stopRace();
         else if (room.phase === 'lobby' && race) stopRace();
+        if (!room || room.phase === 'lobby' || (quiz.gameId !== null && room.raceId !== quiz.gameId)) quiz.reset();
         if (before?.id !== room?.id) showError('');
         renderAll();
         if (!before && room) roomView.querySelector<HTMLElement>('#room-title')?.focus();
@@ -822,6 +874,28 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
         return;
       case 'race:results':
         onResults(m.payload);
+        return;
+      case 'quiz:start':
+        stopRace();
+        quiz.start(m.payload);
+        renderAll();
+        return;
+      case 'quiz:question':
+        quiz.question(m.payload);
+        renderAll();
+        return;
+      case 'quiz:answered':
+        quiz.answered(m.payload);
+        return;
+      case 'quiz:joker_result':
+        quiz.joker(m.payload);
+        return;
+      case 'quiz:reveal':
+        quiz.reveal(m.payload);
+        return;
+      case 'quiz:end':
+        quiz.end(m.payload);
+        renderAll();
         return;
       case 'error':
         showError(m.payload.message);
@@ -845,6 +919,15 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
     identity.hidden = room !== null;
   }
 
+  void repository()
+    .listQuizCategories()
+    .then((list) => {
+      if (destroyed) return;
+      quizCategories = list;
+      renderLobby();
+      renderRoom();
+    });
+
   renderStatus('idle');
   renderIdentity();
   if (name) connect();
@@ -855,6 +938,7 @@ export function renderMultiMode(root: HTMLElement): Cleanup {
     window.clearInterval(listTimer);
     if (room) client?.send('room:leave', {});
     stopRace();
+    quiz.destroy();
     client?.close();
     editor.destroy();
   };

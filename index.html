@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="dark" data-bs-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,16 +8,22 @@
   </head>
   <body>
     <a class="skip-link" href="#app" id="skip-link">Aller au contenu principal</a>
-    <nav class="topnav" aria-label="Navigation principale">
-      <a class="brand" href="#/code" aria-label="VsStudioTypeRace, accueil"><span class="mark" aria-hidden="true"></span>VsStudioTypeRace</a>
-      <a href="#/code" data-route="code">Code</a>
-      <a href="#/commands" data-route="commands">Commandes</a>
-      <a href="#/tutorials" data-route="tutorials">Tutoriels</a>
-      <a href="#/shortcuts" data-route="shortcuts">Raccourcis</a>
-      <a href="#/exam" data-route="exam">Examen</a>
-      <a href="#/multi" data-route="multi">Multijoueur</a>
-      <a href="#/stats" data-route="stats">Statistiques</a>
-      <button type="button" class="theme-toggle" id="theme-toggle"></button>
+    <nav class="topnav navbar navbar-expand-lg" aria-label="Navigation principale">
+      <a class="brand navbar-brand" href="#/code" aria-label="VsStudioTypeRace, accueil"><span class="mark" aria-hidden="true"></span>VsStudioTypeRace</a>
+      <button type="button" class="btn btn-outline-ink nav-toggle d-lg-none" id="nav-toggle" aria-controls="nav-links" aria-expanded="false">Menu</button>
+      <div class="collapse navbar-collapse" id="nav-links">
+        <div class="navbar-nav">
+          <a class="nav-link" href="#/code" data-route="code">Code</a>
+          <a class="nav-link" href="#/commands" data-route="commands">Commandes</a>
+          <a class="nav-link" href="#/tutorials" data-route="tutorials">Tutoriels</a>
+          <a class="nav-link" href="#/shortcuts" data-route="shortcuts">Raccourcis</a>
+          <a class="nav-link" href="#/exam" data-route="exam">Examen</a>
+          <a class="nav-link" href="#/quiz" data-route="quiz">Quiz</a>
+          <a class="nav-link" href="#/multi" data-route="multi">Multijoueur</a>
+          <a class="nav-link" href="#/stats" data-route="stats">Statistiques</a>
+        </div>
+        <button type="button" class="btn btn-outline-ink btn-sm theme-toggle" id="theme-toggle"></button>
+      </div>
     </nav>
     <main id="app" tabindex="-1"></main>
     <script type="module" src="/src/main.ts"></script>

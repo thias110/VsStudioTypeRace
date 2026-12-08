@@ -1,0 +1,189 @@
+{
+  "id": "m245",
+  "name": "M245 — Lean, Lean Canvas & Personas",
+  "group": "cfpt",
+  "color": "#d946ef",
+  "badge": "M245",
+  "questions": [
+    {
+      "id": "quiz-m245-001",
+      "question": "Combien de blocs comporte un Lean Canvas ?",
+      "answers": [
+        "9",
+        "4",
+        "6",
+        "12"
+      ]
+    },
+    {
+      "id": "quiz-m245-002",
+      "question": "Lequel de ces blocs fait partie du Lean Canvas ?",
+      "answers": [
+        "Avantage déloyal",
+        "Partenaires clés",
+        "Activités clés",
+        "Ressources clés"
+      ]
+    },
+    {
+      "id": "quiz-m245-003",
+      "question": "Dans un Lean Canvas, que décrit le bloc « Problème » ?",
+      "answers": [
+        "Les problèmes majeurs des clients ciblés",
+        "Les risques techniques du projet de l'équipe",
+        "Les points faibles des concurrents directs",
+        "Les bugs connus de la version actuelle"
+      ]
+    },
+    {
+      "id": "quiz-m245-004",
+      "question": "Que décrit la « proposition de valeur unique » ?",
+      "answers": [
+        "Ce qui rend le produit différent et désirable",
+        "Le prix de vente unique fixé pour le produit",
+        "La fonctionnalité technique la plus complexe",
+        "L'avantage impossible à copier par la concurrence"
+      ]
+    },
+    {
+      "id": "quiz-m245-005",
+      "question": "Dans un Lean Canvas, le bloc « Segments de clients » indique :",
+      "answers": [
+        "Les clients ciblés, dont les early adopters",
+        "Les partenaires et fournisseurs clés",
+        "Les canaux utilisés pour atteindre les clients",
+        "Les concurrents présents sur le marché"
+      ]
+    },
+    {
+      "id": "quiz-m245-006",
+      "question": "Quels blocs du Lean Canvas parlent d'argent ?",
+      "answers": [
+        "Flux de revenus et Structure de coûts",
+        "Proposition de valeur et Solution",
+        "Indicateurs clés et Proposition de valeur",
+        "Canaux et Segments de clients"
+      ]
+    },
+    {
+      "id": "quiz-m245-007",
+      "question": "Qu'est-ce qu'un persona ?",
+      "answers": [
+        "Un utilisateur type fictif mais réaliste",
+        "Un vrai client interviewé, avec ses coordonnées",
+        "Une phrase « En tant que…, je veux… »",
+        "Le représentant du client dans l'équipe"
+      ]
+    },
+    {
+      "id": "quiz-m245-008",
+      "question": "Qu'indique-t-on typiquement sur une fiche persona ?",
+      "answers": [
+        "Âge, contexte, objectifs et frustrations",
+        "Fonctionnalités, priorités et estimations",
+        "Budget, délais et ressources du projet",
+        "Nom, mot de passe et rôle dans l'appli"
+      ]
+    },
+    {
+      "id": "quiz-m245-009",
+      "question": "À quoi sert un persona dans un projet ?",
+      "answers": [
+        "Garder les besoins des utilisateurs en tête",
+        "Remplacer les tests avec de vrais utilisateurs",
+        "Définir les tâches techniques du sprint",
+        "Estimer le prix de vente du produit"
+      ]
+    },
+    {
+      "id": "quiz-m245-010",
+      "question": "Qu'est-ce qu'un MVP (Minimum Viable Product) ?",
+      "answers": [
+        "La plus petite version testable par de vrais clients",
+        "Une maquette non fonctionnelle pour valider le design",
+        "La version complète, mais avec moins de tests",
+        "Le prototype papier montré aux investisseurs"
+      ]
+    },
+    {
+      "id": "quiz-m245-011",
+      "question": "Quel est le cycle de base de la démarche Lean Startup ?",
+      "answers": [
+        "Construire → Mesurer → Apprendre",
+        "Mesurer → Construire → Apprendre",
+        "Planifier → Construire → Livrer",
+        "Apprendre → Planifier → Construire"
+      ]
+    },
+    {
+      "id": "quiz-m245-012",
+      "question": "Quel est l'objectif principal du Lean ?",
+      "answers": [
+        "Plus de valeur client, moins de gaspillage",
+        "Plus de production, moins de coût unitaire",
+        "Plus de contrôle, moins d'autonomie d'équipe",
+        "Plus de stock, moins de ruptures"
+      ]
+    },
+    {
+      "id": "quiz-m245-013",
+      "question": "Comment appelle-t-on le gaspillage en Lean (terme japonais) ?",
+      "answers": [
+        "Muda",
+        "Kaizen",
+        "Kanban",
+        "Gemba"
+      ]
+    },
+    {
+      "id": "quiz-m245-014",
+      "question": "Que signifie Kaizen ?",
+      "answers": [
+        "L'amélioration continue",
+        "La production à flux tiré",
+        "Le tableau visuel des tâches",
+        "L'élimination des gaspillages"
+      ]
+    },
+    {
+      "id": "quiz-m245-015",
+      "question": "Lequel de ces éléments est un gaspillage selon le Lean ?",
+      "answers": [
+        "Les temps d'attente",
+        "La standardisation",
+        "Le travail en flux tiré",
+        "Le contrôle visuel"
+      ]
+    },
+    {
+      "id": "quiz-m245-016",
+      "question": "Qu'est-ce qu'un tableau Kanban ?",
+      "answers": [
+        "Un tableau visuel du flux des tâches",
+        "Un planning fixe des tâches sur un mois",
+        "Une liste priorisée des user stories",
+        "Un diagramme de Gantt des étapes"
+      ]
+    },
+    {
+      "id": "quiz-m245-017",
+      "question": "De quelle entreprise vient historiquement le Lean ?",
+      "answers": [
+        "Toyota",
+        "Ford",
+        "Honda",
+        "Motorola"
+      ]
+    },
+    {
+      "id": "quiz-m245-018",
+      "question": "Que signifie le principe « juste-à-temps » ?",
+      "answers": [
+        "Produire ce qui est demandé, quand c'est demandé",
+        "Produire à l'avance pour ne jamais être en retard",
+        "Produire en grande série pour réduire les coûts",
+        "Livrer chaque tâche à la date du planning"
+      ]
+    }
+  ]
+}

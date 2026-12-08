@@ -1,0 +1,179 @@
+{
+  "id": "agui",
+  "name": "AGUI — Interfaces graphiques & prototypage",
+  "group": "cfpt",
+  "color": "#f43f5e",
+  "badge": "AGUI",
+  "questions": [
+    {
+      "id": "quiz-agui-001",
+      "question": "Quelle est la différence principale entre un wireframe et un prototype ?",
+      "answers": [
+        "Le prototype est cliquable, le wireframe est statique",
+        "Le wireframe est interactif, le prototype est statique",
+        "Le prototype est le code final, le wireframe un croquis",
+        "Le wireframe fixe les couleurs, le prototype la structure"
+      ]
+    },
+    {
+      "id": "quiz-agui-002",
+      "question": "Que décrit surtout un wireframe ?",
+      "answers": [
+        "La structure et la disposition des éléments",
+        "Les couleurs, polices et images définitives",
+        "Les enchaînements cliquables entre les écrans",
+        "Le rendu graphique final validé par le client"
+      ]
+    },
+    {
+      "id": "quiz-agui-003",
+      "question": "Quel outil est couramment utilisé pour réaliser une maquette / un prototype d'interface ?",
+      "answers": [
+        "Figma",
+        "Postman",
+        "Power BI",
+        "Jira"
+      ]
+    },
+    {
+      "id": "quiz-agui-004",
+      "question": "Quelle est la différence entre UI et UX ?",
+      "answers": [
+        "UI = l'aspect visuel, UX = le ressenti global d'utilisation",
+        "UI = l'expérience globale, UX = l'aspect visuel des écrans",
+        "UI = le code du front-end, UX = le code du back-end",
+        "UI = la maquette statique, UX = le prototype cliquable"
+      ]
+    },
+    {
+      "id": "quiz-agui-005",
+      "question": "Pour garantir la lisibilité d'un texte, il faut surtout :",
+      "answers": [
+        "Un contraste suffisant entre texte et fond",
+        "Des couleurs vives pour le texte et le fond",
+        "Un texte tout en majuscules pour le relief",
+        "Une police décorative pour capter l'attention"
+      ]
+    },
+    {
+      "id": "quiz-agui-006",
+      "question": "Que dit la règle de couleur « 60-30-10 » ?",
+      "answers": [
+        "60 % dominante, 30 % secondaire, 10 % accent",
+        "60 % accent, 30 % secondaire, 10 % dominante",
+        "60 % texte, 30 % images, 10 % espace vide",
+        "60 % fond, 30 % texte, 10 % bordures"
+      ]
+    },
+    {
+      "id": "quiz-agui-007",
+      "question": "À quoi sert une couleur d'accent dans une charte graphique ?",
+      "answers": [
+        "Faire ressortir les actions clés",
+        "Servir de couleur de fond principale",
+        "Remplacer la couleur du texte courant",
+        "Colorer de façon égale tous les boutons"
+      ]
+    },
+    {
+      "id": "quiz-agui-008",
+      "question": "Pourquoi garder une interface cohérente (mêmes boutons, mêmes couleurs partout) ?",
+      "answers": [
+        "L'utilisateur garde ses repères partout",
+        "L'application consomme moins de mémoire à l'exécution",
+        "Le designer n'a plus besoin de faire de wireframes",
+        "Les tests utilisateurs deviennent inutiles"
+      ]
+    },
+    {
+      "id": "quiz-agui-009",
+      "question": "Selon le principe de proximité (Gestalt), des éléments placés proches les uns des autres sont perçus comme :",
+      "answers": [
+        "Faisant partie d'un même groupe",
+        "Plus importants que les éléments isolés",
+        "Indépendants les uns des autres",
+        "Ordonnés selon leur taille"
+      ]
+    },
+    {
+      "id": "quiz-agui-010",
+      "question": "Qu'est-ce que le « feedback » dans une interface ?",
+      "answers": [
+        "Une réaction visible du système à une action",
+        "Un formulaire où l'utilisateur donne son avis",
+        "Une aide affichée avant toute action",
+        "Un message de bienvenue au démarrage"
+      ]
+    },
+    {
+      "id": "quiz-agui-011",
+      "question": "Qu'est-ce que la hiérarchie visuelle ?",
+      "answers": [
+        "Guider l'œil vers l'essentiel par le contraste",
+        "Aligner tous les éléments sur une grille régulière",
+        "Donner la même importance visuelle à chaque élément",
+        "Ordonner les menus du plus utilisé au moins utilisé"
+      ]
+    },
+    {
+      "id": "quiz-agui-012",
+      "question": "Quel type de police est généralement conseillé pour du texte à l'écran ?",
+      "answers": [
+        "Une police sans-serif simple",
+        "Une police serif à empattements fins",
+        "Une police manuscrite élégante",
+        "Une police condensée en italique"
+      ]
+    },
+    {
+      "id": "quiz-agui-013",
+      "question": "Qu'est-ce qu'un prototype « basse fidélité » ?",
+      "answers": [
+        "Une esquisse sommaire pour tester une idée",
+        "Une maquette aux couleurs et polices finales",
+        "Un prototype cliquable avec animations",
+        "Une version bêta testée par les clients"
+      ]
+    },
+    {
+      "id": "quiz-agui-014",
+      "question": "Pourquoi faire tester un prototype par des utilisateurs avant de coder ?",
+      "answers": [
+        "Trouver les défauts d'ergonomie au plus tôt",
+        "Valider le choix du langage de programmation",
+        "Mesurer les performances réelles du serveur",
+        "Remplacer la phase de tests unitaires du code"
+      ]
+    },
+    {
+      "id": "quiz-agui-015",
+      "question": "Qu'est-ce que l'affordance d'un élément d'interface ?",
+      "answers": [
+        "Sa capacité à suggérer son mode d'utilisation",
+        "Sa capacité à s'adapter à toutes les tailles d'écran",
+        "Sa conformité aux normes d'accessibilité",
+        "Sa cohérence avec le reste de la charte"
+      ]
+    },
+    {
+      "id": "quiz-agui-016",
+      "question": "Dans une interface, un bouton d'action principal doit être :",
+      "answers": [
+        "Bien visible et facile à identifier",
+        "Discret pour ne pas distraire l'utilisateur",
+        "De la même couleur que les autres boutons",
+        "Placé dans un menu déroulant"
+      ]
+    },
+    {
+      "id": "quiz-agui-017",
+      "question": "Quelle pratique améliore l'accessibilité d'une interface ?",
+      "answers": [
+        "Doubler la couleur par un texte ou une icône",
+        "Remplacer les libellés des champs par des placeholders",
+        "Utiliser du gris clair pour un rendu épuré",
+        "Afficher les erreurs uniquement en rouge"
+      ]
+    }
+  ]
+}

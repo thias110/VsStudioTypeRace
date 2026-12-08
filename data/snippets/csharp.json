@@ -992,5 +992,226 @@
       "json"
     ],
     "code": "var options = new JsonSerializerOptions { WriteIndented = true };\nvar scores = new Dictionary<string, int> { [\"Ana\"] = 12, [\"Bob\"] = 9 };\n\nawait File.WriteAllTextAsync(\"scores.json\", JsonSerializer.Serialize(scores, options));\n\nstring contenu = await File.ReadAllTextAsync(\"scores.json\");\nvar relu = JsonSerializer.Deserialize<Dictionary<string, int>>(contenu);\nConsole.WriteLine(relu?[\"Ana\"]);"
+  },
+  {
+    "id": "csharp-ecole-m165-observer",
+    "language": "csharp",
+    "title": "Pattern Observer : IObserver et Sujet (M165)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m165",
+      "observer",
+      "interface"
+    ],
+    "code": "public interface IObserver\n{\n    void UpdateData();\n}\n\npublic class Sujet\n{\n    private readonly List<IObserver> _observers = new();\n\n    public void Attach(IObserver observer)\n    {\n        _observers.Add(observer);\n    }\n    public void Detach(IObserver observer)\n    {\n        _observers.Remove(observer);\n    }\n    public void Notify()\n    {\n        foreach (var item in _observers)\n        {\n            item.UpdateData();\n        }\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-aprog-bibliotheque-1",
+    "language": "csharp",
+    "title": "Bibliotheque : liste et evenement de mise a jour (aprog)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aprog",
+      "event",
+      "liste"
+    ],
+    "code": "namespace BIBLIOTHEQUE\n{\n    /// <summary>\n    /// Une classe qui represent une Bibliotheque ici on stocke des livre\n    /// </summary>\n    public class Bibliotheque\n    {\n        public event EventHandler<EventArgs> BibliothequeChanged;\n        private List<Livre> _listLivre;\n\n        public List<Livre> ListLivre { get => _listLivre; }\n\n        public Bibliotheque()\n        {\n            _listLivre = new List<Livre>();\n        }\n\n        /// <summary>\n        ///\n        /// </summary>\n        private void EventFire() {\n            BibliothequeChanged?.Invoke(this, EventArgs.Empty);\n        }"
+  },
+  {
+    "id": "csharp-ecole-aprog-bibliotheque-2",
+    "language": "csharp",
+    "title": "Bibliotheque : ajouter et supprimer un livre (aprog)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aprog",
+      "event",
+      "liste"
+    ],
+    "code": "        /// <summary>\n        ///\n        /// </summary>\n        /// <param name=\"livre\"></param>\n        /// <returns></returns>\n        /// <exception cref=\"Exception\"></exception>\n        public Livre AjouterLivre(Livre livre)\n        {\n            _listLivre.Add(livre);\n            EventFire();\n            return livre;\n        }\n\n        /// <summary>\n        ///\n        /// </summary>\n        /// <param name=\"livre\"></param>\n        public void SupprimerLivre(Livre livre)\n        {\n            _listLivre.Remove(livre);\n            EventFire();\n        }"
+  },
+  {
+    "id": "csharp-ecole-aprog-bibliotheque-3",
+    "language": "csharp",
+    "title": "Bibliotheque : emprunter un livre (aprog)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aprog",
+      "event",
+      "exception"
+    ],
+    "code": "        /// <summary>\n        ///\n        /// </summary>\n        /// <param name=\"livre\"></param>\n        /// <exception cref=\"Exception\"></exception>\n        public void EmprunterLivre(Livre livre)\n        {\n            if (livre.Emprunter == true)\n            {\n                throw new Exception($\"le livre ({livre}) est deja emprunter!\");\n            }\n            livre.Emprunter = true;\n            EventFire();\n            Console.WriteLine(\"Livre emprunter!\");\n        }"
+  },
+  {
+    "id": "csharp-ecole-aprog-bibliotheque-4",
+    "language": "csharp",
+    "title": "Bibliotheque : rendre un livre (aprog)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aprog",
+      "event",
+      "exception"
+    ],
+    "code": "        /// <summary>\n        ///\n        /// </summary>\n        /// <param name=\"livre\"></param>\n        /// <exception cref=\"Exception\"></exception>\n        public void RendreLivre(Livre livre)\n        {\n            if (livre.Emprunter == false)\n            {\n                throw new Exception($\"le livre ({livre}) n'est pas emprunter!\");\n            }\n            livre.Emprunter = false;\n            EventFire();\n            Console.WriteLine(\"Livre rendu!\");\n        }\n\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-aprog-livre-1",
+    "language": "csharp",
+    "title": "Classe Livre : champs et constructeur valide (aprog)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aprog",
+      "classe",
+      "exception"
+    ],
+    "code": "namespace BIBLIOTHEQUE\n{\n    /// <summary>\n    /// Une classe livre qui represente un livre il stock les information d'un livre\n    /// l'etat dun livre\n    /// </summary>\n    public class Livre\n    {\n        private string _titre;\n        private int _anneePublication;\n        private string _auteur;\n        private bool emprunter;\n\n        public bool Emprunter { get => emprunter; set { emprunter = value; } }\n        public Livre(string titre, int anneePublication ,string auteur)\n        {\n\n            // Verification des paramettre\n            if (titre == null ||titre == \"\")\n            {\n                throw new Exception(\"Vous devez mettre un titre a cette livre c'est oubligatoir!\");\n            }\n            if (auteur == null || auteur == \"\")\n            {\n                throw new Exception(\"Vous devez mettre un auteur a cette livre c'est oubligatoir!\");\n            }"
+  },
+  {
+    "id": "csharp-ecole-aprog-livre-2",
+    "language": "csharp",
+    "title": "Classe Livre : affectation et ToString (aprog)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aprog",
+      "classe",
+      "tostring"
+    ],
+    "code": "            //if (anneePublication < 0)\n            //{\n            //    throw new Exception(\"annee de publication doit etre plus grand que 0\");\n            //}\n\n            // assignier les valeurs\n            _anneePublication = anneePublication;\n            _titre = titre;\n            _auteur = auteur;\n        }\n\n        /// <summary>\n        /// les information du livre surrement :\n        /// \"Titre: ..., auteur: ..., anneeDePublication: ..., isbn:...\"\n        /// </summary>\n        /// <returns>string</returns>\n        public override string ToString()\n        {\n            string disponibilite = !Emprunter ? \"libre\" : \"emprunte\";\n\n            return $\"Titre: {_titre}, auteur: {_auteur}, \"\n                + $\"anneeDePublication: {_anneePublication}, disponibilite: {disponibilite}\";\n        }\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-aprog-employe",
+    "language": "csharp",
+    "title": "Classe abstraite Employe (aprog)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aprog",
+      "abstract",
+      "heritage"
+    ],
+    "code": "namespace ressourceHumaines\n{\n    public abstract class Employe\n    {\n        public int Id { get; }\n        public string Nom { get; }\n\n        protected Employe(int id, string nom)\n        {\n            Id = id;\n            Nom = nom;\n        }\n\n        public abstract decimal CalculerSalaireMensuel(int mois, int annee);\n\n        public override string ToString()\n        {\n            return $\"Id: {Id}, Nom: {Nom} ({GetType().Name})\";\n        }\n    }\n\n}"
+  },
+  {
+    "id": "csharp-ecole-aprog-commission-1",
+    "language": "csharp",
+    "title": "EmployeCommission : heritage et interface (aprog)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aprog",
+      "heritage",
+      "interface"
+    ],
+    "code": "namespace ressourceHumaines\n{\n    public  class EmployeCommission : Employe, IAvecAvantages\n    {\n        private readonly Dictionary<string, decimal> ventesParMois;\n\n        public decimal SalaireBase { get; }\n        public decimal TauxCommission { get; }\n        public decimal CoutAvantagesMensuel { get; }\n\n        public EmployeCommission(\n            int id,\n            string nom,\n            decimal salaireBase,\n            decimal tauxCommission,\n            decimal coutAvantages)\n            : base(id, nom)\n        {\n            SalaireBase = salaireBase;\n            TauxCommission = tauxCommission;\n            CoutAvantagesMensuel = coutAvantages;\n            ventesParMois = new Dictionary<string, decimal>();\n        }"
+  },
+  {
+    "id": "csharp-ecole-aprog-commission-2",
+    "language": "csharp",
+    "title": "EmployeCommission : ventes par mois et salaire (aprog)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aprog",
+      "dictionary",
+      "override"
+    ],
+    "code": "        private string Cle(int mois, int annee) { return $\"{annee:D4}-{mois:D2}\"; }\n\n        public void AjouterVentes(int mois, int annee, decimal montant)\n        {\n            string cle = Cle(mois, annee);\n\n            if (!ventesParMois.ContainsKey(cle))\n                ventesParMois[cle] = 0;\n\n            ventesParMois[cle] += montant;\n\n        }\n\n        public override decimal CalculerSalaireMensuel(int mois, int annee)\n        {\n            string cle = Cle(mois, annee);\n            decimal ventes = ventesParMois.ContainsKey(cle) ? ventesParMois[cle] : 0;\n            decimal commission = ventes * TauxCommission;\n            return SalaireBase + commission;\n        }\n    }\n\n}"
+  },
+  {
+    "id": "csharp-ecole-aprog-cout-employeur",
+    "language": "csharp",
+    "title": "Cout employeur avec is et interface (aprog)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aprog",
+      "interface",
+      "foreach"
+    ],
+    "code": "public decimal CalculerCoutEmployeur(int mois, int annee)\n{\n    decimal total = 0;\n\n    foreach (var employe in Employes)\n    {\n        total += employe.CalculerSalaireMensuel(mois, annee);\n\n        if (employe is IAvecAvantages avecAvantages)\n        {\n            total += avecAvantages.CoutAvantagesMensuel;\n        }\n    }\n\n    return total;\n}"
+  },
+  {
+    "id": "csharp-ecole-aprog-zoo-tri-1",
+    "language": "csharp",
+    "title": "Zoo LINQ : tri decroissant avec OrderByDescending (aprog)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aprog",
+      "linq",
+      "orderby"
+    ],
+    "code": "private List<Animal> ApplySort(List<Animal> source)\n{\n    // A COMPLETER\n    double cond = (double)nudMinWeight.Value;\n    if (chkDescending.Checked)\n    {\n        switch (cboSort.SelectedItem)\n        {\n            case \"Nom\":\n                source = source.OrderByDescending(v => v.Name).ToList();\n                break;\n            case \"Age\":\n                source = source.OrderByDescending(v => v.AgeYears).ToList();\n                break;\n            case \"Poids\":\n                source = source.OrderByDescending(v => v.WeightKg).ToList();\n                break;\n        }\n    }"
+  },
+  {
+    "id": "csharp-ecole-aprog-zoo-tri-2",
+    "language": "csharp",
+    "title": "Zoo LINQ : tri croissant et filtre Where (aprog)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "aprog",
+      "linq",
+      "where"
+    ],
+    "code": "    else\n    {\n        switch (cboSort.SelectedItem)\n        {\n            case \"Nom\":\n                source = source.OrderBy(v => v.Name).ToList();\n                break;\n            case \"Age\":\n                source = source.OrderBy(v => v.AgeYears).ToList();\n                break;\n            case \"Poids\":\n                source = source.OrderBy(v => v.WeightKg).ToList();\n                break;\n        }\n    }\n    return source.Where(v => v.WeightKg >= cond).ToList();\n}"
+  },
+  {
+    "id": "csharp-ecole-m165-mongo-client",
+    "language": "csharp",
+    "title": "Client MongoDB partage (M165)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m165",
+      "mongodb",
+      "nosql"
+    ],
+    "code": "namespace TESTMONGODB\n{\n    public class Database\n    {\n        private static MongoDB.Driver.MongoClient? mongoClient = null;\n        public static MongoDB.Driver.MongoClient GetMongo()\n        {\n            if (mongoClient == null)\n            {\n                mongoClient = new MongoDB.Driver.MongoClient(\"mongodb://localhost:27017\");\n            }\n            return mongoClient;\n        }\n\n        public static MongoDB.Driver.IMongoDatabase GetCollection(string name)\n        {\n            var mongo = GetMongo();\n            var database = mongo.GetDatabase(name);\n            return database;\n        }\n    }\n}"
+  },
+  {
+    "id": "csharp-ecole-m165-mongo-delete",
+    "language": "csharp",
+    "title": "Supprimer un document MongoDB depuis un formulaire (M165)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m165",
+      "mongodb",
+      "nosql"
+    ],
+    "code": "private void BtnSupprimer_Click(object sender, EventArgs e)\n{\n    BsonDocument document = lbxCars.SelectedItem as BsonDocument;\n    if (document != null)\n    {\n        IMongoDatabase mongoDatabase = Database.GetCollection(\"test\");\n        IMongoCollection<BsonDocument> collection =\n            mongoDatabase.GetCollection<BsonDocument>(\"cars\");\n\n        string name = document[\"name\"].AsString;\n        var filter = Builders<BsonDocument>.Filter.Eq(\"name\", name);\n\n        collection.DeleteOne(filter);\n        updateListBox();\n    }\n\n}"
+  },
+  {
+    "id": "csharp-ecole-m165-publisher-interfaces",
+    "language": "csharp",
+    "title": "Interfaces IPublisher et ISubscriber (M165)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m165",
+      "interface",
+      "publisher"
+    ],
+    "code": "namespace Temperature\n{\n    public interface IPublisher\n    {\n        public void Subscribe(ISubscriber subscriber);\n        public void UnSubscribe(ISubscriber subscriber);\n        public void Notify();\n    }\n}\n\npublic interface ISubscriber\n{\n    public void Update(float temp,string key);\n    public void FollowPublisher(IPublisher publisher);\n}"
+  },
+  {
+    "id": "csharp-ecole-m165-subscriber-piece",
+    "language": "csharp",
+    "title": "Piece : suivre et quitter les publishers (M165)",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "m165",
+      "subscriber",
+      "foreach"
+    ],
+    "code": "private void UnSubscribeOnAllPublisher()\n{\n    foreach (var item in publishers)\n    {\n        item.UnSubscribe(this);\n    }\n    publishers.Clear();\n}\n\npublic void FollowPublisher(IPublisher publisher)\n{\n    publishers.Add(publisher);\n}"
   }
 ]

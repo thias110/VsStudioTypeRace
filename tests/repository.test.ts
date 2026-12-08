@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { missedSymbols, shortcutOverview, shortcutResults, typingOverview, typingResults } from '../src/stats/aggregate.ts';
-import { createLocalRepository, isSessionResult, sanitizePreferences } from '../src/storage/repository.ts';
-import type { TypingSessionResult } from '../src/storage/repository.ts';
+import { MAX_QUIZ_RESULTS, createLocalRepository, isQuizResult, isSessionResult, sanitizePreferences } from '../src/storage/repository.ts';
+import type { QuizResult, TypingSessionResult } from '../src/storage/repository.ts';
 import { MemoryStorage, QuotaStorage } from './storage-stubs.ts';
 
 /** Storage blocked by the browser (cookies disabled, some private modes). */
@@ -190,5 +190,60 @@ describe('exam fields (optional)', () => {
     });
     expect(sanitizePreferences({ exam: { kind: 'race', minutes: 4, ide: 'eclipse' } })).toEqual({ exam: {} });
     expect(sanitizePreferences({ stats: { exams: true } })).toEqual({ stats: { exams: true } });
+  });
+});
+
+describe('quiz results', () => {
+  const quiz: QuizResult = { id: 'q1', date: '2026-12-08T10:00:00Z', category: 'php', mode: 'classic', questions: 10, correct: 7, score: 5400, bestStreak: 4 };
+
+  it('lists the bundled categories, languages first', async () => {
+    const cats = await createLocalRepository(new MemoryStorage()).listQuizCategories();
+    expect(cats.length).toBe(29);
+    expect(cats[0].group).toBe('langage');
+    expect(cats.at(-1)?.group).toBe('cfpt');
+  });
+
+  it('saves results apart from the typing history and clears them alone', async () => {
+    const storage = new MemoryStorage();
+    const repo = createLocalRepository(storage);
+    await repo.saveSession(result);
+    expect(await repo.saveQuizResult(quiz)).toBe(true);
+    expect(await createLocalRepository(storage).listQuizResults()).toEqual([quiz]);
+    expect(await repo.listSessions()).toHaveLength(1);
+    await repo.clearQuizResults();
+    expect(await repo.listQuizResults()).toEqual([]);
+    expect(await repo.listSessions()).toHaveLength(1);
+  });
+
+  it('keeps only the latest results', async () => {
+    const storage = new MemoryStorage();
+    storage.setItem('vstr:quiz:v1', JSON.stringify(Array.from({ length: MAX_QUIZ_RESULTS }, (_, i) => ({ ...quiz, id: `q${i}` }))));
+    const repo = createLocalRepository(storage);
+    await repo.saveQuizResult({ ...quiz, id: 'last' });
+    const list = await repo.listQuizResults();
+    expect(list).toHaveLength(MAX_QUIZ_RESULTS);
+    expect(list.at(-1)?.id).toBe('last');
+    expect(list[0].id).toBe('q1');
+  });
+
+  it('skips malformed results and survives a blocked or full storage', async () => {
+    const storage = new MemoryStorage();
+    storage.setItem('vstr:quiz:v1', JSON.stringify([quiz, { ...quiz, mode: 'turbo' }, { ...quiz, correct: 11 }, 'x']));
+    expect(await createLocalRepository(storage).listQuizResults()).toEqual([quiz]);
+    expect(await createLocalRepository(new BlockedStorage()).listQuizResults()).toEqual([]);
+    expect(await createLocalRepository(new BlockedStorage()).saveQuizResult(quiz)).toBe(false);
+  });
+
+  it('validates the optional fields', () => {
+    expect(isQuizResult({ ...quiz, daily: '2026-12-08' })).toBe(true);
+    expect(isQuizResult({ ...quiz, daily: 'hier' })).toBe(false);
+    expect(isQuizResult({ ...quiz, multi: { rank: 2, players: 4 } })).toBe(true);
+    expect(isQuizResult({ ...quiz, multi: { rank: 5, players: 4 } })).toBe(false);
+    expect(isQuizResult({ ...quiz, bestStreak: 11 })).toBe(false);
+  });
+
+  it('remembers the quiz settings', () => {
+    expect(sanitizePreferences({ quiz: { category: 'mix', mode: 'blitz', count: 15 } })).toEqual({ quiz: { category: 'mix', mode: 'blitz', count: 15 } });
+    expect(sanitizePreferences({ quiz: { mode: 'turbo', count: 7 } })).toEqual({ quiz: {} });
   });
 });
