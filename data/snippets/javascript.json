@@ -1097,5 +1097,103 @@
       "conversion"
     ],
     "code": "const ConvertDecimalToBin = (decimal) => {\n    let numebrDecimal = Number(decimal);\n    let toBinaire = [];\n    if (!isNaN(numebrDecimal)) {\n        while (numebrDecimal > 0) {\n            // Si numebrDecimal /2 reste un doc on ajoute un sinon 0\n            toBinaire.push(numebrDecimal % 2 == 1 ? 1 : 0);\n            numebrDecimal = Math.floor(numebrDecimal / 2);\n        }\n        toBinaire = toBinaire.reverse();\n    }\n    return toBinaire.join(\"\") || \"0\"\n}\nconst ConvertBintoDecimal = (binaire) => {\n    let toDecimal = 0;\n    if (!isNaN(Number(binaire))) {\n        for (let i = binaire.length; i >= 0; i--) {\n            const element = binaire[i];\n            if (Number(element) == 1) {\n                const normalIndex = binaire.length - (i + 1);\n                toDecimal += Math.pow(2, normalIndex);\n            }\n        }\n    }\n    return toDecimal\n}"
+  },
+  {
+    "id": "javascript-gen-m245-transitions-statut",
+    "language": "javascript",
+    "title": "Cycle de vie : passages autorises",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "genere",
+      "m245",
+      "statut",
+      "node"
+    ],
+    "code": "// Passages autorises entre les statuts d'une reservation\nconst TRANSITIONS = Object.freeze({\n    demandee: ['acceptee', 'refusee'],\n    acceptee: ['utilisee', 'annulee'],\n    utilisee: [],\n    refusee: [],\n    annulee: [],\n});\n\n/** Vrai seulement si le passage est prevu dans le tableau (jamais une cle heritee). */\nfunction peutPasser(de, vers) {\n    if (!Object.hasOwn(TRANSITIONS, de)) return false;\n    return TRANSITIONS[de].includes(vers);\n}\n\n/** Boutons a afficher sur le detail : passages possibles depuis le statut actuel. */\nfunction passagesPossibles(statut) {\n    return Object.hasOwn(TRANSITIONS, statut) ? TRANSITIONS[statut] : [];\n}\n\nmodule.exports = { TRANSITIONS, peutPasser, passagesPossibles };"
+  },
+  {
+    "id": "javascript-gen-m245-jeton-hache",
+    "language": "javascript",
+    "title": "Jeton de lien : clair dans l'URL, empreinte en base",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "genere",
+      "m245",
+      "crypto",
+      "jeton"
+    ],
+    "code": "// Le lien contient le jeton en clair ; la base ne garde que son empreinte SHA-256.\nconst crypto = require('crypto');\n\nconst JETON_RE = /^[a-f0-9]{64}$/;\n\nconst empreinte = (jeton) => crypto.createHash('sha256').update(String(jeton)).digest('hex');\n\n/** Nouveau jeton : 32 octets aleatoires, soit 64 caracteres hexadecimaux. */\nfunction nouveauJeton() {\n    const jeton = crypto.randomBytes(32).toString('hex');\n    return { jeton, hash: empreinte(jeton) };\n}\n\n/** Refuse tout de suite un jeton mal forme, sans requete SQL. */\nfunction jetonValide(jeton) {\n    return JETON_RE.test(String(jeton || ''));\n}\n\nmodule.exports = { nouveauJeton, empreinte, jetonValide };"
+  },
+  {
+    "id": "javascript-gen-m245-csrf-comparaison",
+    "language": "javascript",
+    "title": "Middleware CSRF a temps constant",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "genere",
+      "m245",
+      "csrf",
+      "express"
+    ],
+    "code": "// Controle du jeton CSRF sur toute requete qui modifie des donnees\nconst crypto = require('crypto');\n\nconst METHODES_SURES = ['GET', 'HEAD', 'OPTIONS'];\n\nfunction verifierCsrf(req, res, next) {\n    if (!req.session.csrf) req.session.csrf = crypto.randomBytes(32).toString('hex');\n    res.locals.csrf = req.session.csrf;\n    if (METHODES_SURES.includes(req.method)) return next();\n\n    const recu = Buffer.from(String((req.body && req.body._csrf) || ''));\n    const attendu = Buffer.from(req.session.csrf);\n    // timingSafeEqual leve une erreur si les longueurs different : on compare d'abord la taille\n    if (recu.length !== attendu.length || !crypto.timingSafeEqual(recu, attendu)) {\n        return res.status(403).render('pages/erreur', { message: 'Jeton CSRF invalide' });\n    }\n    next();\n}\n\nmodule.exports = verifierCsrf;"
+  },
+  {
+    "id": "javascript-gen-m245-test-statut",
+    "language": "javascript",
+    "title": "Test node:test et supertest d'une route protegee",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "genere",
+      "m245",
+      "node-test",
+      "supertest"
+    ],
+    "code": "// Tests de la route de changement de statut d'une reservation\nconst { test, before, after } = require('node:test');\nconst assert = require('node:assert/strict');\nconst request = require('supertest');\nconst app = require('../src/app');\nconst pool = require('../src/config/database');\nconst { viderBaseDeTest, connecter, envoyerFormulaire } = require('./outils');\n\nlet gerant;\n\nbefore(async () => {\n    await viderBaseDeTest();\n    gerant = await connecter(request.agent(app), 'gerant');\n});\nafter(() => pool.end());\n\ntest('sans session, la route redirige vers la connexion', async () => {\n    const res = await request(app).post('/reservations/1/statut');\n    assert.equal(res.status, 302);\n    assert.equal(res.headers.location, '/connexion');\n});\n\ntest('un passage non prevu est refuse et le statut ne change pas', async () => {\n    const res = await envoyerFormulaire(gerant, '/reservations/1/statut', { statut: 'utilisee' });\n    assert.equal(res.status, 302);\n    const [[ligne]] = await pool.query('SELECT statut FROM reservations WHERE id = 1');\n    assert.equal(ligne.statut, 'demandee');\n});"
+  },
+  {
+    "id": "javascript-gen-m245-taux-occupation",
+    "language": "javascript",
+    "title": "Indicateur en pourcentage sans division par zero",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "genere",
+      "m245",
+      "indicateur",
+      "intl"
+    ],
+    "code": "// Taux d'annulation du mois, arrondi a une decimale, affiche a la suisse romande\nfunction tauxAnnulation(annulees, total) {\n    // Aucun rendez-vous ce mois : 0 et pas de division par zero\n    if (!total) return 0;\n    return Math.round((annulees / total) * 1000) / 10;\n}\n\nfunction afficherTaux(annulees, total) {\n    const taux = tauxAnnulation(annulees, total);\n    const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;\n    const aide = total\n        ? `${pluriel(annulees, 'annulation')} sur ${pluriel(total, 'reservation')}`\n        : 'Aucune reservation ce mois';\n    return { valeur: `${String(taux).replace('.', ',')} %`, aide };\n}\n\nmodule.exports = { tauxAnnulation, afficherTaux };"
+  },
+  {
+    "id": "javascript-gen-m245-sept-jours",
+    "language": "javascript",
+    "title": "Les 7 derniers jours avec Intl.DateTimeFormat",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "genere",
+      "m245",
+      "intl",
+      "dates"
+    ],
+    "code": "// Etiquettes des 7 derniers jours pour le graphique (le plus ancien en premier)\nconst jourCourt = new Intl.DateTimeFormat('fr-CH', { weekday: 'short' });\n\nconst majuscule = (s) => s.charAt(0).toUpperCase() + s.slice(1);\n\nfunction septDerniersJours(aujourdhui = new Date()) {\n    return Array.from({ length: 7 }, (_, i) => {\n        const jour = new Date(aujourdhui);\n        jour.setDate(aujourdhui.getDate() - (6 - i));\n        return {\n            label: majuscule(jourCourt.format(jour).replace('.', '')),\n            valeur: 0,\n            estAujourdhui: i === 6,\n        };\n    });\n}\n\nmodule.exports = { septDerniersJours };"
+  },
+  {
+    "id": "javascript-gen-m245-limite-octets",
+    "language": "javascript",
+    "title": "Limiter la taille d'un envoi avec un Transform",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "genere",
+      "m245",
+      "stream",
+      "upload"
+    ],
+    "code": "// Coupe la lecture d'un corps de requete des qu'il depasse la limite\nconst { Transform } = require('stream');\n\nfunction limiteOctets(maxOctets) {\n    let recus = 0;\n    return new Transform({\n        transform(morceau, encodage, suite) {\n            recus += morceau.length;\n            if (recus > maxOctets) return suite(new Error('trop_gros'));\n            suite(null, morceau);\n        },\n    });\n}\n\n/** Annonce deja trop grande : inutile de lire le corps. */\nfunction tropGrosAnnonce(req, maxOctets) {\n    return Number(req.headers['content-length']) > maxOctets;\n}\n\nmodule.exports = { limiteOctets, tropGrosAnnonce };"
   }
 ]

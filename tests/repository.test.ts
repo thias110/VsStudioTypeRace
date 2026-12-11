@@ -198,7 +198,7 @@ describe('quiz results', () => {
 
   it('lists the bundled categories, languages first', async () => {
     const cats = await createLocalRepository(new MemoryStorage()).listQuizCategories();
-    expect(cats.length).toBe(29);
+    expect(cats.length).toBe(30);
     expect(cats[0].group).toBe('langage');
     expect(cats.at(-1)?.group).toBe('cfpt');
   });

@@ -1,0 +1,161 @@
+{
+  "id": "m245web",
+  "name": "M245 — Projet web Node/Express : sécurité & tests",
+  "group": "cfpt",
+  "color": "#db2777",
+  "badge": "M245WEB",
+  "questions": [
+    {
+      "id": "quiz-m245web-gen-20261211-01",
+      "question": "Pourquoi ne garder en base que l'empreinte SHA-256 d'un jeton de réinitialisation ?",
+      "answers": [
+        "Une fuite de la base ne donne aucun lien utilisable",
+        "Pour que le lien soit plus court",
+        "Parce que MySQL refuse les chaînes aléatoires",
+        "Pour pouvoir retrouver le jeton en clair plus tard"
+      ]
+    },
+    {
+      "id": "quiz-m245web-gen-20261211-02",
+      "question": "Combien de caractères contient ce jeton ?",
+      "code": "crypto.randomBytes(32).toString('hex')",
+      "answers": [
+        "64",
+        "32",
+        "128",
+        "256"
+      ]
+    },
+    {
+      "id": "quiz-m245web-gen-20261211-03",
+      "question": "Pourquoi comparer deux jetons avec crypto.timingSafeEqual plutôt qu'avec === ?",
+      "answers": [
+        "Le temps de comparaison ne révèle pas combien de caractères sont justes",
+        "C'est plus rapide que ===",
+        "=== ne sait pas comparer des chaînes hexadécimales",
+        "Pour accepter aussi les jetons expirés"
+      ]
+    },
+    {
+      "id": "quiz-m245web-gen-20261211-04",
+      "question": "Que fait crypto.timingSafeEqual si les deux Buffer n'ont pas la même longueur ?",
+      "answers": [
+        "Elle lève une erreur",
+        "Elle renvoie false",
+        "Elle complète le plus court avec des zéros",
+        "Elle compare seulement la partie commune"
+      ]
+    },
+    {
+      "id": "quiz-m245web-gen-20261211-05",
+      "question": "Quelles méthodes HTTP un middleware CSRF laisse-t-il passer sans jeton ?",
+      "answers": [
+        "GET, HEAD et OPTIONS",
+        "POST et PUT",
+        "GET et POST",
+        "Toutes sauf DELETE"
+      ]
+    },
+    {
+      "id": "quiz-m245web-gen-20261211-06",
+      "question": "Formulaire « Mot de passe oublié » : pourquoi une adresse inconnue affiche-t-elle exactement la même page qu'une adresse connue ?",
+      "answers": [
+        "Pour ne pas révéler quelles adresses ont un compte",
+        "Pour économiser une requête SQL",
+        "Parce que l'e-mail n'est pas vraiment envoyé",
+        "Pour que les tests passent plus vite"
+      ]
+    },
+    {
+      "id": "quiz-m245web-gen-20261211-07",
+      "question": "Dans une transaction InnoDB, que fait SELECT ... FOR UPDATE ?",
+      "answers": [
+        "Il verrouille les lignes lues jusqu'à la fin de la transaction",
+        "Il met à jour les lignes sélectionnées",
+        "Il lit une copie des lignes sans aucun verrou",
+        "Il annule la transaction si la ligne existe déjà"
+      ]
+    },
+    {
+      "id": "quiz-m245web-gen-20261211-08",
+      "question": "Deux transactions verrouillent un salon puis une invitation. Pourquoi toujours dans le même ordre ?",
+      "answers": [
+        "Pour éviter un interblocage (deadlock)",
+        "Pour que MySQL utilise les index",
+        "Parce que MySQL interdit un autre ordre",
+        "Pour accélérer le COMMIT"
+      ]
+    },
+    {
+      "id": "quiz-m245web-gen-20261211-09",
+      "question": "En MySQL, que renvoie cette expression ?",
+      "code": "SELECT SUM(statut = 'absent') FROM rendez_vous;",
+      "answers": [
+        "Le nombre de lignes où la condition est vraie",
+        "Une erreur : SUM n'accepte qu'une colonne numérique",
+        "La somme des id des lignes absentes",
+        "Toujours 0 ou 1"
+      ]
+    },
+    {
+      "id": "quiz-m245web-gen-20261211-10",
+      "question": "Pourquoi écrire COALESCE(SUM(...), 0) ?",
+      "answers": [
+        "SUM renvoie NULL quand aucune ligne ne correspond",
+        "SUM renvoie -1 quand il n'y a aucune ligne",
+        "Pour arrondir le résultat à l'entier",
+        "Pour trier les résultats par ordre croissant"
+      ]
+    },
+    {
+      "id": "quiz-m245web-gen-20261211-11",
+      "question": "Changement de statut d'un rendez-vous : pourquoi le serveur contrôle-t-il le passage à partir du statut relu en base ?",
+      "answers": [
+        "La page peut être ancienne ou la requête forgée",
+        "Le navigateur ne connaît pas le statut",
+        "Pour afficher les boutons plus vite",
+        "Parce qu'un formulaire ne peut pas envoyer de statut"
+      ]
+    },
+    {
+      "id": "quiz-m245web-gen-20261211-12",
+      "question": "Pourquoi tester canTransition('__proto__', 'confirme') ?",
+      "answers": [
+        "Pour vérifier qu'une clé héritée d'Object.prototype n'est pas prise pour un statut",
+        "Pour tester un statut écrit en majuscules",
+        "Pour mesurer la vitesse de la fonction",
+        "Parce que __proto__ est un statut du cahier des charges"
+      ]
+    },
+    {
+      "id": "quiz-m245web-gen-20261211-13",
+      "question": "Avec supertest, à quoi sert request.agent(app) plutôt que request(app) ?",
+      "answers": [
+        "À garder les cookies (la session) d'une requête à l'autre",
+        "À lancer le serveur sur le port 3000",
+        "À envoyer les requêtes en parallèle",
+        "À désactiver la protection CSRF"
+      ]
+    },
+    {
+      "id": "quiz-m245web-gen-20261211-14",
+      "question": "Après la connexion, pourquoi refuser une adresse de retour qui commence par « // » ?",
+      "answers": [
+        "Le navigateur la lit comme une adresse vers un autre site (redirection ouverte)",
+        "C'est un commentaire JavaScript",
+        "Express refuse les doubles barres obliques",
+        "Le chemin serait relatif au dossier public"
+      ]
+    },
+    {
+      "id": "quiz-m245web-gen-20261211-15",
+      "question": "Quel code HTTP signifie que la ressource n'existe plus et ne reviendra pas, par exemple un lien à usage unique déjà utilisé ?",
+      "answers": [
+        "410 Gone",
+        "404 Not Found",
+        "403 Forbidden",
+        "301 Moved Permanently"
+      ]
+    }
+  ]
+}
