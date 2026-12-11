@@ -921,5 +921,47 @@
       "nullif"
     ],
     "code": "SELECT campaign,\n    clicks,\n    impressions,\n    ROUND(clicks / NULLIF(impressions, 0) * 100, 2) AS ctr,\n    COALESCE(budget, 0) AS budget\nFROM campaigns;"
+  },
+  {
+    "id": "sql-gen-m245-table-invitations",
+    "language": "sql",
+    "title": "Table des invitations avec empreinte du jeton",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "genere",
+      "m245",
+      "create-table",
+      "jeton"
+    ],
+    "code": "-- Invitations d'un membre dans une equipe : lien valable 7 jours, jeton jamais en clair\nCREATE TABLE invitations (\n    id INT UNSIGNED NOT NULL AUTO_INCREMENT,\n    equipe_id INT UNSIGNED NOT NULL,\n    email VARCHAR(255) NOT NULL,\n    token_hash CHAR(64) NOT NULL,\n    statut ENUM('en_attente', 'acceptee', 'annulee') NOT NULL DEFAULT 'en_attente',\n    invite_par INT UNSIGNED NULL,\n    expires_at DATETIME NOT NULL,\n    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    PRIMARY KEY (id),\n    UNIQUE KEY uq_invitations_token (token_hash),\n    KEY idx_invitations_equipe (equipe_id, statut),\n    CONSTRAINT fk_invitations_equipe FOREIGN KEY (equipe_id)\n        REFERENCES equipes (id) ON DELETE CASCADE,\n    CONSTRAINT fk_invitations_user FOREIGN KEY (invite_par)\n        REFERENCES users (id) ON DELETE SET NULL\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;"
+  },
+  {
+    "id": "sql-gen-m245-indicateurs-mois",
+    "language": "sql",
+    "title": "Indicateurs du mois avec SUM(condition)",
+    "difficulty": 2,
+    "tags": [
+      "ecole",
+      "genere",
+      "m245",
+      "aggregation",
+      "indicateur"
+    ],
+    "code": "-- Indicateurs d'une equipe sur le mois, calcules a chaque affichage (rien n'est stocke)\nSELECT\n    COALESCE(SUM(statut = 'acceptee' AND debut >= ? AND debut < ?), 0) AS aujourdhui,\n    COALESCE(SUM(statut <> 'annulee'), 0) AS du_mois,\n    COALESCE(SUM(CASE WHEN statut = 'utilisee' THEN prix ELSE 0 END), 0) AS recette,\n    COALESCE(SUM(statut = 'annulee'), 0) AS annulees\nFROM reservations\nWHERE equipe_id = ? AND supprime = 0 AND debut >= ? AND debut < ?;"
+  },
+  {
+    "id": "sql-gen-m245-jeton-usage-unique",
+    "language": "sql",
+    "title": "Jeton a usage unique dans une transaction",
+    "difficulty": 3,
+    "tags": [
+      "ecole",
+      "genere",
+      "m245",
+      "transaction",
+      "jeton"
+    ],
+    "code": "-- Utilisation d'un lien de reinitialisation : une seule fois, et avant son expiration\nSTART TRANSACTION;\n\nSELECT id, user_id\nFROM password_resets\nWHERE token_hash = ? AND used_at IS NULL AND expires_at > UTC_TIMESTAMP()\nFOR UPDATE;\n\nUPDATE users SET password_hash = ? WHERE id = ?;\nUPDATE password_resets SET used_at = UTC_TIMESTAMP() WHERE id = ?;\n-- Les autres liens encore ouverts du compte ne servent plus\nUPDATE password_resets SET used_at = UTC_TIMESTAMP() WHERE user_id = ? AND used_at IS NULL;\n\nCOMMIT;"
   }
 ]

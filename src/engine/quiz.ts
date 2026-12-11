@@ -58,9 +58,9 @@ export function quizPool<Q>(categories: readonly { id: string; group: string; qu
   return [...(categories.find((c) => c.id === choice)?.questions ?? [])];
 }
 
-/** Category of a question, from its id ("quiz-<category>-<n>"). */
+/** Category of a question, from its id ("quiz-<category>-<n>", or "quiz-<category>-gen-<yyyymmdd>-<n>" when generated). */
 export function quizCategoryOf(questionId: string): string {
-  return questionId.replace(/^quiz-/, '').replace(/-\d+$/, '');
+  return questionId.replace(/^quiz-/, '').replace(/-gen-\d{8}-\d+$/, '').replace(/-\d+$/, '');
 }
 
 /** A question as stored in data/quiz/ (the right answer is the first of `answers`). */

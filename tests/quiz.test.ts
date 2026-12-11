@@ -190,6 +190,7 @@ describe('pools', () => {
   it('reads the category of a question id', () => {
     expect(quizCategoryOf('quiz-m114-007')).toBe('m114');
     expect(quizCategoryOf('quiz-js-001')).toBe('js');
+    expect(quizCategoryOf('quiz-m245p-gen-20261211-03')).toBe('m245p');
   });
 });
 
